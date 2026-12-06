@@ -646,6 +646,7 @@ static void half_size(const Obj *o, float m[16])
    spin) at the position; once down, the model along tail -> tip */
 /* an extra hero's bolt (Gandalf's, Sauron's): no arrow flies; as it leaves, a line of the game's blue glow (effect 0x135, as the
    mod has it) from where it left towards where it was aimed */
+#define STONE_TYPE 10
 #define BOLT_EFFECT 0x135
 #define BOLT_STEP 2.5f
 #define BOLT_MOST 24
@@ -719,7 +720,11 @@ static void draw_projectiles(const DrawCtx *c)
         if (ei < 0 || ei >= PROJ_POOL) continue;
         const ProjectileObj *p = proj_manager.elem[ei].obj;
         if (!p || p->type < 0 || p->type >= PROJ_TYPES || V.proj_model[p->type] < 0 || p->alpha <= 0.0f) continue;
-        if (hero_shot(p) == 1) continue;
+        const int shot = hero_shot(p);
+        if (shot == 1) continue;
+        /* (a stone thrower's: the level's thrown rock, type 10, where his arrow is; in a body nothing shows) */
+        const int look = shot == 2 && V.proj_model[STONE_TYPE] >= 0 ? STONE_TYPE : p->type;
+        if (look != p->type && p->state == PROJ_STUCK) continue;
         float m[16];
         if (p->state == PROJ_STUCK) {       /* in a body: moved with its bone (proj_stick.c) */
             const Obj *by = p->obj.parent;
@@ -745,7 +750,7 @@ static void draw_projectiles(const DrawCtx *c)
         }
         if (!sphere_seen(c, m[12], m[13], m[14], p->length + 2.0f)) continue;
         const float seen[4] = { 1, 1, 1, p->alpha < 1.0f ? p->alpha : 1.0f };   /* (fading at its end) */
-        props_gl_draw_one(&V.pgl, V.proj_model[p->type], V.proj_tex[p->type], m, seen, c->vp);
+        props_gl_draw_one(&V.pgl, V.proj_model[look], V.proj_tex[look], m, seen, c->vp);
         V.st.projectiles++;
         V.st.stuck += p->state == PROJ_STUCK;
     }
