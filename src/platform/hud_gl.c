@@ -16,12 +16,20 @@
 typedef struct {
     float u0, v0, u1, v1;           /* 0..1 */
     float advance;
+    float width;                    /* the picture's width on the screen: the advance for the game's own letters */
+    float advance0;                 /* the font's own advance (a language may change a letter's: hud_gl_language) */
+    uint16_t x0, y0, x1;            /* the cell in the font's picture (texels) */
 } HudGlyph;
 
 typedef struct {
     unsigned tex;
     int height, first, count;
     HudGlyph *glyph;
+    uint8_t *mask;                  /* the font's picture, a byte a texel (for a language's letters with marks) */
+    int mw, mh;
+    unsigned xtex;                  /* a language's own letters (hud_gl_language): codes from 0xE000 */
+    int xcount;
+    HudGlyph *xglyph;
 } HudFont;
 
 static unsigned hud_tex[HUD_TEXTURES];
@@ -55,6 +63,186 @@ static unsigned upload(const XbTexture *t)
     return id;
 }
 
+/* ---- a language's own letters -------------------------------------------------------------------
+ * A language pack (tools/lang_files.py: lang/<code>.glyphs, made by The128ReBits' language tools for Gumpolas' TooTawersRecomp)
+ * writes the letters the game's fonts do not have as codes from 0xE000 and brings their pictures, for each of the game's font
+ * sizes: "TTG1", u32 sizes; for each u32 line height, u32 count, then for each glyph u16 code, u8 kind, u8 0 and
+ *   kind 0, a drawn letter: u16 advance, u16 width, width x line height bytes (a byte a texel, rows from the top)
+ *   kind 1, one of the font's letters with marks: u16 the letter, u8 marks; for each u8 place, s8 dx, s8 dy, u8 w, u8 h, w x h
+ *           bytes. Places, from the letter's ink (texels over 96): 0 above it, centred, each above the one before; 1 below it,
+ *           centred; 2 below it, at its right edge; 3 at its top left; 4 to its right, at its top (the letter becomes wider);
+ *           5 no picture: the rows above dy are emptied (an i without its dot)
+ *   kind 2, a letter's advance changed: u16 advance (Japanese, Chinese, Korean and Thai: a space of no width between the
+ *           characters, so the lines can break there)
+ * The letters of a font go into one more texture of that font, in rows (font_language). */
+static const uint8_t *lang_glyphs;
+static size_t lang_glyphs_size;
+static int lang_rtl;
+
+#define CELL_W 256
+#define CELL_H 64
+/* one of the font's letters with its marks, into cell (CELL_W x CELL_H, emptied); returns its width */
+static int marked_letter(const HudFont *F, const HudGlyph *b, const uint8_t *m, int marks, const uint8_t *end, uint8_t *cell)
+{
+    int lh = F->height < CELL_H ? F->height : CELL_H, cw = b->x1 - b->x0 + 1;
+    if (cw < 1) cw = lh / 2;
+    if (cw > CELL_W) cw = CELL_W;
+    int top = lh, foot = -1, left = cw, right = -1;
+    for (int y = 0; y < lh; y++)
+        for (int x = 0; x < cw; x++) {
+            int sx = b->x0 + x, sy = b->y0 + y;
+            uint8_t v = F->mask && sx < F->mw && sy < F->mh ? F->mask[(size_t)sy * F->mw + sx] : 0;
+            cell[y * CELL_W + x] = v;
+            if (v <= 96) continue;
+            if (y < top) top = y;
+            if (y > foot) foot = y;
+            if (x < left) left = x;
+            if (x > right) right = x;
+        }
+    if (right < 0) { left = 0; right = cw - 1; top = lh / 3; foot = lh * 3 / 4; }     /* (no ink: about where a letter is) */
+    int above = top, mid = (left + right + 1) / 2;
+    for (int k = 0; k < marks && m + 5 <= end; k++) {
+        int place = m[0], dx = (int8_t)m[1], dy = (int8_t)m[2], w = m[3], h = m[4], x0, y0;
+        const uint8_t *pic = m + 5;
+        m += 5 + w * h;
+        if (m > end) break;
+        if (place == 5) {
+            for (int y = 0; y < dy && y < lh; y++) memset(cell + y * CELL_W, 0, (size_t)cw);
+            continue;
+        }
+        if (place == 0) { x0 = mid - w / 2 + dx; y0 = above - h + dy; if (y0 < 0) y0 = 0; above = y0; }
+        else if (place == 1) { x0 = mid - w / 2 + dx; y0 = foot + 1 + dy; }
+        else if (place == 2) { x0 = right + 1 - w + dx; y0 = foot + 1 + dy; }
+        else if (place == 3) { x0 = left + dx; y0 = top + dy; }
+        else { x0 = right + 1 + dx; y0 = top + dy; }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int px = x0 + x, py = y0 + y;
+                if (px < 0 || py < 0 || px >= CELL_W || py >= lh) continue;
+                if (pic[y * w + x] > cell[py * CELL_W + px]) cell[py * CELL_W + px] = pic[y * w + x];
+            }
+        if (place == 4 && x0 + w > cw) cw = x0 + w < CELL_W ? x0 + w : CELL_W;
+    }
+    return cw;
+}
+
+static void font_language_free(HudFont *F)
+{
+    if (F->xtex) glDeleteTextures(1, &F->xtex);
+    free(F->xglyph);
+    F->xtex = 0; F->xcount = 0; F->xglyph = NULL;
+    for (int k = 0; k < F->count; k++) F->glyph[k].advance = F->glyph[k].width = F->glyph[k].advance0;
+}
+
+/* the font's part of the language's glyphs: two passes over it, the first for the sizes */
+static void font_language(HudFont *F)
+{
+    font_language_free(F);
+    const uint8_t *b = lang_glyphs, *end = b + lang_glyphs_size;
+    if (!b || lang_glyphs_size < 8 || memcmp(b, "TTG1", 4)) return;
+    uint32_t sizes = rd32(b + 4), lh = 0, cnt = 0;
+    const uint8_t *at = b + 8, *mine = NULL;
+    for (uint32_t s = 0; s < sizes && !mine && at + 8 <= end; s++) {
+        lh = rd32(at); cnt = rd32(at + 4); at += 8;
+        if ((int)lh == F->height) { mine = at; break; }
+        for (uint32_t k = 0; k < cnt && at + 4 <= end; k++) {       /* (over another size's) */
+            int kind = at[2];
+            at += 4;
+            if (kind == 0) at += 4 + (size_t)rd16(at + 2) * lh;
+            else if (kind == 1) { int n = at[2]; at += 3; for (int i = 0; i < n && at + 5 <= end; i++) at += 5 + at[3] * at[4]; }
+            else at += 2;
+        }
+    }
+    if (!mine || lh < 1 || lh > CELL_H) return;
+    uint8_t *cell = (uint8_t *)malloc(CELL_W * CELL_H), *pix = NULL;
+    int W = 512, H = 0, top = -1;
+    for (int pass = 0; pass < 2 && cell; pass++) {
+        int x = 0, y = 0;
+        at = mine;
+        for (uint32_t k = 0; k < cnt && at + 4 <= end; k++) {
+            int code = rd16(at), kind = at[2], cw = 0, adv = 0;
+            at += 4;
+            memset(cell, 0, CELL_W * CELL_H);
+            if (kind == 0) {
+                if (at + 4 > end) break;
+                adv = rd16(at);
+                int w = rd16(at + 2);
+                const uint8_t *pic = at + 4;
+                at += 4 + (size_t)w * lh;
+                if (at > end) break;
+                cw = w < CELL_W ? w : CELL_W;
+                if (pass) for (uint32_t r = 0; r < lh; r++) memcpy(cell + r * CELL_W, pic + (size_t)r * w, (size_t)cw);
+            } else if (kind == 1) {
+                if (at + 3 > end) break;
+                int base = rd16(at), marks = at[2];
+                const uint8_t *m = at + 3;
+                at += 3;
+                for (int i = 0; i < marks && at + 5 <= end; i++) at += 5 + at[3] * at[4];
+                if (at > end) break;
+                int bk = base - F->first;
+                if (bk < 0 || bk >= F->count) continue;
+                const HudGlyph *bg = &F->glyph[bk];
+                if (bg->advance0 <= 0 && base >= 0xe0 && base <= 0xff && bk >= 0x20) bg = &F->glyph[bk - 0x20];   /* (the titles' font: the capital) */
+                adv = cw = marked_letter(F, bg, m, marks, end, cell);
+            } else {
+                if (at + 2 > end) break;
+                adv = rd16(at);
+                at += 2;
+                if (pass && code >= F->first && code - F->first < F->count)
+                    F->glyph[code - F->first].advance = F->glyph[code - F->first].width = (float)adv;
+                continue;
+            }
+            if (code < 0xE000 || code - 0xE000 >= 0x1900) continue;
+            if (code - 0xE000 > top) top = code - 0xE000;
+            if (x + cw + 1 > W) { x = 0; y += (int)lh + 1; }
+            if (pass && pix && y + (int)lh <= H) {
+                for (uint32_t r = 0; r < lh; r++) memcpy(pix + (size_t)(y + (int)r) * W + x, cell + r * CELL_W, (size_t)cw);
+                HudGlyph *g = &F->xglyph[code - 0xE000];
+                g->u0 = (float)x / (float)W; g->v0 = (float)y / (float)H;
+                g->u1 = (float)(x + cw) / (float)W; g->v1 = (float)(y + (int)lh) / (float)H;
+                g->advance = g->advance0 = (float)adv; g->width = (float)cw;
+            }
+            x += cw + 1;
+        }
+        if (pass || top < 0) break;
+        /* the texture: wider while it would be over 1024 high */
+        int need = y + (int)lh + 1;
+        if (need > 1024 && W < 2048) { W *= 2; pass = -1; top = -1; continue; }
+        for (H = 32; H < need; H *= 2) ;
+        if (H > 2048) H = 2048;
+        pix = (uint8_t *)calloc((size_t)W, (size_t)H);
+        F->xglyph = (HudGlyph *)calloc((size_t)top + 1, sizeof *F->xglyph);
+        if (!pix || !F->xglyph) break;
+        F->xcount = top + 1;
+    }
+    free(cell);
+    if (pix && F->xglyph) {
+        uint8_t *la = (uint8_t *)malloc((size_t)W * H * 2);
+        if (la) {
+            for (size_t i = 0; i < (size_t)W * H; i++) { la[2 * i] = 255; la[2 * i + 1] = pix[i]; }
+            glGenTextures(1, &F->xtex);
+            glBindTexture(GL_TEXTURE_2D, F->xtex);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE_ALPHA, W, H, 0, GL_LUMINANCE_ALPHA, GL_UNSIGNED_BYTE, la);
+            glBindTexture(GL_TEXTURE_2D, 0);
+            free(la);
+        }
+    }
+    free(pix);
+    if (!F->xtex) { free(F->xglyph); F->xglyph = NULL; F->xcount = 0; }
+}
+
+void hud_gl_language(const uint8_t *glyphs, size_t size, int rtl)
+{
+    lang_glyphs = glyphs;
+    lang_glyphs_size = glyphs ? size : 0;
+    lang_rtl = rtl;
+    for (int i = 0; i < HUD_FONTS; i++) if (hud_font[i].tex) font_language(&hud_font[i]);
+}
+
 /* "XF" v1 (ClFontType::initialize 0x1B5A20): u16 magic, u16 1, u32 size, u16 range count, u16 line
    height, u32 range table, u32 texture; ranges {u32 count, u32 first character, u32 glyphs};
    glyphs 0x14 bytes {u32 u0, v0, u1, v1 (texels), u16 advance}. One range in every Xbox font. */
@@ -74,14 +262,20 @@ static int load_font(HudFont *F, const uint8_t *a, size_t n)
         const uint8_t *g = a + go + 0x14 * k;
         F->glyph[k].u0 = (float)rd32(g) / (float)t.w;      F->glyph[k].v0 = (float)rd32(g + 4) / (float)t.h;
         F->glyph[k].u1 = (float)rd32(g + 8) / (float)t.w;  F->glyph[k].v1 = (float)rd32(g + 12) / (float)t.h;
-        F->glyph[k].advance = (float)rd16(g + 16);
+        F->glyph[k].advance = F->glyph[k].width = F->glyph[k].advance0 = (float)rd16(g + 16);
+        F->glyph[k].x0 = (uint16_t)rd32(g); F->glyph[k].y0 = (uint16_t)rd32(g + 4); F->glyph[k].x1 = (uint16_t)rd32(g + 8);
     }
     /* The font picture is an alpha mask (A8): kept as white + alpha, 2 bytes a pixel. As RGBA
        (4 bytes) the five fonts took 2.3 MB of graphics memory, and Vita3K went down during part 8's
        level loads every time they were loaded (never without them). */
     uint8_t *rgba = (uint8_t *)malloc((size_t)t.w * t.h * 4);
     if (rgba && xbtex_decode_rgba(&t, 0, rgba) == 0) {
-        for (size_t i = 0; i < (size_t)t.w * t.h; i++) { rgba[2 * i] = 255; rgba[2 * i + 1] = rgba[4 * i + 3]; }
+        F->mask = (uint8_t *)malloc((size_t)t.w * t.h);
+        F->mw = t.w; F->mh = t.h;
+        for (size_t i = 0; i < (size_t)t.w * t.h; i++) {
+            if (F->mask) F->mask[i] = rgba[4 * i + 3];
+            rgba[2 * i] = 255; rgba[2 * i + 1] = rgba[4 * i + 3];
+        }
         glGenTextures(1, &F->tex);
         glBindTexture(GL_TEXTURE_2D, F->tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -95,6 +289,7 @@ static int load_font(HudFont *F, const uint8_t *a, size_t n)
     F->height = height;
     F->first = (int)first;
     F->count = (int)cnt;
+    if (F->tex) font_language(F);
     return F->tex ? 0 : -1;
 }
 
@@ -223,6 +418,9 @@ void hud_gl_free(void)
     for (int i = 0; i < HUD_TEXTURES; i++) if (hud_tex[i]) gfx_gl_texture_free(hud_tex[i]);
     for (int i = 0; i < HUD_FONTS; i++) {
         if (hud_font[i].tex) gfx_gl_texture_free(hud_font[i].tex);
+        if (hud_font[i].xtex) glDeleteTextures(1, &hud_font[i].xtex);
+        free(hud_font[i].xglyph);
+        free(hud_font[i].mask);
         free(hud_font[i].glyph);
     }
     memset(hud_tex, 0, sizeof hud_tex);
@@ -314,6 +512,10 @@ static const HudGlyph *glyph_mark(const HudFont *F, unsigned c, unsigned *mark)
     int k = (int)c - F->first;
     const HudGlyph *g = k >= 0 && k < F->count ? &F->glyph[k] : NULL;
     if (mark) *mark = 0;
+    if (c >= 0xE000) {                                  /* a language's own letter */
+        k = (int)c - 0xE000;
+        return k < F->xcount && F->xglyph[k].v1 > 0 ? &F->xglyph[k] : NULL;
+    }
     if (!g || g->advance > 0 || c < 0xc0 || c > 0xff) return g;
     if (c >= 0xe0 && F->glyph[k - 0x20].advance > 0) return &F->glyph[k - 0x20];
     if (mark) *mark = (c & 0x10) ? over_d[c & 15] : over[c & 15];
@@ -379,6 +581,41 @@ static int split_lines(const HudFont *F, const uint16_t *p, float W, int wrap, H
     return n;
 }
 
+/* A line of a language written from right to left (Arabic, Hebrew: the pack's letters, codes from 0xE000), as it is seen: the
+   line turned round and the runs of Latin letters and digits in it turned back, a simple form of the Unicode rules. A space or
+   a sign between two Latin runs belongs to them, any other to the line; brackets in the line's own direction are mirrored. */
+#define RTL_LINE 512
+static void as_seen(const uint16_t *s, int n, uint16_t *o)
+{
+    uint8_t latin[RTL_LINE];
+    for (int i = 0; i < n; i++) {
+        unsigned c = s[i];
+        latin[i] = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0xc0 && c <= 0xff && c != 0xd7 && c != 0xf7) ? 1 :
+                   c >= 0xE000 ? 0 : 2;
+    }
+    for (int i = 0; i < n; i++) {
+        if (latin[i] != 2) continue;
+        int j = i, before = i > 0 && latin[i - 1] == 1;
+        while (j < n && latin[j] == 2) j++;
+        int both = before && j < n && latin[j] == 1;
+        for (; i < j; i++) latin[i] = both ? 1 : 0;
+        i--;
+    }
+    for (int i = 0; i < n; i++) {
+        unsigned c = s[n - 1 - i];
+        if (!latin[n - 1 - i])
+            c = c == '(' ? ')' : c == ')' ? '(' : c == '[' ? ']' : c == ']' ? '[' : c == '<' ? '>' : c == '>' ? '<' : c == 0xab ? 0xbb : c == 0xbb ? 0xab : c;
+        o[i] = (uint16_t)c;
+    }
+    for (int i = 0; i < n; ) {
+        if (!latin[n - 1 - i]) { i++; continue; }
+        int j = i;
+        while (j < n && latin[n - 1 - j]) j++;
+        for (int a = i, b = j - 1; a < b; a++, b--) { uint16_t t = o[a]; o[a] = o[b]; o[b] = t; }
+        i = j;
+    }
+}
+
 int hud_gl_font_height(int font) { return hud_gl_has_font(font) ? hud_font[font].height : 0; }
 
 int hud_gl_text_lines(int font, const uint16_t *text, float w)
@@ -403,24 +640,34 @@ void hud_gl_text_box(int font, const uint16_t *text, float x, float y, float w, 
         if (ly + lh - y > h) break;   /* only lines whose bottom is inside the box */
         float lx = x;
         if (L[i].w < w) lx += halign == 0 ? (float)(int)((w - L[i].w) / 2) : halign == 2 ? w - L[i].w : 0;
-        int k = 0;
-        for (const uint16_t *c = L[i].s; c < L[i].e; c++) {
+        int k = 0, len = (int)(L[i].e - L[i].s);
+        unsigned tex = F->tex;
+        uint16_t seen[RTL_LINE];
+        const uint16_t *c = L[i].s, *e = L[i].e;
+        if (lang_rtl && len > 0 && len <= RTL_LINE) { as_seen(c, len, seen); c = seen; e = seen + len; }
+        for (; c < e; c++) {
             unsigned mark = 0;
             const HudGlyph *g = *c >= 0x20 ? glyph_mark(F, *c, &mark) : NULL, *m = mark ? glyph(F, mark) : NULL;
             if (!g) continue;
+            unsigned t = *c >= 0xE000 ? F->xtex : F->tex;      /* (the language's letters are in a texture of their own) */
+            if (t != tex) {
+                if (k) screen2d_quads(tex, q, k, shown_colour(argb));
+                k = 0;
+                tex = t;
+            }
             if (m) {
                 float *o = q + 8 * k, mx = lx + (g->advance - m->advance) * 0.5f;
                 o[0] = mx; o[1] = ly; o[2] = mx + m->advance; o[3] = ly + lh;
                 o[4] = m->u0; o[5] = m->v0; o[6] = m->u1; o[7] = m->v1;
-                if (++k == 64) { screen2d_quads(F->tex, q, k, shown_colour(argb)); k = 0; }
+                if (++k == 64) { screen2d_quads(tex, q, k, shown_colour(argb)); k = 0; }
             }
             float *o = q + 8 * k;
-            o[0] = lx; o[1] = ly; o[2] = lx + g->advance; o[3] = ly + lh;
+            o[0] = lx; o[1] = ly; o[2] = lx + g->width; o[3] = ly + lh;
             o[4] = g->u0; o[5] = g->v0; o[6] = g->u1; o[7] = g->v1;
             lx += g->advance;
-            if (++k == 64) { screen2d_quads(F->tex, q, k, shown_colour(argb)); k = 0; }
+            if (++k == 64) { screen2d_quads(tex, q, k, shown_colour(argb)); k = 0; }
         }
-        if (k) screen2d_quads(F->tex, q, k, shown_colour(argb));
+        if (k) screen2d_quads(tex, q, k, shown_colour(argb));
     }
 }
 

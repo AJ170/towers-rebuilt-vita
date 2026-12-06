@@ -327,29 +327,42 @@ static const uint16_t *wide16(uint16_t *o, int n, const char *utf8)
     int k = 0;
     for (const uint8_t *s = (const uint8_t *)utf8; *s && k < n - 1; ) {
         uint32_t c = *s++;
-        if (c >= 0xc0 && *s) c = (c & 31u) << 6 | (*s++ & 63u);
+        if (c >= 0xe0 && s[0] && s[1]) { c = (c & 15u) << 12 | (s[0] & 63u) << 6 | (s[1] & 63u); s += 2; }   /* (a language's own letters) */
+        else if (c >= 0xc0 && *s) c = (c & 31u) << 6 | (*s++ & 63u);
         o[k++] = (uint16_t)c;
     }
     o[k] = 0;
     return o;
 }
 
-/* the languages under the title, in a row where "press start" stood, as the difficulties' page has its own */
+/* the languages under the title, in a row where "press start" stood, as the difficulties' page has its own: the one pointed at
+   in the middle and as many of its neighbours as the row has room for (there may be 39) */
+#define LANG_ROW 9
 static void mm_languages(const FeMainMenu *m)
 {
-    static uint16_t b[LANGS][24];
-    HudSprite r[LANGS];
-    int n = fe_title_languages < LANGS ? fe_title_languages : LANGS, w[LANGS], all = 0, gap, x;
-    for (int i = 0; i < n; i++) all += w[i] = (int)hud_gl_text_width_w(mm[5].font, wide16(b[i], 24, lang_name(i)));
-    gap = ((wide() ? 720 : 600) - all) / (n > 1 ? n - 1 : 1);
-    if (gap > 60) gap = 60;
-    x = 320 - (all + gap * (n - 1)) / 2;
-    for (int i = 0; i < n; x += w[i++] + gap) {
+    static uint16_t b[LANG_ROW][48];
+    HudSprite r[LANG_ROW];
+    int total = fe_title_languages < LANGS ? fe_title_languages : LANGS, room = wide() ? 720 : 600, gap = 36;
+    int at = m->language < 0 ? 0 : m->language >= total ? total - 1 : m->language, first = at, last = at, all, w[LANG_ROW];
+    uint16_t t[48];
+    all = (int)hud_gl_text_width_w(mm[5].font, wide16(t, 48, lang_name(at)));
+    for (int side = 0, stuck = 0; last - first + 1 < LANG_ROW && stuck < 2; side ^= 1) {      /* one more to the right, to the left ... */
+        int i = side ? first - 1 : last + 1;
+        int wi = i >= 0 && i < total ? (int)hud_gl_text_width_w(mm[5].font, wide16(t, 48, lang_name(i))) : -1;
+        if (wi < 0 || all + gap + wi > room) { stuck++; continue; }
+        stuck = 0;
+        all += gap + wi;
+        if (side) first = i; else last = i;
+    }
+    int n = last - first + 1, x = 320 - all / 2;
+    for (int i = 0; i < n; i++) {
+        w[i] = (int)hud_gl_text_width_w(mm[5].font, wide16(b[i], 48, lang_name(first + i)));
         r[i] = mm[5];
         r[i].shown = 1;
         r[i].x = x - 10; r[i].w = w[i] + 20;
         r[i].wtext = b[i];
-        r[i].argb = i == m->language ? 0xff9fd2f0u : 0xff507090u;
+        r[i].argb = first + i == at ? 0xff9fd2f0u : 0xff507090u;
+        x += w[i] + gap;
     }
     hud_gl_draw(r, n);
 }

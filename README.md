@@ -122,9 +122,9 @@ run `cmake --build build/vita` again:
 - **The port's own pictures instead** (as in the download, nothing from the game):
   `python tools/release_art.py build/release_art`, copy `build/release_art/sce_sys` into
   `build/vita/`, then `python tools/vita_trophies.py build/vita/sce_sys --plain build/release_art/trophy`.
-- **German, French, Spanish and Italian texts**: `tools/lang_files.py`, from a checkout of
-  [TooTawersRecomp](https://github.com/Gumpolas/TooTawersRecomp). Copy the output to
-  `ux0:data/lotr/lang/`.
+- **The other languages' texts** (38 beside English): `python -I tools/lang_files.py out/lang <TooTawersRecomp>`,
+  from a checkout of [TooTawersRecomp](https://github.com/Gumpolas/TooTawersRecomp). `make_for_vita.ps1`
+  then puts them into the data folder (`ux0:data/lotr/lang/`, 18 MB).
 - **Sharper textures**: `tools/hd_textures.py` (Real-ESRGAN). Copy the output to
   `ux0:data/lotr/hd/`.
 
@@ -278,7 +278,7 @@ This port stands on the work of many people. Thank you all.
 - **HD Texture Remaster** (the GameCube high-resolution texture pack) by The128ReBits: the
   sharper textures. You need your own copy; `tools/hd_pack.py` matches its pictures to the
   game's textures.
-- **The translations** (German, French, Spanish, Italian) from TooTawersRecomp's community,
+- **The translations** (38 languages) and their letters' pictures from TooTawersRecomp's community,
   made with The128ReBits' language tools (MIT). `tools/lang_files.py` builds them from a copy
   of TooTawersRecomp. See [docs/third-party.md](docs/third-party.md).
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** by Xintao Wang et al.: upscales the

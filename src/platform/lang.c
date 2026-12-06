@@ -1,6 +1,7 @@
 /* see lang.h */
 #include "lang.h"
 
+#include "hud_gl.h"
 #include "platform.h"
 
 #include <stdio.h>
@@ -8,14 +9,23 @@
 #include <string.h>
 
 typedef struct { uint32_t key; const uint16_t *text; } Entry;
-static struct { const char *code, *name, *voice; Entry *e; int n; } L[LANGS] = {
-    { "en", "English", "", NULL, 0 }, { "de", "Deutsch", "DE_", NULL, 0 }, { "fr", "Fran\xc3\xa7" "ais", "FR_", NULL, 0 },
-    { "es", "Espa\xc3\xb1ol", "ES_", NULL, 0 }, { "it", "Italiano", "IT_", NULL, 0 },
-};
-static int have[LANGS] = { 0 }, nhave = 1, now;     /* now: of L */
+/* the languages offered: English, then lang/index.txt's (tools/lang_files.py) that have their texts */
+typedef struct {
+    char code[12], voice[8], english[40], name[96];     /* name: in its own letters, the game's codes as UTF-8 */
+    int rtl, own;                                       /* own: the name has letters of the language's glyph file */
+    int words;                                          /* the column of the port's own words below */
+    Entry *e; int n;
+    uint8_t *glyphs; size_t glyphs_size;
+} Lang;
+static Lang L[LANGS] = { { "en", "", "English", "English", 0, 0, 0, NULL, 0, NULL, 0 } };
+static int nhave = 1, now;
+/* without an index (a data folder made before it): the four the Xbox disc speaks */
+static const char old_index[] = "de\t-\tDE_\tGerman\tDeutsch\nfr\t-\tFR_\tFrench\tFran\xc3\xa7" "ais\nes\t-\tES_\tSpanish\tEspa\xc3\xb1ol\nit\t-\tIT_\tItalian\tItaliano\n";
 
-/* the port's own words, as L */
-static const char *const words[][LANGS] = {
+/* the port's own words: English, German, French, Spanish, Italian (the other languages have the English) */
+#define WORD_LANGS 5
+static const char *const word_code[WORD_LANGS] = { "en", "de", "fr", "es", "it" };
+static const char *const words[][WORD_LANGS] = {
     { "Extras:", "Extras:", "Extras :", "Extras:", "Extra:" },
     { "Cheats", "Cheats", "Triches", "Trucos", "Trucchi" },
     { "Characters", "Figuren", "Personnages", "Personajes", "Personaggi" },
@@ -94,32 +104,63 @@ static const char *const words[][LANGS] = {
 
 const char *lang_word(const char *t)
 {
-    for (unsigned i = 0; now && i < sizeof words / sizeof *words; i++) if (!strcmp(words[i][0], t)) return words[i][now];
+    int w = L[now].words;
+    for (unsigned i = 0; w && i < sizeof words / sizeof *words; i++) if (!strcmp(words[i][0], t)) return words[i][w];
     return t;
+}
+
+/* a field of an index line into o; returns the place after its tab (or the line's end) */
+static const char *field(const char *p, const char *end, char *o, size_t max)
+{
+    size_t n = 0;
+    for (; p < end && *p != '\t' && *p != '\n' && *p != '\r'; p++) if (n + 1 < max) o[n++] = *p;
+    o[n] = 0;
+    return p < end && *p == '\t' ? p + 1 : p;
 }
 
 int lang_find(void)
 {
+    size_t n = 0;
+    char *d = (char *)plat_file_load("lang/index.txt", &n);
+    const char *p = d ? d : old_index, *end = p + (d ? n : sizeof old_index - 1);
     nhave = 1;
-    for (int i = 1; i < LANGS; i++) {
-        char p[32];
-        snprintf(p, sizeof p, "lang/%s.txt", L[i].code);
-        PlatFile *f = plat_file_open(p);
+    while (p < end && nhave < LANGS) {
+        Lang *l = &L[nhave];
+        char rtl[8], path[40];
+        memset(l, 0, sizeof *l);
+        p = field(p, end, l->code, sizeof l->code);
+        p = field(p, end, rtl, sizeof rtl);
+        p = field(p, end, l->voice, sizeof l->voice);
+        p = field(p, end, l->english, sizeof l->english);
+        p = field(p, end, l->name, sizeof l->name);
+        while (p < end && *p != '\n') p++;
+        p++;
+        if (!l->code[0]) continue;
+        snprintf(path, sizeof path, "lang/%s.txt", l->code);
+        PlatFile *f = plat_file_open(path);
         if (!f) continue;
         plat_file_close(f);
-        have[nhave++] = i;
+        l->rtl = !strcmp(rtl, "rtl");
+        if (!strcmp(l->voice, "-")) l->voice[0] = 0;
+        if (!l->name[0]) snprintf(l->name, sizeof l->name, "%s", l->english);
+        for (const unsigned char *c = (const unsigned char *)l->name; *c; c++) l->own |= *c >= 0xe0;   /* (three bytes: over 0x7ff) */
+        for (int w = 1; w < WORD_LANGS; w++) if (!strncmp(l->code, word_code[w], 2) && (!l->code[2] || l->code[2] == '-')) l->words = w;
+        nhave++;
     }
+    plat_free(d);
+    plat_log(PLAT_LOG_INFO, "languages: %d beside English%s", nhave - 1, d ? "" : " (no lang/index.txt)");
     return nhave;
 }
-const char *lang_name(int i) { return i >= 0 && i < nhave ? L[have[i]].name : ""; }
-const char *lang_code(int i) { return i >= 0 && i < nhave ? L[have[i]].code : ""; }
-int lang_chosen(void) { for (int i = 0; i < nhave; i++) if (have[i] == now) return i; return 0; }
+/* in its own letters when they can be drawn: with the game's fonts alone, or as the language chosen */
+const char *lang_name(int i) { return i < 0 || i >= nhave ? "" : L[i].own && i != now ? L[i].english : L[i].name; }
+const char *lang_code(int i) { return i >= 0 && i < nhave ? L[i].code : ""; }
+int lang_chosen(void) { return now; }
 
 /* "<hash>\t<text>\n", in the hash's order; the texts as the game's 16-bit characters ("\n" a line break). Read once and kept: the menus
    hold on to the texts */
 static void load(int k)
 {
-    char p[32];
+    char p[40];
     size_t n = 0;
     snprintf(p, sizeof p, "lang/%s.txt", L[k].code);
     char *d = (char *)plat_file_load(p, &n);
@@ -152,13 +193,26 @@ static void load(int k)
     plat_free(d);
     L[k].e = e;
     if (bad) L[k].n = 0;
+    snprintf(p, sizeof p, "lang/%s.glyphs", L[k].code);     /* (none: a language of the game's own letters) */
+    L[k].glyphs = (uint8_t *)plat_file_load(p, &L[k].glyphs_size);
     plat_log(bad || !L[k].n ? PLAT_LOG_WARN : PLAT_LOG_INFO, "language %s: %d texts", L[k].code, L[k].n);
 }
 
 void lang_choose(int i)
 {
-    now = i > 0 && i < nhave ? have[i] : 0;
+    int was = now;
+    now = i > 0 && i < nhave ? i : 0;
     if (now && !L[now].e) load(now);
+    else if (now && !L[now].glyphs) {                   /* (chosen again: its letters were given back) */
+        char p[40];
+        snprintf(p, sizeof p, "lang/%s.glyphs", L[now].code);
+        L[now].glyphs = (uint8_t *)plat_file_load(p, &L[now].glyphs_size);
+    }
+    hud_gl_language(L[now].glyphs, L[now].glyphs_size, L[now].rtl);
+    if (was != now && L[was].glyphs) {                  /* (the letters' pictures only of the one in use: up to 3.4 MB; the texts stay) */
+        plat_free(L[was].glyphs);
+        L[was].glyphs = NULL;
+    }
     plat_stream_language(L[now].voice);
 }
 

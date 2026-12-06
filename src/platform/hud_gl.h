@@ -54,6 +54,9 @@ typedef struct {
 /* Load the HUD textures (tag 350, by asset name) and fonts (tag 800, by slot) of a bundle; an
    asset already loaded is kept (startup's fonts, then a level's). Returns how many were added. */
 int  hud_gl_load(const uint8_t *bundle, size_t size);
+/* A language's own letters (lang/<code>.glyphs, kept by the caller while they are in use; NULL: none) and whether its lines
+   run from right to left. The fonts loaded and the ones loaded later get them. */
+void hud_gl_language(const uint8_t *glyphs, size_t size, int rtl);
 /* The PS2 pad's round buttons (the Vita's) from the PS2's UI/UPGRADEA.BFF, kept: every table loaded from now on shows them
    where the Xbox's A, B, X and Y were. Returns how many of the four. */
 struct PlatFile;

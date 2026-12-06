@@ -61,6 +61,11 @@ if (Test-Path $videos) {
       New-Item -ItemType HardLink -Path "$Out\lotr\video\$($v.Name)" -Target $v.FullName | Out-Null }
   }
 }
+$langs = "$repo\out\lang"   # the other languages' texts and letters (tools/lang_files.py)
+if (Test-Path $langs) {
+  New-Item -ItemType Directory -Force "$Out\lotr\lang" | Out-Null
+  foreach ($l in Get-ChildItem $langs -File) { Copy-Item $l.FullName "$Out\lotr\lang\$($l.Name)" -Force }
+}
 New-Item -ItemType Directory -Force "$Out\lotr\UI" | Out-Null   # the PS2 strings and loading screens (DualShock)
 foreach ($ui in @('STARTUP', 'UPGRADEA', 'LOADL2', 'LOADL3', 'LOADL4', 'LOADL5', 'LOADL6')) {
   if (-not (Test-Path "$Out\lotr\UI\$ui.BFF")) {

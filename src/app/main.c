@@ -529,8 +529,8 @@ static void settings_load(void)
     plat_free(d);
     int music, sfx, subs;
     int voices = 80, rate = fe_settings.frames, replay = 0, tex = fe_settings.textures, bt[FE_CONTROLS] = { 0 }, stk = 0;
-    char code[8] = "en";
-    if (sscanf(t, "music %d sounds %d subtitles %d voices %d language %7s frames %d replay %d textures %d buttons %d,%d,%d,%d,%d,%d,%d stick %d", &music, &sfx, &subs, &voices, code, &rate, &replay, &tex,
+    char code[16] = "en";                                /* (up to "ang-Runr") */
+    if (sscanf(t, "music %d sounds %d subtitles %d voices %d language %15s frames %d replay %d textures %d buttons %d,%d,%d,%d,%d,%d,%d stick %d", &music, &sfx, &subs, &voices, code, &rate, &replay, &tex,
                &bt[0], &bt[1], &bt[2], &bt[3], &bt[4], &bt[5], &bt[6], &stk) >= 3 && music >= 0 && music <= 100 && sfx >= 0 && sfx <= 100) {
         fe_settings.music = (float)music * 0.01f;
         fe_settings.sfx = (float)sfx * 0.01f;

@@ -77,8 +77,9 @@ films, `mute` keeps it silent, `log-hero` writes the hero's position to the log 
 off the motion blur in cut-scenes (only for comparing).
 `auto` makes it play by itself (for tests: every level for 60 s, then the next).
 
-Language: the title asks for it (left / right, CROSS or START) when the data folder has `lang/de.txt`, `fr.txt`, `es.txt`, `it.txt`
-(`python -I tools/lang_files.py <folder>`, then to `ux0:data/lotr/lang/`); CIRCLE on the main menu comes back to it. All texts and subtitles
+Language: the title asks for it (left / right, CROSS or START) when the data folder has `lang/` (`index.txt` and each language's `<code>.txt` and `<code>.glyphs`:
+`python -I tools/lang_files.py out/lang <TooTawersRecomp>`, then to `ux0:data/lotr/lang/`; 38 languages beside English, the row shows
+the one pointed at and its neighbours, a language with letters of its own under its English name until it is chosen); CIRCLE on the main menu comes back to it. All texts and subtitles
 and the spoken lines in the levels and their scenes; the films speak English (with subtitles). Some words are pictures and stay English
 ("perfect", "upgrade points", "Level").
 

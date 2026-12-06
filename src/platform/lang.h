@@ -6,9 +6,9 @@
 
 #include <stdint.h>
 
-#define LANGS 5                                 /* 0 English */
+#define LANGS 48                                /* at most; 0 English */
 int lang_find(void);                            /* which have their file: how many may be chosen, English too (1: no choice) */
-const char *lang_name(int i);                   /* the i-th of them, in its own words (UTF-8) */
+const char *lang_name(int i);                   /* the i-th of them: its own name when its letters can be drawn now, else in English (UTF-8) */
 const char *lang_code(int i);                   /* "en", "de" ... */
 void lang_choose(int i);
 int lang_chosen(void);
