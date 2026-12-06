@@ -18,6 +18,7 @@ Output, none of it in git:
                   or "-", the name in English, the name in its own letters (the game's codes) - separated by tabs
   <code>.txt      "<hash, 8 hex digits><TAB><text>", sorted by the hash, UTF-8
   <code>.glyphs   the pack's glyphs.bin as it is
+  names.glyphs    tools/lang/names.glyphs as it is: the title's pictures of the names not in Latin letters
 """
 import json
 import os
@@ -157,6 +158,9 @@ def main():
         index.append("%s\t%s\t%s\t%s\t%s" % (code, "rtl" if "rtl=1" in info else "-", VOICE.get(code, "-"),
                                              ENGLISH.get(code, code), name or ENGLISH.get(code, code)))
         print(code, len(t), "texts")
+    names = ROOT + "/tools/lang/names.glyphs"      # (the names not in Latin letters as pictures: tools/lang_names.py)
+    if os.path.isfile(names):
+        shutil.copyfile(names, out + "/names.glyphs")
     with open(out + "/index.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(index) + "\n")
     print(len(index), "languages")

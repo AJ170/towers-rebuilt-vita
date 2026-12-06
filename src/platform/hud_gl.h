@@ -57,6 +57,10 @@ int  hud_gl_load(const uint8_t *bundle, size_t size);
 /* A language's own letters (lang/<code>.glyphs, kept by the caller while they are in use; NULL: none) and whether its lines
    run from right to left. The fonts loaded and the ones loaded later get them. */
 void hud_gl_language(const uint8_t *glyphs, size_t size, int rtl);
+/* The languages' names as pictures for one font (lang/names.glyphs: each a "letter", code 0xF700 + k), made at once: the bytes
+   are the caller's to free. NULL: given back. hud_gl_name: is k's there? */
+void hud_gl_names(int font, const uint8_t *glyphs, size_t size);
+int  hud_gl_name(int font, int k);
 /* The PS2 pad's round buttons (the Vita's) from the PS2's UI/UPGRADEA.BFF, kept: every table loaded from now on shows them
    where the Xbox's A, B, X and Y were. Returns how many of the four. */
 struct PlatFile;

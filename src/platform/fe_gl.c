@@ -213,8 +213,10 @@ int fe_gl_load(const uint8_t *d, size_t n)
     return fe_loaded ? 0 : -1;
 }
 
+static void names_free(void);
 void fe_gl_free(void)
 {
+    names_free();
     hud_gl_free_fe();
     hud_gl_free_shop();
     fe3d_free();
@@ -349,17 +351,42 @@ static const uint16_t *wide16(uint16_t *o, int n, const char *utf8)
 /* the languages under the title, in a row where "press start" stood, as the difficulties' page has its own: the one pointed at
    in the middle and as many of its neighbours as the row has room for (there may be 39) */
 #define LANG_ROW 9
+/* A language not written in Latin letters has its name as a picture (lang/names.glyphs, tools/lang_names.py: the same order),
+   held only while the row shows: its own letters are loaded only when it is the one chosen */
+static int names_on;
+static void names_load(void)
+{
+    if (names_on == 2 || (names_on && hud_gl_name(mm[5].font, 0))) return;      /* (2: there is no such file) */
+    size_t n = 0;
+    uint8_t *d = (uint8_t *)plat_file_load("lang/names.glyphs", &n);
+    if (d) hud_gl_names(mm[5].font, d, n);
+    plat_free(d);
+    names_on = d ? 1 : 2;
+}
+static void names_free(void)
+{
+    if (names_on == 1) hud_gl_names(mm[5].font, NULL, 0);
+    names_on = 0;
+}
+static const uint16_t *row_name(uint16_t *o, int max, int i)
+{
+    static const char *const pictured[] = { "el", "bg", "ru", "uk", "ja", "ko", "zh-Hans", "zh-Hant", "th", "hi", "he", "ar", "vi", "cs", "sk" };
+    for (int k = 0; k < (int)(sizeof pictured / sizeof *pictured); k++)
+        if (!strcmp(lang_code(i), pictured[k]) && hud_gl_name(mm[5].font, k)) { o[0] = (uint16_t)(0xF700 + k); o[1] = 0; return o; }
+    return wide16(o, max, lang_name(i));
+}
 static void mm_languages(const FeMainMenu *m)
 {
+    names_load();
     static uint16_t b[LANG_ROW][48];
     HudSprite r[LANG_ROW];
     int total = fe_title_languages < LANGS ? fe_title_languages : LANGS, room = wide() ? 720 : 600, gap = 36;
     int at = m->language < 0 ? 0 : m->language >= total ? total - 1 : m->language, first = at, last = at, all, w[LANG_ROW];
     uint16_t t[48];
-    all = (int)hud_gl_text_width_w(mm[5].font, wide16(t, 48, lang_name(at)));
+    all = (int)hud_gl_text_width_w(mm[5].font, row_name(t, 48, at));
     for (int side = 0, stuck = 0; last - first + 1 < LANG_ROW && stuck < 2; side ^= 1) {      /* one more to the right, to the left ... */
         int i = side ? first - 1 : last + 1;
-        int wi = i >= 0 && i < total ? (int)hud_gl_text_width_w(mm[5].font, wide16(t, 48, lang_name(i))) : -1;
+        int wi = i >= 0 && i < total ? (int)hud_gl_text_width_w(mm[5].font, row_name(t, 48, i)) : -1;
         if (wi < 0 || all + gap + wi > room) { stuck++; continue; }
         stuck = 0;
         all += gap + wi;
@@ -367,7 +394,7 @@ static void mm_languages(const FeMainMenu *m)
     }
     int n = last - first + 1, x = 320 - all / 2;
     for (int i = 0; i < n; i++) {
-        w[i] = (int)hud_gl_text_width_w(mm[5].font, wide16(b[i], 48, lang_name(first + i)));
+        w[i] = (int)hud_gl_text_width_w(mm[5].font, row_name(b[i], 48, first + i));
         r[i] = mm[5];
         r[i].shown = 1;
         r[i].x = x - 10; r[i].w = w[i] + 20;
@@ -381,12 +408,12 @@ static void mm_languages(const FeMainMenu *m)
 static void mm_draw(const FeMainMenu *m)                                    /* drawScreen 0x78F50 */
 {
     switch (m->state) {
-    case MM_MENU: hud_gl_draw(mm, 12); break;                   /* 8 + the 4 choices */
+    case MM_MENU: names_free(); hud_gl_draw(mm, 12); break;     /* 8 + the 4 choices */
     case MM_PRESS_START:
         hud_gl_draw(&mm[1], 1);
         if (fe_title_languages > 1) mm_languages(m); else hud_gl_draw(&mm[4], 1);
         break;
-    case MM_DIFFICULTY: hud_gl_draw(mm, 8); hud_gl_draw(&mm_imp, 1); break;
+    case MM_DIFFICULTY: names_free(); hud_gl_draw(mm, 8); hud_gl_draw(&mm_imp, 1); break;
     default: break;
     }
 }

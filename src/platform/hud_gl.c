@@ -30,7 +30,11 @@ typedef struct {
     unsigned xtex;                  /* a language's own letters (hud_gl_language): codes from 0xE000 */
     int xcount;
     HudGlyph *xglyph;
+    unsigned ntex;                  /* the languages' names as pictures (hud_gl_names): codes from NAME_CODE */
+    int ncount;
+    HudGlyph *nglyph;
 } HudFont;
+#define NAME_CODE 0xF700
 
 static unsigned hud_tex[HUD_TEXTURES];
 static int hud_tw[HUD_TEXTURES], hud_th[HUD_TEXTURES];
@@ -134,12 +138,24 @@ static void font_language_free(HudFont *F)
     for (int k = 0; k < F->count; k++) F->glyph[k].advance = F->glyph[k].width = F->glyph[k].advance0;
 }
 
-/* the font's part of the language's glyphs: two passes over it, the first for the sizes */
-static void font_language(HudFont *F)
+static void font_names_free(HudFont *F)
 {
-    font_language_free(F);
-    const uint8_t *b = lang_glyphs, *end = b + lang_glyphs_size;
-    if (!b || lang_glyphs_size < 8 || memcmp(b, "TTG1", 4)) return;
+    if (F->ntex) glDeleteTextures(1, &F->ntex);
+    free(F->nglyph);
+    F->ntex = 0; F->ncount = 0; F->nglyph = NULL;
+}
+
+/* the font's part of a file of glyphs: two passes over it, the first for the sizes. The language's letters (codes from 0xE000,
+   up to NAME_CODE) or, names set, the languages' names (from NAME_CODE) */
+static void font_glyphs(HudFont *F, const uint8_t *b, size_t size, int names)
+{
+    const int first = names ? NAME_CODE : 0xE000, room = names ? 0x200 : NAME_CODE - 0xE000;
+    unsigned *xtex = names ? &F->ntex : &F->xtex;
+    int *xcount = names ? &F->ncount : &F->xcount;
+    HudGlyph **xglyph = names ? &F->nglyph : &F->xglyph;
+    if (names) font_names_free(F); else font_language_free(F);
+    const uint8_t *end = b + size;
+    if (!b || size < 8 || memcmp(b, "TTG1", 4)) return;
     uint32_t sizes = rd32(b + 4), lh = 0, cnt = 0;
     const uint8_t *at = b + 8, *mine = NULL;
     for (uint32_t s = 0; s < sizes && !mine && at + 8 <= end; s++) {
@@ -188,16 +204,16 @@ static void font_language(HudFont *F)
                 if (at + 2 > end) break;
                 adv = rd16(at);
                 at += 2;
-                if (pass && code >= F->first && code - F->first < F->count)
+                if (pass && !names && code >= F->first && code - F->first < F->count)
                     F->glyph[code - F->first].advance = F->glyph[code - F->first].width = (float)adv;
                 continue;
             }
-            if (code < 0xE000 || code - 0xE000 >= 0x1900) continue;
-            if (code - 0xE000 > top) top = code - 0xE000;
+            if (code < first || code - first >= room) continue;
+            if (code - first > top) top = code - first;
             if (x + cw + 1 > W) { x = 0; y += (int)lh + 1; }
             if (pass && pix && y + (int)lh <= H) {
                 for (uint32_t r = 0; r < lh; r++) memcpy(pix + (size_t)(y + (int)r) * W + x, cell + r * CELL_W, (size_t)cw);
-                HudGlyph *g = &F->xglyph[code - 0xE000];
+                HudGlyph *g = &(*xglyph)[code - first];
                 g->u0 = (float)x / (float)W; g->v0 = (float)y / (float)H;
                 g->u1 = (float)(x + cw) / (float)W; g->v1 = (float)(y + (int)lh) / (float)H;
                 g->advance = g->advance0 = (float)adv; g->width = (float)cw;
@@ -211,17 +227,17 @@ static void font_language(HudFont *F)
         for (H = 32; H < need; H *= 2) ;
         if (H > 2048) H = 2048;
         pix = (uint8_t *)calloc((size_t)W, (size_t)H);
-        F->xglyph = (HudGlyph *)calloc((size_t)top + 1, sizeof *F->xglyph);
-        if (!pix || !F->xglyph) break;
-        F->xcount = top + 1;
+        *xglyph = (HudGlyph *)calloc((size_t)top + 1, sizeof **xglyph);
+        if (!pix || !*xglyph) break;
+        *xcount = top + 1;
     }
     free(cell);
-    if (pix && F->xglyph) {
+    if (pix && *xglyph) {
         uint8_t *la = (uint8_t *)malloc((size_t)W * H * 2);
         if (la) {
             for (size_t i = 0; i < (size_t)W * H; i++) { la[2 * i] = 255; la[2 * i + 1] = pix[i]; }
-            glGenTextures(1, &F->xtex);
-            glBindTexture(GL_TEXTURE_2D, F->xtex);
+            glGenTextures(1, xtex);
+            glBindTexture(GL_TEXTURE_2D, *xtex);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -232,7 +248,21 @@ static void font_language(HudFont *F)
         }
     }
     free(pix);
-    if (!F->xtex) { free(F->xglyph); F->xglyph = NULL; F->xcount = 0; }
+    if (!*xtex) { free(*xglyph); *xglyph = NULL; *xcount = 0; }
+}
+static void font_language(HudFont *F) { font_glyphs(F, lang_glyphs, lang_glyphs_size, 0); }
+
+/* The languages' names as pictures (lang/names.glyphs, tools/lang_names.py) for one font, made now: the bytes are the caller's to
+   free at once. NULL: given back. hud_gl_name: has that one a picture? */
+void hud_gl_names(int font, const uint8_t *glyphs, size_t size)
+{
+    if (font < 0 || font >= HUD_FONTS || !hud_font[font].tex) return;
+    if (glyphs) font_glyphs(&hud_font[font], glyphs, size, 1);
+    else font_names_free(&hud_font[font]);
+}
+int hud_gl_name(int font, int k)
+{
+    return font >= 0 && font < HUD_FONTS && k >= 0 && k < hud_font[font].ncount && hud_font[font].nglyph[k].v1 > 0;
 }
 
 void hud_gl_language(const uint8_t *glyphs, size_t size, int rtl)
@@ -420,6 +450,8 @@ void hud_gl_free(void)
         if (hud_font[i].tex) gfx_gl_texture_free(hud_font[i].tex);
         if (hud_font[i].xtex) glDeleteTextures(1, &hud_font[i].xtex);
         free(hud_font[i].xglyph);
+        if (hud_font[i].ntex) glDeleteTextures(1, &hud_font[i].ntex);
+        free(hud_font[i].nglyph);
         free(hud_font[i].mask);
         free(hud_font[i].glyph);
     }
@@ -512,6 +544,10 @@ static const HudGlyph *glyph_mark(const HudFont *F, unsigned c, unsigned *mark)
     int k = (int)c - F->first;
     const HudGlyph *g = k >= 0 && k < F->count ? &F->glyph[k] : NULL;
     if (mark) *mark = 0;
+    if (c >= NAME_CODE) {                               /* a language's name */
+        k = (int)c - NAME_CODE;
+        return k < F->ncount && F->nglyph[k].v1 > 0 ? &F->nglyph[k] : NULL;
+    }
     if (c >= 0xE000) {                                  /* a language's own letter */
         k = (int)c - 0xE000;
         return k < F->xcount && F->xglyph[k].v1 > 0 ? &F->xglyph[k] : NULL;
@@ -649,7 +685,7 @@ void hud_gl_text_box(int font, const uint16_t *text, float x, float y, float w, 
             unsigned mark = 0;
             const HudGlyph *g = *c >= 0x20 ? glyph_mark(F, *c, &mark) : NULL, *m = mark ? glyph(F, mark) : NULL;
             if (!g) continue;
-            unsigned t = *c >= 0xE000 ? F->xtex : F->tex;      /* (the language's letters are in a texture of their own) */
+            unsigned t = *c >= NAME_CODE ? F->ntex : *c >= 0xE000 ? F->xtex : F->tex;      /* (the language's letters are in a texture of their own) */
             if (t != tex) {
                 if (k) screen2d_quads(tex, q, k, shown_colour(argb));
                 k = 0;
