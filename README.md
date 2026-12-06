@@ -170,6 +170,8 @@ Everything the original game has is kept. On top of it, this port adds:
   (see Credits), among them Russian, Japanese, Chinese, Korean, Arabic, Hebrew, Hindi and Thai, with
   their own letters. German, French, Spanish and Italian also have the disc's spoken lines; the port's
   own menu words (Extras, Controls, Survival) are translated in those four and English in the others.
+  On the title's row every language has its name in its own script (Greek, Cyrillic, Hebrew, Arabic, Hindi, Thai,
+  Japanese, Korean, Chinese: small pictures, `tools/lang_names.py`, held only while the row shows).
 - **Sharper textures**: *Textures: Regular / 2x / 4x* in the options, from the community's
   GameCube HD pack and upscaled pictures (see Credits).
 - **Frame rate and an FPS counter**: *Frame Rate: Auto / 60 / 30* and *FPS Counter* in the
