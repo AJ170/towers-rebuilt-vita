@@ -655,6 +655,34 @@ static int hero_shot(const ProjectileObj *p)
 {
     return V.guest.on && p->obj.parent && p->obj.parent == world.player ? heroes_shot(heroes_playing()) : 0;
 }
+/* Sauron's is red: his glows get emitter settings of their own, the effect's with red and blue changed over (the colours a
+   particle starts and ends with: the settings' first eight bytes, r g b a twice) */
+#define BOLT_SETTINGS (0x30 + 4 * 64)
+static void bolt_red(int32_t h)
+{
+    static uint8_t red[PFX_SLOTS][BOLT_SETTINGS];
+    static const uint8_t *from[PFX_SLOTS];
+    PfxElem *el = h ? pfx_get_element(h) : NULL;
+    PfxObj *e = el ? el->obj : NULL;
+    if (!e) return;
+    for (int k = 0; k < PFX_SLOTS; k++) {
+        PfxPattern *pt = e->system.pattern[k];
+        if (!pt || !pt->settings || pt->settings == red[k]) continue;
+        size_t n = 0x30 + 4 * (size_t)(pfx_u32(pt->settings, 0x28) & 0xff);
+        if (n > BOLT_SETTINGS) continue;
+        if (from[k] != pt->settings) {
+            from[k] = pt->settings;
+            memcpy(red[k], pt->settings, n);
+            for (int c = 0; c < 8; c += 4) {
+                uint8_t r = red[k][c], b = red[k][c + 2];
+                red[k][c] = b > r ? b : r;
+                red[k][c + 1] /= 4;
+                red[k][c + 2] = (uint8_t)((b < r ? b : r) / 4);
+            }
+        }
+        pt->settings = red[k];
+    }
+}
 static void bolt_begin(const ProjectileObj *p)
 {
     float d[4] = { p->vel[0], p->vel[1], p->vel[2], 0 };
@@ -669,7 +697,8 @@ static void bolt_begin(const ProjectileObj *p)
     }
     for (float at = 1.0f; at <= reach; at += BOLT_STEP) {
         float q[4] = { p->start[0] + d[0] * at, p->start[1] + d[1] * at, p->start[2] + d[2] * at, 1 };
-        proj_hooks.particle_gen(BOLT_EFFECT, q, d, BOLT_SECONDS);
+        int32_t h = proj_hooks.particle_gen(BOLT_EFFECT, q, d, BOLT_SECONDS);
+        if (heroes_playing() == 6) bolt_red(h);
     }
 }
 
