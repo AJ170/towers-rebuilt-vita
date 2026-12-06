@@ -1,7 +1,8 @@
 # LOTR (Vita): fill the folder the user copies to the memory card.
 #   <project>\for-vita\LOTR.vpk                     the game (install with VitaShell)
 #   <project>\for-vita\LOTRTest.vpk                 the test app
-#   <project>\for-vita\lotr\WORLDS\*.BF?            -> ux0:data/lotr/WORLDS (hard links to the disc files: no extra space)
+#   <project>\for-vita\lotr\WORLDS\*.BF?            -> ux0:data/lotr/WORLDS (hard links to the disc files: no extra space;
+#                                                    without the test app only 00ISUL1.BFA, the tutorial's DualShock buttons)
 #   <project>\for-vita\lotr\xbox\Worlds\01weat1.bfa -> one Xbox level for the texture test (hard link)
 #   <project>\for-vita\READ ME - how to copy.txt
 # The folder holds game data: never share it. Its own .gitignore ("*") keeps it out of git in every checkout.
@@ -21,7 +22,9 @@ if ($haveTest) { Copy-Item $Vpk "$Out\LOTRTest.vpk" -Force } else { "(no test ap
 if (-not $GameVpk) { $GameVpk = "$repo\build\vita\LOTR.vpk" }   # the game (src/app)
 if (Test-Path $GameVpk) { Copy-Item $GameVpk "$Out\LOTR.vpk" -Force } else { "(no ${GameVpk} - the game is not in the folder)" }
 $n = 0
-foreach ($f in Get-ChildItem "$Disc\WORLDS" -File) {
+# the PS2 levels: all of them for the test app (0.9 GB); the game itself reads only the prologue's (main.c ps_buttons)
+$ps2Levels = if ($haveTest) { Get-ChildItem "$Disc\WORLDS" -File } else { Get-ChildItem "$Disc\WORLDS\00ISUL1.BFA" -File }
+foreach ($f in $ps2Levels) {
   $dst = "$Out\lotr\WORLDS\$($f.Name)"
   if (-not (Test-Path $dst)) { New-Item -ItemType HardLink -Path $dst -Target $f.FullName | Out-Null }
   $n++

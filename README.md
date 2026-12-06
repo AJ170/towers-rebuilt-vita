@@ -24,7 +24,9 @@ except building:
 1. Read *What you need*: your discs, Python 3 and FFmpeg on the PC, and the Vita set-up.
 2. Extract your discs and convert the videos (step 1 below).
 3. Gather the game's data for the Vita: `& tools\vita\make_for_vita.ps1` in PowerShell, from the
-   project folder. Without a build it fills only the data folder, `for-vita\lotr`.
+   project folder. Without a build it fills only the data folder, `for-vita\lotr`: about
+   3.3 GB with the films, 3.6 GB with the sharper textures too. (With the test app built, it
+   also adds the PS2 levels that only the test app uses, 0.9 GB more.)
 4. Install the downloaded `LOTR.vpk` and copy `for-vita\lotr` into `ux0:data` (step 3 below).
 
 To use the game's own pictures for the bubble and trophies instead, build it yourself with
