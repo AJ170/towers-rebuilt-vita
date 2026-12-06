@@ -1,0 +1,11 @@
+{
+  "duration_us": 9000000,
+  "events": [
+    {"at_us": 0, "buttons": ["START"]},
+    {"at_us": 200000, "buttons": []},
+    {"at_us": 4000000, "buttons": ["START"]},
+    {"at_us": 4200000, "buttons": []},
+    {"at_us": 8000000, "buttons": ["START"]},
+    {"at_us": 8200000, "buttons": []}
+  ]
+}
