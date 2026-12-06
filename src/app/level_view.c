@@ -208,6 +208,7 @@ static uint32_t rd32(const uint8_t *p) { return (uint32_t)p[0] | p[1] << 8 | p[2
 
 static Look *look_get(uint32_t mh, uint32_t sh, uint32_t th, const char *name);
 static Look *look_for(const Obj *o);
+static int is_guest(const Look *L);
 static void prepare_char(Obj *o, void *ctx);
 static void prepare_weapon(Obj *o, void *ctx);
 static void prepare_cinematic(Obj *o, void *ctx);
@@ -311,7 +312,9 @@ int level_view_load(const uint8_t *bundle, size_t size, const char *file)
                 for (int k = 0; k < 3; k++) {
                     V.guest.c.pgl.sun_col[k] = V.pgl.sun_col[k]; V.guest.c.pgl.sun_dir[k] = V.pgl.sun_dir[k]; V.guest.c.pgl.ambient[k] = V.pgl.ambient[k];
                 }
-            if (V.guest.size > 1.0f) { L->radius *= V.guest.size; L->centre_z *= V.guest.size; }
+            if (V.guest.size > 1.0f)
+                for (int k = 0; k < V.nlook; k++)
+                    if (is_guest(&V.look[k])) { V.look[k].radius *= V.guest.size; V.look[k].centre_z *= V.guest.size; }
         }
     }
     TRACE("HUD");
@@ -728,7 +731,11 @@ typedef struct {
 static CharSlot char_slot[JOBS_MAX];
 static int nchar_slot;
 
-static int is_guest(const Look *L) { return V.guest.on && L == V.hero_look; }
+/* (a cinematic brings the hero as a look of its own: his model and set with the scene's texture) */
+static int is_guest(const Look *L)
+{
+    return V.guest.on && L && V.hero_look && L->model_hash == V.hero_look->model_hash && L->set_hash == V.hero_look->set_hash;
+}
 static const CharGL *slot_gl(const CharSlot *C) { return is_guest(C->L) ? &V.guest.c.g : &C->L->cg; }
 static const float (*slot_skin(const CharSlot *C))[16] { return (const float (*)[16])(is_guest(C->L) ? C->gskin : C->skin); }
 
@@ -993,7 +1000,7 @@ static void draw_weapon(Obj *o, void *ctx)
     half_size(o, model);
     if (by) for (int k = 0; k < 3; k++) props_gl_ground[k] = 1.0f - by->dim[k];      /* (the figure's goes on to what it holds) */
     else if (is_prop(o)) prop_light((const Prop *)o, white);
-    if (by && by->anim_ctl && V.guest.on && look_for(by) == V.hero_look && guest_weapon(by, o, mh, model, white, c->vp)) { no_ground(); return; }
+    if (by && by->anim_ctl && is_guest(look_for(by)) && guest_weapon(by, o, mh, model, white, c->vp)) { no_ground(); return; }
     props_gl_gloss = weapon_gloss(o);
     props_gl_attached = by != NULL;
     props_gl_draw_one(&V.pgl, prop, tex, model, white, c->vp);
