@@ -97,6 +97,9 @@ void plat_vita_write_line(const char *text)
     if (n < 0) return;
     if (n >= (int)sizeof line) n = (int)sizeof line - 1;
     if (g_log_fd >= 0) sceIoWrite(g_log_fd, line, (SceSize)n);
+    static int sync = -1;                           /* (tests, LOTR_LOG_SYNC=1: every line on the card at once, for a run that stops) */
+    if (sync < 0) sync = getenv("LOTR_LOG_SYNC") != NULL;
+    if (sync && g_log_fd >= 0) sceIoSyncByFd(g_log_fd, 0);
     sceClibPrintf("%s", line);
 }
 
