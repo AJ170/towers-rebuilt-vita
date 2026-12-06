@@ -104,7 +104,7 @@ Each is a hero of his own, as in the Extra Heroes mod of TooTawersRecomp: he pla
 level 1 with nothing bought and keeps his own experience, upgrades and finished levels. Theirs are kept in `HEROES.SAV` beside the saved games, one set
 for all saved games, written when a game is saved; a saved game itself always holds Isildur's, so it is the same with or without them.
 He is drawn with his own model, weapons, stance, walk and blows, in a level's scenes too. Gandalf and Sauron have no bow: their shot is a bolt of light, blue and red
-(it strikes as an arrow does). Frodo and the Berserker have no bow either: they throw stones (the level's thrown rock; they too strike as arrows do).
+(it strikes as an arrow does). Frodo and the Berserker have no bow either: they throw stones (the level's thrown rock; they too strike as arrows do). Lurtz shoots with his own bow.
 Not yet as the mod: their own lines on the select, their shots (Gandalf's and Sauron's bolt, Frodo's stones), their names in the shop, Frodo's smaller moves.
 `heroes` in game.txt offers them (and Isildur) from the start; `level N extra K` goes straight into a level as one (tests).
 

@@ -17,7 +17,8 @@
 
 const char *heroes_title(int k);        /* as the menus show him */
 const char *heroes_cast(int k);         /* his model: the name of the cast's (src/platform/cast_gl.h) */
-int  heroes_shot(int k);                /* what he shoots: 0 arrows from the hero's bow, 1 a bolt from his staff or his hand, 2 stones */
+int  heroes_shot(int k);                /* what he shoots: 0 arrows from the hero's bow, 1 a bolt from his staff or his hand, 2 stones,
+                                           3 arrows from a bow of his own */
 int  heroes_open(void);                 /* offered on the character select */
 int  heroes_extra(void);                /* whose records hero 4 holds: 0 - 6, -1 Isildur's */
 int  heroes_playing(void);              /* the extra hero being played (the hero is the fourth and one is in his place), or -1 */

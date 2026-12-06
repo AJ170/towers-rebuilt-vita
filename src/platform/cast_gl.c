@@ -244,6 +244,10 @@ int cast_load(CastChar *C, int who)
     if (ok) {
         memset(P.d, 0, 8);
         for (int k = 0; k < 2; k++) pack_add(&P, &L, 300, S.tex[k]);
+        Spec T;
+        int o = !strcmp(w->name, "Lurtz") ? cast_find("Lurtz with bow") : -1;     /* (what that one holds is his too: his bow) */
+        if (o >= 0 && !strcmp(cast[o].level, w->level) && find_him(&L, &cast[o], &T) == 0)
+            for (int k = 0; k < T.nheld && S.nheld < HELD; k++) S.held[S.nheld++] = T.held[k];
         for (int k = 0; k < S.nheld; k++) if (pack_add(&P, &L, 200, S.held[k].mesh) == 0) {
             pack_add(&P, &L, 300, S.held[k].tex);
             pack_add(&P, &L, 300, S.held[k].gloss);

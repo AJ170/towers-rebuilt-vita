@@ -971,10 +971,20 @@ static int guest_weapon(const Obj *by, const Obj *o, uint32_t mesh, const float 
         hand = by->anim_ctl->attach[i].bone == V.hero_hand[0] ? 0 : by->anim_ctl->attach[i].bone == V.hero_hand[1] ? 1 : -1;
     if (hand < 0) return 1;                         /* (his sheath: the guest has none) */
     const int shot = heroes_shot(heroes_playing());
-    if (hand == 1 && shot) return 1;                /* (no bow: he shoots from his staff or throws; what he has there stays) */
+    if (hand == 1 && (shot == 1 || shot == 2)) return 1;    /* (no bow: he shoots from his staff or throws; what he has there stays) */
+    if (hand == 1 && shot == 3) {                   /* (his own bow where the hero's is) */
+        for (int k = 0; k < V.guest.c.nheld; k++) if (V.guest.c.held[k].point == 1) {
+            props_gl_attached = 1;
+            props_gl_gloss = V.guest.c.held[k].gloss;
+            props_gl_draw_one(&V.guest.c.pgl, V.guest.c.held[k].prop, V.guest.c.held[k].tex, model, rgba, vp);
+            props_gl_gloss = -1;
+            props_gl_attached = 0;
+        }
+        return 1;
+    }
     if (hand == 1) { V.guest_left = 1; return !V.guest.c.nheld; }
     if (mesh != V.hero_sword) {
-        for (int t = 0; shot && t < PROJ_TYPES; t++) if (mesh && (uint32_t)proj_manager.asset[0][t] == mesh) return 1;   /* (nor an arrow in his fingers) */
+        for (int t = 0; (shot == 1 || shot == 2) && t < PROJ_TYPES; t++) if (mesh && (uint32_t)proj_manager.asset[0][t] == mesh) return 1;   /* (nor an arrow in his fingers) */
         return 0;
     }
     for (int k = 0; k < V.guest.c.nheld; k++) if (V.guest.c.held[k].point == 0) {
@@ -989,7 +999,7 @@ static int guest_weapon(const Obj *by, const Obj *o, uint32_t mesh, const float 
 /* the shield or the staff on his left arm, when nothing of the hero's is there */
 static void guest_left_hand(const DrawCtx *c)
 {
-    for (int i = 0; i < nchar_slot && V.guest.on && !V.guest_left; i++) {
+    for (int i = 0; i < nchar_slot && V.guest.on && !V.guest_left && heroes_shot(heroes_playing()) != 3; i++) {   /* (a bow of his own: only while he shoots) */
         const CharSlot *C = &char_slot[i];
         if (!is_guest(C->L) || !C->drawn || C->o->faded > 0.9f || V.guest.hand[1] < 0) continue;
         for (int k = 0; k < V.guest.c.nheld; k++) if (V.guest.c.held[k].point == 1) {
