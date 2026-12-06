@@ -1,0 +1,44 @@
+# Builds the code on every push and pull request, to catch mistakes early. No game files are
+# used or needed: only the game program is built (the Vita test app needs the user's
+# Default.xbe, so it is left out here). Nothing is published.
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  vita:
+    name: PS Vita (LOTR.vpk)
+    runs-on: ubuntu-latest
+    container: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install vitaGL (vdpm also installs the parts it needs)
+        run: vdpm vitaGL
+      - name: Configure
+        run: cmake -S . -B build/vita -DLOTR_PLATFORM=vita -DCMAKE_BUILD_TYPE=Release
+      - name: Build the game
+        run: cmake --build build/vita --target LOTR.vpk
+
+  pc:
+    name: PC development build (Windows, MSYS2)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-SDL2
+      - name: Configure
+        run: cmake -S . -B build/pc -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build the game
+        run: cmake --build build/pc --target lotr

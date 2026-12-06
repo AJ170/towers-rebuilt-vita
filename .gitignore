@@ -1,0 +1,61 @@
+# --- Game data and anything derived from it: NEVER commit ---
+/disc/
+/ghidra/
+/recomp/
+*.7z
+*.iso
+*.ISO
+SLUS_*
+*.xbe
+*.XBE
+*.elf
+*.ELF
+*.MIB
+*.mib
+*.BF?
+*.bf?
+*.MSB
+*.MSH
+*.FMV
+*.BIK
+*.bik
+*.XWB
+*.XSB
+*.IRX
+*.htp
+*.tbl
+*.SAV
+*.IMG
+*.MIH
+*.dds
+/Lord of the Rings*/
+/for-vita/
+
+# --- Build output ---
+/build*/
+/out/
+*.o
+*.obj
+*.velf
+*.vpk
+*.self
+
+# --- Local tool output ---
+/tools/ghidra/out/
+/tools/formats/out/
+__pycache__/
+*.pyc
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# photos, logs and crash dumps copied back from the Vita (the user's game files): never in git
+from-vita/
+
+# --- Local working files: never in git ---
+.claude/
+*.log
+PUBLISH-PROMPT.md

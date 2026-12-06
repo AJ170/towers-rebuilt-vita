@@ -1,0 +1,709 @@
+ps2_addr,ps2_name,xbox_va,evidence
+001071b0,__as__8ClMatrixFRC8ClMatrix,00025800,calls (1 vote)
+00107620,__ml__8ClMatrixCFRC8ClMatrix,000f8980,calls (1 vote)
+00107990,lua_next,0009f4b0,calls (1 vote)
+00107a60,lua_gettable,0009f470,calls (1 vote)
+00107ad0,lua_getglobalfast,0009f420,calls (4 votes)
+00107bd0,lua_pushstring,0009f380,calls (4 votes)
+00107c70,lua_pushnumber,0009f350,calls (12 votes)
+00107cd0,lua_pushnil,0009f320,calls (3 votes)
+00107e40,lua_typename,0009f280,string no value
+00107e80,lua_type,0009f250,calls (6 votes)
+00107ed0,lua_settop,0009f220,calls (2 votes)
+00107f10,lua_gettop,0009f210,calls (21 votes)
+00107fa0,luaG_typeerror__FP9lua_StateP11lua_TObjectPCc,0009fd30,string attempt to %.30s a %.10s value
+001081b0,getobjname__FP9lua_StateP11lua_TObjectPPCc,0009fb30,calls (1 vote)
+00108bb0,funcinfo__FP9lua_StateP9lua_DebugP11lua_TObject,0009f6e0,string value for `lua_getinfo' is not a functio
+00108e90,lua_getstack,0009f520,calls (1 vote)
+0010a9f0,simGetNumErrs,0009ff40,calls (1 vote)
+0010aa00,simGetErrorStr,0009ff20,string Error getting Error string
+0010aa40,lua_error,0009fec0,string Out of Memory
+0010ab00,luaF_getlocalname__FPC5Protoii,000b41d0,calls (1 vote)
+0010aba0,luaO_chunkid__FPcPCci,000b4800,"string string ""%.99s"""
+0010acf0,luaO_verror__FP9lua_StatePCce,000b47c0,calls (1 vote)
+0010af90,hash_s__FPCcUi,000b4910,calls (1 vote)
+0010b0d0,luaH_set__FP9lua_StateP4HashPC11lua_TObject,000b4db0,string A new element would grow hash table: %d 
+0010be60,luaH_next__FP9lua_StatePC4HashPC11lua_TObject,000b4ba0,string invalid key for `next'
+0010c3a0,luaH_getstrfast__FPC4HashUi,000b4b00,verified tests/oracle lua_table (all 14 Xbox levels)
+0010c400,luaH_getstr__FPC4HashP7TString,000b4ac0,verified tests/oracle lua_table (all 14 Xbox levels)
+0010c460,luaV_execute__FP9lua_StatePC7ClosureP11lua_TObject,000b5400,string Illegal instruction OP_CREATETABLE
+0010db70,luaV_getglobalfast__FP9lua_StateUi,000b51c0,calls (1 vote)
+0010db90,luaV_gettable__FP9lua_StateP11lua_TObject,000b5120,calls (1 vote)
+0010dbf0,calcInstructionNumber__FPCUcPCUc,000b5060,calls (1 vote)
+0010e3b0,updateDebugMenuPointers__11CYoGameDataFv,000f24f0,string CAMERA/Shake Frequency      
+0010e530,AddDebugMenuOptions__11CYoGameDataFv,000f2160,string CombatFraming/Player Weighting  
+00119ab0,loadObjectInstance__11CYoGameDataFPUcUi,000f5bc0,string An object of unknown type was encountere
+0011b730,initAndLoad__11CYoGameDataFPCc,000f2c5d,string Position
+0011bcf0,__dt__11CYoGameDataFv,0007b5b0,calls (1 vote)
+00128330,SetShadows__8CAnimObjFb,00086660,calls (2 votes)
+00128390,SetModelOrientation__8CAnimObjFRC8ClVector,00086610,calls (1 vote)
+00129760,Input__20CAnimStateControllerFi,00053090,calls (2 votes)
+0012d7b0,Stop__6CBrainFv,00053bc0,calls (3 votes)
+00134010,Input__21CBrainStateControllerFi,00055c70,calls (3 votes)
+00137430,Init__8CCollObjFv,000dd650,string COLLISION/Draw ActorVsWorld
+001374c0,SetRunPathroomCollision__8CCollObjFb,000dd630,calls (2 votes)
+001374e0,SetRunWorldCollision__8CCollObjFb,000dd610,calls (2 votes)
+00137500,SetMovementCollidable__8CCollObjFb,000dd5c0,calls (2 votes)
+00137550,SetArrowCollidable__8CCollObjFb,000dd570,calls (2 votes)
+001375a0,SetWeaponCollidable__8CCollObjFb,000dd520,calls (2 votes)
+0013f520,DetachFromEngineObj__10CEngineObjFv,00097950,calls (1 vote)
+001409d0,EventDisableHelmsDeepDamage__12EventManagerFP10CEngineObj,000cc820,calls (1 vote)
+00140b20,EventObjectCollisionOff__12EventManagerFP8CCollObj,000c67b0,calls (3 votes)
+00140b40,EventObjectCollisionOn__12EventManagerFP8CCollObj,000c67a0,calls (2 votes)
+001415d0,EventPassInputToBrain__12EventManagerFP6CActori,000c6150,calls (1 vote)
+00141730,EventGetComboCounter__12EventManagerFP6CActor,000c60a0,calls (1 vote)
+00141750,EventFaceLastDetected__12EventManagerFP6CActor,000c6060,calls (3 votes)
+00141e40,EventWobble__12EventManagerFP9ClGameObjRC8ClVectorffi,000ff0c2,calls (1 vote)
+00141e50,EventJostle__12EventManagerFP9ClGameObjRC8ClVectorfi,000c5f70,calls (1 vote)
+00141e70,EventBump__12EventManagerFP10CEngineObjP10CEngineObjf,000c5f20,calls (1 vote)
+00141eb0,EventMoveToPoint__12EventManagerFP10CEngineObjffffii,000c5ec0,calls (1 vote)
+00142370,MoveTo__13MotionManagerFffffii,000c2b10,calls (1 vote)
+00142750,UnlockHeading__13MotionManagerFv,000bf8f0,calls (1 vote)
+00142840,LockHeading__13MotionManagerFf,000c28b0,calls (1 vote)
+00149260,CreateRequest__19MoveToInTimeServiceFfffP10CEngineObjfs20_ServiceDieConditioni,000bfbf0,calls (1 vote)
+0014abd0,SetNameWithAlloc__4CObjFPCc,000e2070,calls (1 vote)
+00150c10,getPlayerAbilities__8ClPlayerFv,00098ed0,calls (1 vote)
+0015ab60,initialize__8ClPlayerFv,00097b10,string LIGHT_BULB
+0015af00,Reset__14ServiceManagerFv,000c80d0,string # Services
+00160bb0,tick__18ClGameModeMainMenuFv,0007a12e,string attract
+00162cf0,updateScreen__17ClGameModeOptionsFv,0007a9c0,calls (1 vote)
+00162ef0,tick__17ClGameModeOptionsFv,0007ad00,vtable __vt__17ClGameModeOptions slot 4
+00163da0,exit__17ClGameModeOptionsFv,0007a470,vtable __vt__17ClGameModeOptions slot 3
+00163e40,enter__17ClGameModeOptionsFi,0007aaf0,string ui\options
+00164150,initTextures__17ClGameModeOptionsFv,0007a320,calls (1 vote)
+00164340,initialize__17ClGameModeOptionsFv,0007a2f0,vtable __vt__17ClGameModeOptions slot 1
+00164380,__dt__17ClGameModeOptionsFv,0007f910,vtable __vt__17ClGameModeOptions slot 0
+00164f80,tick__14ClGameModePlayFv,0007c340,vtable __vt__14ClGameModePlay slot 4
+00165c40,exit__14ClGameModePlayFv,0007b6b0,vtable __vt__14ClGameModePlay slot 3
+00165e60,enter__14ClGameModePlayFi,0007cad0,vtable __vt__14ClGameModePlay slot 2
+001664d0,initialize__14ClGameModePlayFv,0007b600,string NO_PICKUPS
+00166640,__dt__14ClGameModePlayFv,0007c320,vtable __vt__14ClGameModePlay slot 0
+00168760,tickLangSelect__17ClGameModeStartupFv,000c9b60,calls (1 vote)
+00169060,initializeCheckMemoryCard__17ClGameModeStartupFv,0007e780,calls (1 vote)
+00169260,drawText__17ClGameModeStartupFv,0007e630,calls (1 vote)
+001693b0,tick__17ClGameModeStartupFv,0007f000,string SKIP_MAIN_MENU
+001698a0,exit__17ClGameModeStartupFv,0007e620,vtable __vt__17ClGameModeStartup slot 3
+001698b0,enter__17ClGameModeStartupFi,0007ebe0,vtable __vt__17ClGameModeStartup slot 2
+00169980,initialize__17ClGameModeStartupFv,0007e530,vtable __vt__17ClGameModeStartup slot 1
+0016afe0,printf__9ClDevFontFiiPCce,000e4600,calls (4 votes)
+0016b150,clear__9ClDevFontFv,000e45c0,calls (1 vote)
+0016b200,getHeight__9ClDevFontFv,000e4220,calls (1 vote)
+00170360,tick__10ClKeyboardFv,000e9100,calls (1 vote)
+001703a0,__dl__FPv,000ffde6,calls (3 votes)
+00170540,setTempAllocator__8ClMemoryFPvPi,00097a80,calls (1 vote)
+00170710,allocate__8ClMemoryFi,000e6b50,calls (3 votes)
+00170810,unlock__8ClMemoryFv,000e6de0,string INFO: Heap unlocked (memory left: {v%d})
+001708f0,initialize__8ClMemoryFv,000e6e00,string RDRAM: Total size {g%dK} 
+00171430,disable__9ClConsoleFv,000e7940,calls (4 votes)
+00177160,draw__Q29ClDevStat6ClPageFv,000e5400,string *** %s ***
+00177310,draw__Q29ClDevStat6ClStatFii,000e52a0,"string %s=(%.2f, %.2f, %.2f)"
+00177520,lprintf__9ClDevStatFiPCce,0001c430,calls (1 vote)
+00177630,addStat__9ClDevStatFiPCciPCv,000e51b0,calls (3 votes)
+00177940,reset__9ClDevStatFv,000e50a0,string dev_stat_underlay
+00178f80,addVar__FPc6enTypePvi,000e4870,calls (1 vote)
+00179230,addBool__9ClDevMenuFPcPb,000e4e00,calls (5 votes)
+001792a0,addInt__9ClDevMenuFPcPiiiiPci,000e4d70,calls (2 votes)
+001796b0,getAssetData__15ClMissionLoaderFii,000d3bb0,calls (2 votes)
+00179750,getAssetTag__15ClMissionLoaderFii,000d3b50,calls (2 votes)
+001797d0,getAssetName__15ClMissionLoaderFii,000d3b00,calls (2 votes)
+001799a0,getNumEntries__15ClMissionLoaderFi,000d3a10,calls (2 votes)
+001799f0,getCurrentWorldName__15ClMissionLoaderFv,000d3a00,calls (1 vote)
+00179a00,load__15ClMissionLoaderFPCci,000d3c00,string %s.bff
+0017cb80,Flip__9ClDisplayFv,000e01e0,calls (1 vote)
+0017d860,Initialize__9ClDisplayFv,000e03b0,string GRAPHICS/DMA Issue Mode
+00192250,triggerShake__15ClGameCameraObjFv,000685e0,calls (1 vote)
+001925a0,saveCurrentCamera__15ClGameCameraObjFv,000683a0,calls (1 vote)
+001b2630,startSystem__11ClPfxSystemF8ClVectorRC8ClMatrix,0003b820,calls (1 vote)
+001b53f0,getString__Q210ClStrDbase9ClStrListFUi,0003fa60,calls (1 vote)
+001b58c0,initialize__10ClStrDbaseFi,0003fc60,string {rERROR}: Unable to load UI Text databas
+001b65f0,setType__6ClFontFi,0003ed40,calls (2 votes)
+001bb370,tick__14ClGameModeTestFv,0007f880,vtable __vt__14ClGameModeTest slot 4
+001bb770,exit__14ClGameModeTestFv,000e47d0,vtable __vt__14ClGameModeTest slot 3
+001bb780,enter__14ClGameModeTestFi,0007f870,vtable __vt__14ClGameModeTest slot 2
+001bb790,initialize__14ClGameModeTestFv,0007f830,string dev_stat
+001bf360,__ct__16ClNoamControllerFv,00026a30,string NOAM/Draw Axis Aligned BBox
+001bf480,highlightSelection__10ClTempMenuFb,000d06d0,calls (1 vote)
+001bf490,drawCursor__10ClTempMenuFb,000d06c0,calls (1 vote)
+001c01a0,addEntry__10ClTempMenuFPCUs,000d0510,calls (1 vote)
+001c0210,clearEntries__10ClTempMenuFv,000d04b0,calls (1 vote)
+001c18c0,initHelp__8ClDialogFi,000c9240,calls (2 votes)
+001c1b40,getStillsIndex__12ClGameConfigFv,000d2900,calls (1 vote)
+001c1cc0,getIsInFrontEnd__12ClGameConfigFv,000d27e0,calls (1 vote)
+001c1e30,getPlayerAbilitiesPtr__12ClGameConfigFQ212ClGameConfig9HERO_TYPE,000d2710,calls (1 vote)
+001c26f0,getRespawn__12ClGameConfigFv,000d24e0,calls (1 vote)
+001c2810,setMaxUnlockedMission__12ClGameConfigFUcQ212ClGameConfig9HERO_TYPE,000d23c0,calls (1 vote)
+001c2b40,getControllerConfigPtr__12ClGameConfigFv,000d2370,calls (1 vote)
+001c2bb0,setHero__12ClGameConfigFQ212ClGameConfig9HERO_TYPE,000d2300,calls (1 vote)
+001c3130,maxCurrGameData__12ClGameConfigFv,000d1f30,calls (1 vote)
+001c3340,initCurrGameData__12ClGameConfigFv,000d1c10,string DIFFICULTY/Good Guy Hard
+001c3910,getMainMenuFilename__12ClGameConfigFv,000d1bc0,string ui\mainmenu
+001c3920,getEndMissionFilename__12ClGameConfigFv,000d1bb0,string ui\endlvl
+001c3930,getSfxFilename__12ClGameConfigFv,000d1b30,string SFX_BANK
+001c3a90,setUserSpecifiedLevel__12ClGameConfigFv,000d1a10,calls (1 vote)
+001cdd30,xmitVariable__10ClScriptVMFPCc,0009e850,string <table>
+001ce100,setBreak__10ClScriptVMFUi,0009e770,string Too many breakpoints
+001ce310,Reset__10ClScriptVMFv,0009e4d0,string # exported Funcs
+001ce520,ValueStackTrace__10ClScriptVMFi,0009e3b0,string  {bValues on Stack:} 
+001ce6c0,CallStackTrace__10ClScriptVMFi,0009e290,string %s function: {y%s} in %s line %d 
+001ce820,ReportError__10ClScriptVMFPCcbb,0009eef0,string {rScript Error: }%s  
+001ce9a0,SetScriptData__10ClScriptVMFPUc,0009f1a0,string @Activate
+001ceba0,CallEventHandler__10ClScriptVMFP11ClScriptObjUsP4CMsg,0009e9d0,string Virtual machine was asked to handle unkn
+001cf160,RegisterEventHandlers__10ClScriptVMFP11ClScriptObj,0009e0b0,calls (1 vote)
+001cf310,devUnslow__7ClClockFv,0001fd10,calls (1 vote)
+001cf490,setSlowTimeMultiplier__7ClClockFf,000e3510,calls (1 vote)
+001cf560,slow__7ClClockFv,000e3500,calls (1 vote)
+001cf620,freeze__7ClClockFv,000e34f0,calls (1 vote)
+001cf760,tick__7ClClockFv,000e3540,calls (1 vote)
+001cfe80,loadDB__13ClPlayerStatsFv,0009dacf,string __ABILITIES_LEVELMULT_13TO16
+001d08c0,loadDB__11ClKillMeterFv,0009d8e0,string __ABILITIES_KILL_LEVELS
+001d1610,setup__13ClPlayerStatsFv,0009d3d0,calls (1 vote)
+001d1620,initialize__13ClPlayerStatsFii,0009dc30,string xp_xp%d
+001d1a10,initialize__17ClPlayerAbilitiesFb,0009cb90,string ABILITIES_KNOCKBACK2
+001d2510,GetObj__FPCc,000b4620,string layerObj
+001d2610,VerifyArgType__FP9lua_Stateii,000b4590,string Expected a %s for argument %d but a %s w
+001d26c0,VerifyNumArgs__FP9lua_Statei,000b4520,"string Expected %d argument(s), got %d"
+001d2740,wDetectTargetDeath__FP9lua_State,000a2b20,binding @DetectTargetDeath
+001d27e0,wBrainTrackTargetDir__FP9lua_State,000a2ab0,binding @TrackTargetDir
+001d2880,wLurtzTargetsStatue__FP9lua_State,000a29f0,binding @LurtzTargetsStatue
+001d2990,wTrollChainTargetsColumns__FP9lua_State,000a2b90,binding @SetTrollChainTargetsColumns
+001d2e40,wSetBrainStateDisplayList__FP9lua_State,000a1cf0,binding @SetBrainStateDisplayList
+001d2eb0,wForceBrainNewTarget__FP9lua_State,000a1ca0,binding @ChangeTarget
+001d2f20,wGetDist2Target__FP9lua_State,000a1c40,binding @GetDist2Target
+001d2f90,wBrainFaceTarget__FP9lua_State,000a1bc0,binding @BrainFaceTarget
+001d3040,wBrainStrafeRight__FP9lua_State,000a1b20,binding @BrainStrafeRight
+001d3120,wBrainStrafeLeft__FP9lua_State,000a1a80,binding @BrainStrafeLeft
+001d3200,wBrainWalkOut__FP9lua_State,000a19e0,binding @BrainWalkOut
+001d32e0,wBrainWalkIn__FP9lua_State,000a1950,binding @BrainWalkIn
+001d33b0,wBrainProbeAll__FP9lua_State,000a2910,binding @BrainProbeAll
+001d3580,wBrainProbeRight__FP9lua_State,000a2830,binding @BrainProbeRight
+001d3740,wBrainProbeLeft__FP9lua_State,000a2750,binding @BrainProbeLeft
+001d3900,wBrainProbeBack__FP9lua_State,000a2670,binding @BrainProbeBack
+001d3ad0,wBrainProbeForward__FP9lua_State,000a2590,binding @BrainProbeForward
+001d3ca0,wBrainPushTargetInfo__FP9lua_State,000a2520,binding @PushTargetInfo
+001d3dc0,wBrainSetTargetMode__FP9lua_State,000a21e0,binding @SetTargetMode
+001d4440,wBrainResetArbitTargetList__FP9lua_State,000a2180,binding @ResetArbitTargetList
+001d44c0,wBrainClearArbitMask__FP9lua_State,000a2100,binding @ClearTargetWeightingMask
+001d4560,wBrainClearArbitSet__FP9lua_State,000a2070,binding @ClearTargetWeightingSet
+001d4630,wBrainClearArbitTarget__FP9lua_State,000a1ff0,binding @ClearTargetWeightingActor
+001d46e0,wBrainAddArbitMask__FP9lua_State,000a1f10,binding @AddTargetWeightingMask
+001d4830,wBrainAddArbitSet__FP9lua_State,000a1e40,binding @AddTargetWeightingSet
+001d4940,wBrainAddArbitTarget__FP9lua_State,000a1d60,binding @AddTargetWeightingActor
+001d4a50,wAlarm__FP9lua_State,000a18e0,binding @Alarm
+001d4ae0,wBrainSetMachine__FP9lua_State,000a1840,binding @SetBrainMachine
+001d4bc0,wBrainAddBranchToLastRule__FP9lua_State,000a17c0,binding @AddBrainBranch
+001d4c60,wBrainAddRule__FP9lua_State,000a16f0,binding @AddBrainRule
+001d4da0,wBrainCreateExclusionMask__FP9lua_State,000a1610,binding @BrainCreateExclusionMask
+001d4ec0,wBrainCreateMask__FP9lua_State,000a1530,binding @BrainCreateMask
+001d4fd0,wBrainAddState__FP9lua_State,000a1470,binding @AddBrainState
+001d50d0,wSetIgnoreAllShakes__FP9lua_State,000a3e80,binding @SetIgnoreAllShakes
+001d51a0,wAllowArrowCam__FP9lua_State,000a3e30,binding @AllowArrowCam
+001d5210,wAllowDeathCam__FP9lua_State,000a3de0,binding @AllowDeathCam
+001d5280,wAllowHeroCam__FP9lua_State,000a3d90,binding @AllowHeroCam
+001d52f0,wSetClampToPath__FP9lua_State,000a3cf0,binding @SetClampToPath
+001d53c0,wSetUseEnemyView__FP9lua_State,000a3c50,binding @SetUseEnemyView
+001d5490,wCameraWillActivate__FP9lua_State,000a3bc0,binding @CameraWillActivate
+001d5540,wSetUseFOVForFrameHeight__FP9lua_State,000a3b20,binding @SetUseFOVForFrameHeight
+001d5610,wRestoreSavedCurrentCamera__FP9lua_State,000a3a50,binding @RestoreSavedCurrentCamera
+001d5710,wSaveCurrentCamera__FP9lua_State,000a3a20,binding @SaveCurrentCamera
+001d5750,wTriggerShake__FP9lua_State,000a39f0,binding @TriggerShake
+001d5790,wSetTargetFrameHeight__FP9lua_State,000a3970,binding @SetTargetFrameHeight
+001d5840,wSetShakeMaxFrames__FP9lua_State,000a38f0,binding @SetShakeMaxFrames
+001d58f0,wSetShakeFrequency__FP9lua_State,000a3870,binding @SetShakeFrequency
+001d59a0,wSetShakeFrames__FP9lua_State,000a37f0,binding @SetShakeFrames
+001d5a50,wSetShakeZ__FP9lua_State,000a3770,binding @SetShakeZ
+001d5b00,wSetShakeY__FP9lua_State,000a36f0,binding @SetShakeY
+001d5bb0,wSetShakeX__FP9lua_State,000a3670,binding @SetShakeX
+001d5c60,wSetShakeMaster__FP9lua_State,000a35f0,binding @SetShakeMaster
+001d5d10,wSetObstructedLerpSpeed__FP9lua_State,000a3570,binding @SetObstructedLerpSpeed
+001d5dc0,wSetStayBackLerpSpeed__FP9lua_State,000a34f0,binding @SetStayBackLerpSpeed
+001d5e70,wSetStayCloseLerpSpeed__FP9lua_State,000a3470,binding @SetStayCloseLerpSpeed
+001d5f20,wSetMaxFollowDistance__FP9lua_State,000a33f0,binding @SetMaxFollowDistance
+001d5fd0,wSetMinFollowDistance__FP9lua_State,000a3370,binding @SetMinFollowDistance
+001d6080,wSetHeightAdjustLerpSpeed__FP9lua_State,000a32f0,binding @SetHeightAdjustLerpSpeed
+001d6130,wSetHeightAdjustTolerance__FP9lua_State,000a3270,binding @SetHeightAdjustTolerance
+001d61e0,wSetViewTargetLerpSpeed__FP9lua_State,000a31f0,binding @SetViewTargetLerpSpeed
+001d6290,wSetGetBehindLerpSpeed__FP9lua_State,000a3170,binding @SetGetBehindLerpSpeed
+001d6340,wSetCameraRadius__FP9lua_State,000a30f0,binding @SetCameraRadius
+001d63f0,wSetDesiredFOV__FP9lua_State,000a3070,binding @SetDesiredFOV
+001d64a0,wSetDesiredTargetLead__FP9lua_State,000a2ff0,binding @SetDesiredTargetLead
+001d6550,wSetDesiredCameraHeight__FP9lua_State,000a2f70,binding @SetDesiredCameraHeight
+001d6600,wCamCameraActivate__FP9lua_State,000a2e00,binding @CameraActivate
+001d67d0,wStopAllDamageBoxes__FP9lua_State,000b1620,binding @StopAllDamageBoxes
+001d6b00,wDeactivateAllEnemies__FP9lua_State,000b1560,binding @DeactivateAllEnemies
+001d6e40,wSetTargetLock__FP9lua_State,000b0670,binding @SetTargetLock
+001d6f00,wKilledByPlayer__FP9lua_State,000b0610,binding @KilledByPlayer
+001d6f70,wSetNumPlayerAttackers__FP9lua_State,000a8b20,binding @SetNumPlayerAttackers
+001d6fd0,wDistanceBetween__FP9lua_State,000b0560,binding @DistanceBetween
+001d70c0,wSetTorsoTrackOff__FP9lua_State,000b0500,binding @SetTorsoTrackOff
+001d7150,wSetTorsoTrackOn__FP9lua_State,000b04a0,binding @SetTorsoTrackOn
+001d71d0,wToggleControllerButtonFlash__FP9lua_State,000a8a60,binding @ToggleControllerButtonFlash
+001d72c0,wPlayerStopSpecialRumble__FP9lua_State,000a8a10,binding @PlayerStopSpecialRumble
+001d7330,wPlayerStartSpecialRumble__FP9lua_State,000a89a0,binding @PlayerStartSpecialRumble
+001d73c0,wKillAllEnemies__FP9lua_State,000b1490,binding @KillAllEnemies
+001d7720,wAreaActivate__FP9lua_State,000b0410,binding @AreaActivate
+001d77e0,wSetLevelExperienceMultipler__FP9lua_State,000b03d0,binding @SetLevelExperienceMultipler
+001d7840,wSetTurnSpeed__FP9lua_State,000b0310,binding @SetTurnSpeed
+001d7940,wGetTurnSpeed__FP9lua_State,000b02a0,binding @GetTurnSpeed
+001d79d0,wGetClosest__FP9lua_State,000b00a0,binding @GetClosest
+001d7c00,wGetDist__FP9lua_State,000b0010,binding @GetDist
+001d7ce0,wSetNumWargCylinders__FP9lua_State,000aff90,binding @SetNumWargCylinders
+001d7de0,wGetWaterHeight__FP9lua_State,000aff10,binding @GetWaterHeight
+001d7e70,wSetRespawnId__FP9lua_State,000b0fb0,binding @SetRespawnId
+001d7fe0,wGetRespawnId__FP9lua_State,000a8980,binding @GetRespawnId
+001d8020,wForcePlayerWeaponObbTestOff__FP9lua_State,000afea0,binding @ForcePlayerWeaponObbTestOff
+001d80d0,wForcePlayerWeaponObbTestOn__FP9lua_State,000afe10,binding @ForcePlayerWeaponObbTestOn
+001d81c0,wHandPlacePickup__FP9lua_State,000afd80,binding @HandPlacedPickup
+001d8280,wAddToMaxExperience__FP9lua_State,000a8930,binding @AddToMaxExperience
+001d82f0,wGiveExperience__FP9lua_State,000a88e0,binding @GiveExperience
+001d8360,wPlayerNeedsPickup__FP9lua_State,000a8870,binding @PlayerNeedsPickup
+001d8400,wResurrect__FP9lua_State,000afd20,binding @Ressurect
+001d8480,wGenerateGibs__FP9lua_State,000afc80,binding @GenerateGibs
+001d8550,wAddToGibsPool__FP9lua_State,000a8820,binding @AddToGibsPool
+001d85c0,wLurtzFaceStatue__FP9lua_State,000a87d0,binding @LurtzFaceStatue
+001d8620,wLurtzDestroyStatue__FP9lua_State,000a87a0,binding @LurtzDestroyStatue
+001d8660,wIsStatueGoingToBeHit__FP9lua_State,000b0cf0,binding @IsStatueGoingToBeHit
+001d8b30,wSetMass__FP9lua_State,000afc00,binding @SetMass
+001d8be0,wGetMass__FP9lua_State,000afb80,binding @GetMass
+001d8c70,wSetUseLOS__FP9lua_State,000a8710,binding @SetUseLOS
+001d8d40,wSetPropUsesLocalDamage__FP9lua_State,000afae0,binding @SetPropUsesLocalDamage
+001d8e20,wSetCameraShakeParamsReal__FP9lua_State,000af8d0,binding @SetCameraShakeParamsReal
+001d9090,wForceCameraShake__FP9lua_State,000a86a0,binding @ForceCameraShake
+001d9140,wTeleportPlayerTo__FP9lua_State,000af840,binding @TeleportPlayerTo
+001d91f0,wGetWargRetreatPoint__FP9lua_State,000af6c0,binding @GetWargRetreatPoint
+001d93b0,wGetPropBrokenState__FP9lua_State,000af650,binding @GetPropBrokenState
+001d9440,wSetInstancedCharactersEnabled__FP9lua_State,000a8650,binding @SetInstancedCharactersEnabled
+001d94b0,wGetPlayer__FP9lua_State,000af610,binding @GetPlayer
+001d9500,wNormalize__FP9lua_State,000af500,binding @Normalize
+001d9640,wEndGradualBurn__FP9lua_State,000af4b0,binding @EndGradualBurn
+001d96b0,wStopCrawlingDownCavernWall__FP9lua_State,000af3f0,binding @StopCrawlingDownCavernWall
+001d97c0,wStartCrawlingDownCavernWall__FP9lua_State,000af220,binding @StartCrawlingDownCavernWall
+001d9b20,wStartClimbingUpCavernWall__FP9lua_State,000af050,binding @StartClimbingUpCavernWall
+001d9d70,wOnShieldBroken__FP9lua_State,000aeff0,binding @OnShieldBroken
+001d9df0,wSetProjectiles__FP9lua_State,000aeec0,binding @SetProjectiles
+001d9f60,wGetCurrentBrokenTexture__FP9lua_State,000aee60,binding @GetCurrentBrokenTexture
+001d9fe0,wGetCurrentBrokenMesh__FP9lua_State,000aee00,binding @GetCurrentBrokenMesh
+001da060,wKillThisObj__FP9lua_State,000aed80,binding @KillThisObj
+001da100,wSetAllowTriggersWhileInactive__FP9lua_State,000aecf0,binding @SetAllowTriggersWhileInactive
+001da1c0,wMatchHealth__FP9lua_State,000a8480,binding @MatchHealth
+001da460,wSetCloseToDeathTrigger__FP9lua_State,000aec80,binding @SetCloseToDeathTrigger
+001da4f0,wKillProjectiles__FP9lua_State,000a8470,binding @KillProjectiles
+001da510,wSetDamageProxy__FP9lua_State,000aebc0,binding @SetDamageProxy
+001da600,wGetOwner__FP9lua_State,000aeb60,binding @GetOwner
+001da680,wNextFrameTrigger__FP9lua_State,000a83f0,binding @NextFrame
+001da730,wUntetherOnArrival__FP9lua_State,000a8360,binding @UntetherOnArrival
+001da7f0,wGetNextBossPosition__FP9lua_State,000b08a0,binding @GetNextBossPosition
+001dbc10,wInitBossFightArena__FP9lua_State,000ae830,binding @InitBossFightArena
+001dbe20,wEventGotoPoint2__FP9lua_State,000ae660,binding @GotoPoint2
+001dc070,wClearIsuldur__FP9lua_State,000d3ba0,binding @ClearIsuldur
+001dc090,wObj2ObjLOS__FP9lua_State,000a82e0,binding @LOS
+001dc140,wNoDie__FP9lua_State,000ae5d0,binding @NoDie
+001dc200,wGetAttackerPos__FP9lua_State,000ae4f0,binding @GetAttackerPos
+001dc2e0,wGetProjection__FP9lua_State,000ae280,binding @GetProjection
+001dc550,wSetOnPlayerAttackTrigger__FP9lua_State,000a82a0,binding @SetPlayerOnAttackTrigger
+001dc5b0,wMakeActorFaceSomething__FP9lua_State,000a8200,binding @MakeActorFaceSomething
+001dc680,wSetPropBreaksOnDevastating__FP9lua_State,000a8180,binding @SetPropBreaksOnDevastating
+001dc730,wSetWhoCanHitProp__FP9lua_State,000a8020,binding @SetWhoCanHitProp
+001dc8f0,wEnableGradualBurn__FP9lua_State,000a7fc0,binding @EnableGradualBurn
+001dc980,wToggleLadderIndicator__FP9lua_State,000a7f50,binding @ToggleLadderIndicator
+001dca10,wSetOrthancFloor__FP9lua_State,000a7f10,binding @SetOrthancFloor
+001dca70,wSetHudMeterFlashRate__FP9lua_State,000a7ea0,binding @SetHudMeterFlashRate
+001dcb00,wToggleHudElement__FP9lua_State,000a7e30,binding @ToggleHudElement
+001dcb90,wInitOrcHealth__FP9lua_State,000a7db0,binding @InitOrcHealth
+001dcc40,wDecOrcHealth__FP9lua_State,000a7d90,binding @DecOrcHealth
+001dcc70,wSetOrcHealthFlashRate__FP9lua_State,000a7d40,binding @SetOrcHealthFlashRate
+001dccd0,wIncVillagerRescue__FP9lua_State,000a7d20,binding @IncVillagerRescue
+001dcd00,wShowVillagerRescue__FP9lua_State,000a7d00,binding @ShowVillagerRescue
+001dcd30,wDecHelmsDeepHUD__FP9lua_State,000a7ca0,binding @DecHelmsDeepHUD
+001dcdb0,wIncHelmsDeepHUD__FP9lua_State,000a7c50,binding @IncHelmsDeepHUD
+001dce20,wHideHelmsDeepHUDs__FP9lua_State,000a7c00,binding @HideHelmsDeepHUDs
+001dce90,wShowHelmsDeepHUDs__FP9lua_State,000a7bb0,binding @ShowHelmsDeepHUDs
+001dcf00,wInitHelmsDeepHUDs__FP9lua_State,000a7950,binding @InitHelmsDeepHUDs
+001dd270,wSetToTriggerOnFellowshipWeapon__FP9lua_State,000ae230,binding @SetToTriggerOnFellowshipWeapon
+001dd2e0,wSetToTriggerOnFellowship__FP9lua_State,000ae1e0,binding @SetToTriggerOnFellowship
+001dd350,wUnpauseTimerTrigger__FP9lua_State,000a7900,binding @UnpauseTimerTrigger
+001dd3c0,wPauseTimerTrigger__FP9lua_State,000a78b0,binding @PauseTimerTrigger
+001dd430,wCreateTimerTrigger__FP9lua_State,000a77d0,binding @CreateTimerTrigger
+001dd550,wHaveAbility__FP9lua_State,000ae130,binding @HaveAbility
+001dd660,wUsedAbility__FP9lua_State,000ae0b0,binding @UsedAbility
+001dd730,wPlayerLargeMass__FP9lua_State,000a7760,binding @PlayerLargeMass
+001dd7d0,wOnExitKillAttack__FP9lua_State,000a7710,binding @OnExitKillAttack
+001dd840,wOnExitBlock__FP9lua_State,000a48c0,binding @OnExitBlock
+001dd8b0,wOnExitDevAttack__FP9lua_State,000a76c0,binding @OnExitDevAttack
+001dd990,wOnExitKDAttack__FP9lua_State,000a7670,binding @OnExitKDAttack
+001dda00,wOnExitKBAttack__FP9lua_State,000a7620,binding @OnExitKBAttack
+001dda70,wOnExitFierceAttack__FP9lua_State,000a75d0,binding @OnExitFierceAttack
+001ddae0,wOnComboBreak__FP9lua_State,000a7580,binding @OnComboBreak
+001ddb50,wOnExitBowAttack__FP9lua_State,000a7530,binding @OnExitRangedAttack
+001ddbc0,wOnExitSpeedAttack__FP9lua_State,000a74e0,binding @OnExitSpeedAttack
+001ddc30,wDismountLadder__FP9lua_State,000adfc0,binding @DismountLadder
+001ddd60,wFallOffLadder__FP9lua_State,000ade70,binding @FallOffLadder
+001ddf10,wClimbLadder__FP9lua_State,000adc30,binding @ClimbLadder
+001de200,wIgnoreBlasts__FP9lua_State,000adbb0,binding @IgnoreBlasts
+001de2b0,wAttachLightToActor__FP9lua_State,000adb20,binding @AttachLightToActor
+001de350,wEncounterSetEnforcePlayerBubble__FP9lua_State,000adac0,binding @SetEncounterEnforcePlayerBubble
+001de3c0,wEncounterSetAlwaysFindTarget__FP9lua_State,000ada60,binding @SetEncounterAlwaysFindTarget
+001de430,wStopRadiusDamage__FP9lua_State,000a7470,binding @StopRadiusDamage
+001de4d0,wStartRadiusDamage__FP9lua_State,000a7380,binding @StartRadiusDamage
+001de620,wPlayerBowCharged__FP9lua_State,000a7300,binding @PlayerBowCharged
+001de6c0,wPrintHP__FP9lua_State,000ada00,binding @PrintHP
+001de740,wStopSwordPowerupSound__FP9lua_State,000a72b0,binding @StopSwordPowerupSound
+001de7b0,wStartSwordPowerupSound__FP9lua_State,000a7260,binding @StartSwordPowerupSound
+001de820,wSetJumpCliffFlag__FP9lua_State,000a71d0,binding @SetJumpCliffFlag
+001de8e0,wSetKBFlag__FP9lua_State,000ad950,binding @SetKBFlag
+001de9c0,wEventSetTargetValue__FP9lua_State,000ad8f0,binding @SetTargetValue
+001dea50,wEventSetTargetableMask__FP9lua_State,000a7050,binding @SetTargetableMask
+001dec30,wThrow__FP9lua_State,000ad680,binding @Throw
+001deed0,wSetBlastThrowParams__FP9lua_State,000ad590,binding @SetBlastThrowParams
+001deff0,wHeroSpecificTrigger__FP9lua_State,000a6f60,binding @HeroSpecificTrigger
+001df120,wSetInGameFader__FP9lua_State,000a6e40,binding @SetInGameFader
+001df230,wToggleHUD__FP9lua_State,000ad540,binding @HUDToggle
+001df2a0,wBurstIntoFlames__FP9lua_State,000a6dd0,binding @BurstIntoFlames
+001df340,wSetNumPlayerEngagers__FP9lua_State,000ad4f0,binding @SetNumPlayerEngagers
+001df3b0,wSetupLookAt__FP9lua_State,000ad450,binding @SetupLookAt
+001df480,wRemoveFromGroup__FP9lua_State,000a6d60,binding @RemoveFromGroup
+001df520,wAddToGroup__FP9lua_State,000a6cf0,binding @AddToGroup
+001df5c0,wRecover__FP9lua_State,000ad400,binding @Recover
+001df630,wSetCameraShakeParams__FP9lua_State,000a6bb0,binding @SetCameraShakeParams
+001df7c0,wSetPlayerControl__FP9lua_State,000a6b50,binding @SetPlayerControl
+001df830,wSetAuxHUD__FP9lua_State,000ad0a0,binding @SetAuxHUD
+001dfba0,wSetSceneMode__FP9lua_State,000a6af0,binding @SetSceneMode
+001dfc70,wIsDamageOn__FP9lua_State,000ad030,binding @IsDamageOn
+001dfd10,wFallingTreeHit__FP9lua_State,000acdd0,binding @FallingTreeHit
+001e0d80,wBoulderHit__FP9lua_State,000acb40,binding @BoulderHit
+001e1e30,wStartBoulderRoll__FP9lua_State,000a6a40,binding @StartBoulderRoll
+001e1f20,wRegisterBoulderProp__FP9lua_State,000acab0,binding @RegisterBoulderProp
+001e1ff0,wAwardRangerPoints__FP9lua_State,000a69d0,binding @AwardRangerPoints
+001e2060,wAwardSpecialPoints__FP9lua_State,000aca40,binding @AwardSpecialPoints
+001e20c0,wGetFacingVector__FP9lua_State,000ac9b0,binding @GetFacingVector
+001e23f0,wPlayFMV__FP9lua_State,000ac900,binding @PlayFMV
+001e24f0,wSpawnPickup__FP9lua_State,000ac830,binding @SpawnPickup
+001e2600,wTeleportToStartPoint__FP9lua_State,000ac710,binding @TeleportToStartPoint
+001e2740,wGetLadderEndPoint__FP9lua_State,000ac670,binding @GetLadderEndPoint
+001e2800,wRegisterContainerService__FP9lua_State,000ac5b0,binding @RegisterContainerService
+001e2910,wSetBlast__FP9lua_State,000b10d0,binding @SetBlast
+001e2e40,wUnpauseEveryone__FP9lua_State,000a69b0,binding @UnpauseEveryone
+001e2e70,wPauseEveryone__FP9lua_State,000a6990,binding @PauseEveryone
+001e2ea0,wSparks__FP9lua_State,000ac410,binding @Sparks
+001e30d0,wBleed__FP9lua_State,000ac3b0,binding @Bleed
+001e3150,wSetPropIsTargettable__FP9lua_State,000ac320,binding @SetPropIsTargettable
+001e3210,wDropPickup__FP9lua_State,000ac2c0,binding @DropPickup
+001e3290,wPatrolToNextPoint__FP9lua_State,000ac150,binding @PatrolToNextPoint
+001e3480,wGetCurStanceDamageMultiplier__FP9lua_State,000a6920,binding @GetCurStanceDamageMultiplier
+001e3520,wSetStanceDamageMultipliers__FP9lua_State,000ac0b0,binding @SetStanceDamageMultipliers
+001e35f0,wReportCurrentStance__FP9lua_State,000ac070,binding @ReportCurrentStance
+001e3650,wToggleTriggerObjs__FP9lua_State,000a68c0,binding @ToggleTriggerObjs
+001e36d0,wSetToTriggerOnNPCWeapon__FP9lua_State,000abf80,binding @SetToTriggerOnNPCWeapon
+001e3740,wSetToTriggerOnNPC__FP9lua_State,000ac020,binding @SetToTriggerOnNPC
+001e3820,wSetToTriggerOnEnemy__FP9lua_State,000abfd0,binding @SetToTriggerOnEnemy
+001e3900,wSetToTriggerOnPlayer__FP9lua_State,000abf30,binding @SetToTriggerOnPlayer
+001e3970,wIsFellowshipWeapon__FP9lua_State,000abea0,binding @IsFellowshipWeapon
+001e3a20,wIsNPCWeapon__FP9lua_State,000abe10,binding @IsNPCWeapon
+001e3ad0,wIsEnemyWeapon__FP9lua_State,000abd80,binding @IsEnemyWeapon
+001e3b90,wIsPlayerWeapon__FP9lua_State,000abd00,binding @IsPlayerWeapon
+001e3c30,wIsEnemy__FP9lua_State,000abc90,binding @IsEnemy
+001e3cc0,wIsPlayer__FP9lua_State,000a6850,binding @IsPlayer
+001e3d50,wGetScriptGlobal__FP9lua_State,000a6810,binding @GetGlobal
+001e3db0,wSetWeaponID__FP9lua_State,000a67c0,binding @SetWeaponID
+001e3e30,wSetEnemyID__FP9lua_State,000a6770,binding @SetEnemyID
+001e3eb0,wSetProjectileVelocity__FP9lua_State,000abbc0,binding @SetProjectileVelocity
+001e3fc0,wFireProjectileWithActor__FP9lua_State,000aba90,binding @FireProjectileWithActor
+001e4120,wFireProjectileFromObject__FP9lua_State,000ab7c0,binding @FireProjectileFromObject
+001e4460,wFireProjectile__FP9lua_State,000ab6b0,binding @FireProjectile
+001e45c0,wSetAragornArrow__FP9lua_State,000a6730,binding @SetAragornArrow
+001e4620,wIsSpawnedGuyAlive__FP9lua_State,000a6690,binding @IsSpawnedGuyAlive
+001e46e0,wGetNumSpawnedDead__FP9lua_State,000a6620,binding @GetNumSpawnedDead
+001e4760,wGetNumSpawnedAlive__FP9lua_State,000a65b0,binding @GetNumSpawnedAlive
+001e47e0,wSpawnedAllDead__FP9lua_State,000ab630,binding @SpawnedAllDead
+001e4880,wMakeReadyForRespawn__FP9lua_State,000ab5b0,binding @MakeReadyForRespawn
+001e4930,wRemoveFromSpawnPool__FP9lua_State,000a6520,binding @RemoveFromSpawnPool
+001e49f0,wAddToSpawnPool__FP9lua_State,000a6480,binding @AddToSpawnPool
+001e4ac0,wSpawnAnObject__FP9lua_State,000ab520,binding @SpawnAnObject
+001e4ba0,wUpgrade__FP9lua_State,000a6440,binding @Upgrade
+001e4c00,wEndMission__FP9lua_State,000a6370,binding @EndMission
+001e4d00,wCPrintf__FP9lua_State,000ab490,binding @Print
+001e4e00,printTable__FP9lua_Statei,000ab3a0,string Object: 
+001e4f60,wSetDamageState__FP9lua_State,000ab290,binding @SetDamageState
+001e5110,wTrigger__FP9lua_State,000a6300,binding @Trigger
+001e51c0,wEventObjectDie__FP9lua_State,000ab200,binding @ObjectDie
+001e5280,wGetInvincible__FP9lua_State,000ab190,binding @GetInvincible
+001e5320,wSetInvincible__FP9lua_State,000ab110,binding @SetInvincible
+001e53d0,wGetHeadingObj2Obj__FP9lua_State,000b07e0,binding @GetHeadingObj2Obj
+001e5670,wGetVelocity__FP9lua_State,000ab070,binding @AnimGetVelocity
+001e5730,wGetFacing__FP9lua_State,000ab010,binding @ObjGetFacing
+001e57b0,wGetPosition__FP9lua_State,000aaf90,binding @ObjGetPosition
+001e5840,wGetTarget__FP9lua_State,000aaf20,binding @ActorGetTarget
+001e58d0,wGetLeader__FP9lua_State,000aaea0,binding @ActorGetLeader
+001e5980,wGetAtlasType__FP9lua_State,000aae40,binding @GetAtlasType
+001e59f0,wGetMaxHealth__FP9lua_State,000aadc0,binding @GetMaxHealth
+001e5a90,wSetHealth__FP9lua_State,000aac70,binding @SetHealth
+001e5c50,wGetHealth__FP9lua_State,000aabf0,binding @GetHealth
+001e5cf0,wSetClockSpeed__FP9lua_State,000aab50,binding @SetClockSpeed
+001e5de0,wRandomPositionFromBox__FP9lua_State,000aa8f0,binding @RandomPositionFromBox
+001e6490,wEventRandom__FP9lua_State,000a6260,binding @Random
+001e65c0,wEventMissionTimeWait__FP9lua_State,000a61f0,binding @MissionTimeWait
+001e6660,wEventWait__FP9lua_State,000a6180,binding @Wait
+001e6700,wObjectWait__FP9lua_State,000a60f0,binding @ObjectWait
+001e67d0,wEventObjectArrowCollisionOff__FP9lua_State,000a60a0,binding @ObjectArrowCollisionOff
+001e6840,wEventObjectArrowCollisionOn__FP9lua_State,000a6050,binding @ObjectArrowCollisionOn
+001e68b0,wObjectPathroomCollisionOff__FP9lua_State,000a6000,binding @ObjectPathroomCollisionOff
+001e6920,wObjectPathroomCollisionOn__FP9lua_State,000a5fb0,binding @ObjectPathroomCollisionOn
+001e6990,wObjectWorldCollisionOff__FP9lua_State,000a5f60,binding @ObjectWorldCollisionOff
+001e6a00,wObjectWorldCollisionOn__FP9lua_State,000a5f10,binding @ObjectWorldCollisionOn
+001e6a70,wUseOBBCollision__FP9lua_State,000a5ec0,binding @PropOBBCollision
+001e6ae0,wEventObjectMovementCollisionOff__FP9lua_State,000a5e70,binding @ObjectMovementCollisionOff
+001e6b50,wEventObjectWeaponCollisionOff__FP9lua_State,000a5e20,binding @ObjectWeaponCollisionOff
+001e6bc0,wEventObjectMovementCollisionOn__FP9lua_State,000a5dd0,binding @ObjectMovementCollisionOn
+001e6c30,wEventObjectWeaponCollisionOn__FP9lua_State,000a5d80,binding @ObjectWeaponCollisionOn
+001e6ca0,wEventObjectCollisionOff__FP9lua_State,000a5d30,binding @ObjectCollisionOff
+001e6d10,wEventObjectCollisionOn__FP9lua_State,000a5ce0,binding @ObjectCollisionOn
+001e6d80,wEventWeaponCollisionOff__FP9lua_State,000a5c90,binding @WeaponCollisionOff
+001e6df0,wEventWeaponCollisionOn__FP9lua_State,000aa540,binding @WeaponCollisionOn
+001e74e0,wKDAttackOn__FP9lua_State,000a5c30,binding @KDAttackOn
+001e7550,wDefAttackOn__FP9lua_State,000a5be0,binding @DefAttackOn
+001e75c0,wFrcAttackOn__FP9lua_State,000a5b80,binding @FrcAttackOn
+001e7630,wSpdAttackOn__FP9lua_State,000a5b20,binding @SpdAttackOn
+001e76a0,wDevAttackOn__FP9lua_State,000a5ac0,binding @DevAttackOn
+001e7710,wEventPlayerAnimLockOutAttacks__FP9lua_State,000a5a70,binding @LockOutAttack
+001e7780,wFollowPlayer__FP9lua_State,000a5a20,binding @FollowPlayer
+001e77f0,wPlayerSpinOneEighty__FP9lua_State,000a5a00,binding @PlayerSpinOneEighty
+001e7820,wEventUnlockHeading__FP9lua_State,000a59b0,binding @UnlockHeading
+001e7890,wEventLockHeading__FP9lua_State,000a5960,binding @LockHeading
+001e7900,wPlayerStab__FP9lua_State,000a5910,binding @PlayerStab
+001e7970,wEventLockHeadingToTarget__FP9lua_State,000a5850,binding @LockHeadingToTarget
+001e7a80,wEventOppAttackOver__FP9lua_State,000a5820,binding @OppAttackOver
+001e7ac0,wFlipDamBoxBit__FP9lua_State,000aa510,binding @ImADamageBox
+001e7b10,wEventOppAttackMe__FP9lua_State,000a57f0,binding @OppAttackMe
+001e7b50,wEventIgnoreEnemies__FP9lua_State,000aa480,binding @ObjectIgnoreEnemies
+001e7c40,wFlipInvisBit__FP9lua_State,000aa3f0,binding @SetInvisible
+001e7d00,wEventObjectIgnore__FP9lua_State,000aa360,binding @ObjectIgnore
+001e7df0,wEventBrainUnpauseObject__FP9lua_State,000a57a0,binding @BrainUnpauseObject
+001e7e60,wEventBrainPauseObject__FP9lua_State,000a5750,binding @BrainPauseObject
+001e7ed0,wEventSetHeading__FP9lua_State,000a56d0,binding @SetHeading
+001e7f70,wProbe__FP9lua_State,000aa1b0,binding @Probe
+001e8300,wFaceSameAsLeader__FP9lua_State,000aa150,binding @FaceSameAsLeader
+001e8370,wStandByLeader__FP9lua_State,000a5660,binding @StandByLeader
+001e8410,wFaceObj__FP9lua_State,000a55b0,binding @ActorFaceObjPlusOffset
+001e8500,wEventAvoidLeader__FP9lua_State,000a5540,binding @AvoidLeader
+001e85a0,wEventStopFollowingLeader__FP9lua_State,000a54f0,binding @StopFollowingLeader
+001e8600,wEventFollowLeader__FP9lua_State,000a5460,binding @FollowLeader
+001e86d0,wCircleTarget__FP9lua_State,000b0700,binding @CircleTarget
+001e89e0,wActorRunHeading__FP9lua_State,000a53b0,binding @ActorRunInHeading
+001e8ac0,wEventObjectGoto__FP9lua_State,000a5240,binding @ObjectGoto
+001e8c90,wOverrideCharStats__FP9lua_State,000a9e80,binding @OverrideCharStats
+001e8ff0,wEventClearInputToBrain__FP9lua_State,000a51d0,binding @ClearBrain
+001e9090,wRememberInput__FP9lua_State,000a9e10,binding @RememberInput
+001e9130,wEventClearInputToAnim__FP9lua_State,000a5160,binding @ClearAnim
+001e91d0,wEventPassInputToBrain__FP9lua_State,000a50f0,binding @PassBrain
+001e9270,wEventSetMotionState__FP9lua_State,000a5080,binding @SetMotionState
+001e9310,wEventSetRecoverTime__FP9lua_State,000a5010,binding @SetRecoverTime
+001e93b0,wEventGetComboCounter__FP9lua_State,000a4fd0,binding @GetComboCounter
+001e9410,wEventSetComboCounter__FP9lua_State,000a4f80,binding @SetComboCounter
+001e9480,wEventFaceLastDetected__FP9lua_State,000a4f30,binding @FaceLastDetected
+001e94f0,wEventSetUnalertTimer__FP9lua_State,000a4ee0,binding @SetUnalertTimer
+001e9560,wGetWeaponDamageVsProp__FP9lua_State,000a9d80,binding @GetWeaponDamageVsProps
+001e9620,wGetWeaponDamage__FP9lua_State,000a9d00,binding @GetWeaponDamage
+001e96c0,wObjKnockedBackByObj__FP9lua_State,000a4e60,binding @KnockBack
+001e9770,wSingleDamage__FP9lua_State,000a4dc0,binding @SingleDamage
+001e9850,wEndDamaging__FP9lua_State,000a4d70,binding @EndDamaging
+001e98d0,wBeginDamaging__FP9lua_State,000a4c70,binding @BeginDamaging
+001e9a10,wCauseDamage__FP9lua_State,000a9c70,binding @CauseDamage
+001e9ae0,wEventActorStandUp__FP9lua_State,000a4be0,binding @StandUp
+001e9ba0,wEventActorFall__FP9lua_State,000a4b50,binding @Fall
+001e9c60,wEventActorUnblock__FP9lua_State,000a9c00,binding @Unblock
+001e9cf0,wEventActorBlock__FP9lua_State,000a9ba0,binding @Block
+001e9d90,wUnFlagAttacking__FP9lua_State,000a9b50,binding @UnFlagAttacking
+001e9e10,wFlagAttacking__FP9lua_State,000a9a90,binding @FlagAttacking
+001e9f00,wEventActorAttack__FP9lua_State,000a4ae0,binding @Attack
+001e9fa0,wEventActorChaseLeader__FP9lua_State,000a4a80,binding @ChaseLeader
+001ea020,wEventActorStalk__FP9lua_State,000a4a30,binding @Stalk
+001ea090,wEventActorChase__FP9lua_State,000a49e0,binding @Chase
+001ea100,wEventSetTarget__FP9lua_State,000a4960,binding @SetTarget
+001ea1a0,wEventGotoPoint__FP9lua_State,000a9960,binding @GotoPoint
+001ea330,wEventStopActor__FP9lua_State,000a4910,binding @StopActor
+001ea410,wOnEnterBlockReact__FP9lua_State,000a4870,binding @OnEnterBlockReact
+001ea4f0,wStopMovement__FP9lua_State,000a4820,binding @StopMovement
+001ea550,wUseGravity__FP9lua_State,000a98c0,binding @UseGravity
+001ea630,wEventWobble__FP9lua_State,000a9700,binding @Wobble
+001eaed0,wEventJostle__FP9lua_State,000a95a0,binding @Jostle
+001eb470,wEventShake__FP9lua_State,000a4760,binding @Shake
+001eb570,wEventBump__FP9lua_State,000a46c0,binding @Bump
+001eb650,wEventOrbit__FP9lua_State,000a46a0,binding @Orbit
+001eb670,wEventAlwaysFace__FP9lua_State,000a4680,binding @AlwaysFace
+001eb690,wEventFaceStep__FP9lua_State,000a94d0,binding @FaceStep
+001eb780,wEventFace__FP9lua_State,000a9420,binding @Face
+001eb860,wSetAnimOrientation__FP9lua_State,000a9350,binding @SetAnimOrientation
+001eb980,wSetPosition__FP9lua_State,000a92a0,binding @SetPosition
+001eba90,wSetRotation__FP9lua_State,000a91d0,binding @SetRotation
+001ebbc0,wGetRotation__FP9lua_State,000a9120,binding @GetRotation
+001ebc90,wEventRotTo__FP9lua_State,000a8fc0,binding @RotTo
+001ebe40,wEventMoveToPoint__FP9lua_State,000a4540,binding @MoveToPoint
+001ebfd0,wEventMoveTo__FP9lua_State,000a4440,binding @MoveTo
+001ec110,wEventRotate__FP9lua_State,000a8e30,binding @Rotate
+001ec2f0,wEventMove__FP9lua_State,000a8c70,binding @Move
+001ec500,wEventDeactivateSet__FP9lua_State,000a43f0,binding @DeactivateSet
+001ec5c0,wEventDeactivate__FP9lua_State,000a4390,binding @Deactivate
+001ec650,wEventActivate__FP9lua_State,000a4330,binding @Activate
+001ec6e0,wSetDecal__FP9lua_State,000b2520,binding @SetDecal
+001ec8a0,wSetObjectAlpha__FP9lua_State,000b1e40,binding @SetObjectAlpha
+001ec980,wSetReflectionParams__FP9lua_State,000b24a0,binding @SetReflectionParams
+001eca30,wSetRenderable__FP9lua_State,000b1dc0,binding @SetRenderable
+001ecaf0,wWeaponTrailEnable__FP9lua_State,000b1d60,binding @WeaponTrailEnable
+001ecb70,wSetRenderOffset__FP9lua_State,000b2320,binding @SetRenderOffset
+001ecea0,wToggleShadow__FP9lua_State,000b2290,binding @ToggleShadow
+001ecf60,wWaterDroplet__FP9lua_State,000b1cd0,binding @WaterDroplet
+001ed020,wToggleLenseWater__FP9lua_State,000b1c60,binding @ToggleLenseWater
+001ed0e0,wLensFlare__FP9lua_State,000b1c30,binding @LensFlareEffect
+001ed120,wLightGlow__FP9lua_State,000b2120,binding @LightGlowEffect
+001ed2f0,wToggleShimmer__FP9lua_State,000b2090,binding @ToggleShimmer
+001ed3b0,wStopHeatHaze__FP9lua_State,000b1be0,binding @StopHeatHaze
+001ed420,wHeatHaze__FP9lua_State,000b1f70,binding @HeatHaze
+001ed580,wSetAlpha__FP9lua_State,000b1ef0,binding @SetAlpha
+001ed660,wAlphaFade__FP9lua_State,000b1af0,binding @AlphaFade
+001ed790,wFogUpdate__FP9lua_State,000b1970,binding @FogUpdate
+001eda20,wFogSetClipPlanes__FP9lua_State,000b1910,binding @FogSetClipPlanes
+001eda90,wFogSetDensity__FP9lua_State,000b18c0,binding @FogSetDensity
+001edaf0,wFogSetEnd__FP9lua_State,000b1870,binding @FogSetEnd
+001edb50,wFogSetStart__FP9lua_State,000b1820,binding @FogSetStart
+001edbb0,wFogSetColor__FP9lua_State,000b1780,binding @FogSetColor
+001edd40,wFogSetFunction__FP9lua_State,000b1710,binding @FogSetFunction
+001eddf0,wFogEnable__FP9lua_State,000b16e0,binding @FogEnable
+001ede30,wSndPlayBodyfall__FP9lua_State,000b4150,binding @PlayBodyfallSound
+001edee0,wSndSetTrackVolume__FP9lua_State,000b3660,binding @SetTrackVolume
+001ee020,wSndPlayStream__FP9lua_State,000b3510,binding @PlayStream
+001ee1d0,wSndSetSfxDropoff__FP9lua_State,000b34c0,binding @SetSfxDropoff
+001ee230,wSndSetSfxVolume__FP9lua_State,000b3450,binding @SetSfxVolume
+001ee2c0,wSndPlayStreamingOneshot__FP9lua_State,000b3f30,binding @PlayStreamingOneshot
+001ee530,wSndSetEmitterPos__FP9lua_State,000b3e60,binding @SetEmitterPos
+001ee650,wSndRegisterMusicSpawner__FP9lua_State,000b3d80,binding @RegisterMusicSpawner
+001ee760,wSndReleaseAllMusicSpawners__FP9lua_State,000b3440,binding @ReleaseAllMusicSpawners
+001ee780,wSndSetDfx__FP9lua_State,000b33d0,binding @SetDfx
+001ee830,wSndToggleSoundPath__FP9lua_State,000b3d30,binding @ToggleSoundPath
+001ee8b0,wSndIsEmitterPlaying__FP9lua_State,000b3360,binding @IsEmitterPlaying
+001ee930,wSndStopEmitter__FP9lua_State,000b3310,binding @StopEmitter
+001ee990,wSndStartEmitter__FP9lua_State,000b32c0,binding @StartEmitter
+001ee9f0,wSndRegisterEmitter__FP9lua_State,000b3ba0,binding @RegisterEmitter
+001eebc0,wSndIsSoundPlaying__FP9lua_State,000b3250,binding @IsSoundPlaying
+001eec40,wSndStopSound__FP9lua_State,000b3200,binding @StopSound
+001eeca0,wSndPlaySound__FP9lua_State,000b3760,binding @PlaySound
+001ef170,wDirServiceOff__FP9lua_State,000a1010,binding @DirServiceOff
+001ef1d0,wDirServiceOn__FP9lua_State,000a0fd0,binding @DirServiceOn
+001ef240,wSetAnimStateDisplayList__FP9lua_State,000a1240,binding @SetAnimStateDisplayList
+001ef2a0,wPlayLinkedAnimation__FP9lua_State,000a1290,binding @PlayLinkedAnimation
+001ef680,wPlayAnimation__FP9lua_State,000a10c0,binding @PlayAnimation
+001ef860,wSetAnimTranslationMultiplier__FP9lua_State,000a1050,binding @SetAnimTranslationMultiplier
+001ef8f0,wAnimSetMachine__FP9lua_State,000a0f30,binding @SetAnimMachine
+001ef9d0,wForceState__FP9lua_State,000a0ec0,binding @ForceState
+001efa60,wAnimDetachFromBone__FP9lua_State,000a0e50,binding @DetachFromBone
+001efb00,wAnimAttachToBone__FP9lua_State,000a0db0,binding @AttachToBone
+001efbe0,wAnimAddBranchToLastRule__FP9lua_State,000a0d40,binding @AddAnimBranch
+001efc80,wAnimAddBranchToGeneralRule__FP9lua_State,000a0cd0,binding @AnimAddBranchToGeneralRule
+001efd10,wAnimAddGeneralRule__FP9lua_State,000a0c20,binding @AnimAddGeneralRule
+001efe30,wAnimAddRule__FP9lua_State,000a0b10,binding @AddAnimRule
+001effc0,wAnimAddDefaultTransition__FP9lua_State,000a0a30,binding @AddDefaultTransition
+001f0150,wAnimAddTransition__FP9lua_State,000a08f0,binding @AddTransition
+001f0310,wAnimCreateExclusionMask__FP9lua_State,000a0810,binding @AnimCreateExclusionMask
+001f0430,wAnimCreateMask__FP9lua_State,000a0730,binding @AnimCreateMask
+001f0540,wAnimAddState__FP9lua_State,000a0630,binding @AddState
+001f1210,isSfxPlaying__11ClGameSoundFi,000c36f0,calls (1 vote)
+001f1220,stopSfx__11ClGameSoundFi,000c3130,calls (1 vote)
+001f1230,forceSfx__11ClGameSoundFiffffbb,000c32f0,calls (1 vote)
+001f1890,playStreamingOneshot__11ClGameSoundFPCcRC8ClVectorfbbP10CEngineObji,000c3ac0,calls (1 vote)
+001f1af0,registerEmitter__11ClGameSoundFi8ClVectoriff,000c3970,string {rERROR}: ClGameSound::registerEmitter()
+001f1b90,registerMusicObject__11ClGameSoundFP10CEngineObjb,000c3490,string {rERROR}: ClGameSound::registerMusicObj(
+001f1c40,releaseAllMusicObjects__11ClGameSoundFv,000c3480,calls (1 vote)
+001f1c50,loadCreditsMenuBanks__11ClGameSoundFv,000c3460,string INTCRED
+001f1c70,loadUpgradeMenuBanks__11ClGameSoundFb,000c3420,string INTUPGRD
+001f1cd0,loadScoreMenuBanks__11ClGameSoundFb,000c33e0,string INTSCORE
+001f1d30,loadOptionsMenuBanks__11ClGameSoundFb,000c36b0,calls (1 vote)
+001f1f00,playStream__11ClGameSoundFPCc10ClStopTypebi,000c31c0,calls (3 votes)
+001f2b60,getMasterVolume__11ClGameSoundFv,000c30e0,calls (2 votes)
+001f2bd0,pushIngameSfxVolume__11ClGameSoundFff,000c3180,calls (1 vote)
+001f5060,loadSfxBank__7ClSoundFPCc,000eced0,calls (1 vote)
+001f5240,allocStream__7ClSoundFii,000ea5d0,string {rERROR}: ClSound::allocStream() - out o
+001f63d0,initialize__7ClSoundFv,000eded0,string PRINT_SOUND_DEBUG
+001f9160,initialize__9ClMStreamFii,000e9e30,calls (1 vote)
+001fbe40,initialize__6ClFileFv,000e7230,string ClFile initialize... 
+002009b0,createParticleSystem__13ClParticleObjFUi,0008e770,calls (1 vote)
+00207a00,correctPointers__Q27ClWorld8ClHeaderFf,00043a21,string GRAPHICS/World/Specular Properties/Color
+002088d0,loadFromMemory__7ClWorldFPv,00043360,string Total size: {g%.1fK} ({g%d} bytes) 
+002091e0,findElement__12ClLinkedListFPC13ClListElement,0008e150,calls (1 vote)
+002092d0,addAtTail__12ClLinkedListFP13ClListElement,000d09d0,calls (1 vote)
+00209310,removeFirstElement__12ClLinkedListFv,000d0990,calls (1 vote)
+0021a900,initialize__19ClProjectileManagerFv,000d4100,calls (1 vote)
+0021b4b0,setInGameFader__5ClHudFfi,001012e4,calls (1 vote)
+0021b670,turnOffLetterBox__5ClHudFf,000cc3f0,calls (1 vote)
+0021b6b0,turnOnLetterBox__5ClHudFf,000cc3a0,calls (2 votes)
+0021e140,updateAuxHUDTexture__5ClHudFi,000cbde0,string Aragorn
+0022bd80,initialize__12ClPfxMachineFPUc,00036a0a,string GRAPHICS/Draw Particles
+0022c440,load__9ClEnemyDBFPUc,0006c330,string ENEMY_KB_DIST
+0022fdd0,spawnPickup__11ClPickupObjFv,0008f640,calls (1 vote)
+0022feb0,setup__11ClPickupObjFRC8ClVectorRC8ClVector11PICKUP_TYPE,0008f410,calls (1 vote)
+00231ed0,initialize__17ClBrxInterpolatorFv,0001ccc0,calls (1 vote)
+00232630,propCreate__Q26ClBard6ClDataFPCQ25ClBrx13ClInstruction,0001b2b0,string {rERROR}: Too many Props in Bard cinemat
+00234340,actorHeroCreate__Q26ClBard6ClDataFPCQ25ClBrx13ClInstruction,0001ad8c,string Create hero (Hnd=%08x)
+002352e0,actorCreate__Q26ClBard6ClDataFPCQ25ClBrx13ClInstruction,0001a5a9,string Create actor (Hnd=%08x)
+00236c90,stopCinematic__Q26ClBard6ClDataFv,000199c0,string Stop cinematic
+00238370,start__6ClBardFRCQ26ClBard12ClBardParams,0001b740,string Playing cinematic...
+002394c0,initialize__6ClBardFb,000186b0,string Cur Memory
+0023f1c0,getParticleID__15ClPickupManagerF11PICKUP_TYPE,0008f030,calls (1 vote)
+0023f200,getDiffuseTextureAsset__15ClPickupManagerF11PICKUP_TYPE,0008f010,calls (1 vote)
+0023f240,getAnimAsset__15ClPickupManagerF11PICKUP_TYPE,0008eff0,calls (1 vote)
+0023f280,getMeshAsset__15ClPickupManagerF11PICKUP_TYPE,0008efd0,calls (1 vote)
+0023f2c0,getStaticMeshAsset__15ClPickupManagerF11PICKUP_TYPE,0008efb0,calls (1 vote)
+002400a0,initialize__15ClPickupManagerFv,0008f050,calls (1 vote)
+00241470,registerObject__19ClSceneRegistrationFP8CCollObj,00042ed0,calls (1 vote)
+00242270,wCinematicPreload__FP9lua_State,000a4050,binding @CinematicPreload
+002422b0,wCinematicStop__FP9lua_State,000a4020,binding @CinematicStop
+002422f0,wLetterBox__FP9lua_State,000a3f20,binding @LetterBox
+00242430,wCinematicPlay__FP9lua_State,000a40a0,binding @CinematicPlay
+002428f0,load__10ClWeaponDBFPUc,0006dc05,string WEAPON_TRAIL_TOP_RIGHT_GREEN
+00244430,getParticleElement__17ClParticleManagerFUi,0008e190,calls (1 vote)
+00244810,generateParticle__17ClParticleManagerFiRC8ClVectorRC8ClVectorf,0008e470,calls (3 votes)
+00245520,draw__7ClFaderCFv,0007ea50,calls (1 vote)
+00245710,setColor__7ClFaderFUcUcUc,0003ebe0,calls (2 votes)
+0024f950,wDetachPFXFromBone__FP9lua_State,000b30f0,binding @DetachPFXFromBone
+0024fab0,wAttachPFXToBone__FP9lua_State,000b2e70,binding @AttachPFXToBone
+0024fdf0,wStartPlayerRelativePfx__FP9lua_State,000b2d80,binding @StartPlayerRelativePfx
+0024ff10,wBreath__FP9lua_State,000b2b80,binding @Breath
+0024ff90,wGetPlayerWeaponPfx__FP9lua_State,000b2ad0,binding @GetPlayerWeaponPfx
+00250080,wStopPlayerWeaponPfx__FP9lua_State,000b29f0,binding @StopPlayerWeaponPfx
+002501a0,wStartPlayerWeaponPfx__FP9lua_State,000b2930,binding @StartPlayerWeaponPfx
+00250290,wKillPFX__FP9lua_State,000b28b0,binding @KillPFX
+00250380,wPlayPFX__FP9lua_State,000b2be0,binding @PlayPFX
+00252ce0,load__14ClLinkedAnimDBFPUc,0006ce30,string Invalid LinkedAnim Database file
+002576b0,wVibrate__FP9lua_State,000b2650,binding @PadVibrate
+0025bcd0,initElements__9ClControlFP18strControlElementsP9ClControlii,000c88a0,calls (4 votes)
+0025f990,addDroplet__12ClWorldWaterFfff,0004a470,calls (1 vote)
+0026a740,playModal__5ClFMVFPCcibP15ClSubtitleAsset,000e8b70,calls (1 vote)
+0026b0e0,draw__5ClFMVFb,0003ec40,calls (1 vote)
+0026f9d0,setWeaponTrailEnable__13ClWeaponTrailFb,00024020,calls (1 vote)
+00271960,registerBoulderProp__16ClBoulderManagerFP6ClPropf,00088c70,string BOULDER/Boulder %d/CfR
+00277120,PickTargets__11ClEncounterFv,000560d0,string TARGET/anchor pull  
+002806e0,Init__11ClScriptObjFv,00092250,calls (1 vote)
+00283620,initialize__6ClRainFv,0004c30e,string GRAPHICS/Draw Rain or Snow
+00288090,wSetSnowSpawnCenter__FP9lua_State,000b4450,binding @SetSnowSpawnCenter
+00288190,wSetShadowsEnabled__FP9lua_State,000b43f0,binding @SetShadowsEnabled
+00288210,wSetRainDropAlphaFactor__FP9lua_State,000b4390,binding @SetRainDropAlphaFactor
+00288290,wSetRainDropVelocityFactor__FP9lua_State,000b4340,binding @SetRainDropVelocityFactor
+00288300,wSetRainSpawnRateFactor__FP9lua_State,000b42e0,binding @SetRainSpawnRateFactor
+00288380,wSetRainSpawnRadiusFactor__FP9lua_State,000b4290,binding @SetRainSpawnRadiusFactor
+002883f0,wSetSectorVisible__FP9lua_State,000b4220,binding @ShowSector
+00288880,setRate__12ClLenseWaterFfff,00021b00,calls (1 vote)
+002977c0,load__14ClProjectileDBFPUc,0006d490,string Invalid Projectile Database file
+002993a0,getUpgradeRecord__11ClUpgradeDBFi,0006d910,calls (3 votes)
+00299410,load__11ClUpgradeDBFPUc,0006d7b0,string Incorrect Upgrade Database Version. Got 
+0029cbc0,displayVOSubtitle__15ClSubtitleAssetFPCc,000dbb50,calls (1 vote)
+0029e340,tick__17ClGameModeCreditsFv,00071080,vtable __vt__17ClGameModeCredits slot 4
+0029e550,exit__17ClGameModeCreditsFv,00070e60,vtable __vt__17ClGameModeCredits slot 3
+0029e560,enter__17ClGameModeCreditsFi,00071010,string ui\credits
+0029e600,initialize__17ClGameModeCreditsFv,00070e50,vtable __vt__17ClGameModeCredits slot 1
+0029f270,getPickupRecord__10ClPickupDBFi,0006d420,calls (1 vote)
+0029f2d0,load__10ClPickupDBFPUc,0006d2a0,string {gClPickupDB::load()} Loading binary dat
+0029f820,initialize__13ClBlastRecordFv,0006cdd0,calls (1 vote)
+0029f960,load__9ClBlastDBFPUc,0006c000,string BLAST_AMB_PRESSURE
+002a0820,initialize__20ClMissionLoadConsoleFi,000cfe40,string loadl2
+002a2c70,getLanguageLevel__15ClConfigurationFv,000f0fa0,calls (2 votes)
+002c9240,tick__16ClGameModeStillsFv,0007f5a0,vtable __vt__16ClGameModeStills slot 4
+002c9600,exit__16ClGameModeStillsFv,0007f3b0,vtable __vt__16ClGameModeStills slot 3
+002c9630,enter__16ClGameModeStillsFi,0007f450,string ui\stills1
+002c98a0,initialize__16ClGameModeStillsFv,0007f380,vtable __vt__16ClGameModeStills slot 1

@@ -1,0 +1,117 @@
+# How to play (The Two Towers on the Vita and the PC)
+
+The game program is **LOTR.vpk** (the bubble "The Two Towers") on the Vita and **lotr.exe** on the
+PC. It is separate from the test app (LOTRTest.vpk, "LOTR Test").
+
+## Putting it on the Vita
+
+1. On the PC, the project's `for-vita` folder is filled by `tools\vita\make_for_vita.ps1`. It holds
+   `LOTR.vpk`, `LOTRTest.vpk`, a folder `lotr` and a "READ ME - how to copy" note.
+2. On the Vita start VitaShell, press SELECT, connect the PC (USB or FTP).
+3. Copy `LOTR.vpk` to `ux0:` and the folder `lotr` into `ux0:data` (so that
+   `ux0:data/lotr/xbox/Worlds/01weat1.bfa` exists). It is large and takes a while.
+4. In VitaShell highlight `ux0:LOTR.vpk`, press CROSS, choose Install.
+5. Start the bubble "The Two Towers".
+
+The game needs the shader compiler `ur0:data/libshacccg.suprx` like the test app
+(docs/vita-testing.md says how to get it).
+
+## Starting the PC version
+
+`build\pc\lotr.exe` (or `lotr.exe C:\path\to\disc`) - the data folder is the one holding
+`xbox\default.xbe`; by default the program looks for `disc` next to it or a few folders up. Saved
+games go to `lotr-saves` beside the data folder.
+
+## The buttons
+
+The game reads the Xbox controller. Every button is where it is on the Xbox pad, and what each
+one does comes from the game's own controller table (read from your Default.xbe), so it is the
+original layout:
+
+| Xbox button | Vita | PC keyboard | PC game pad (Xbox layout) | in a level |
+|---|---|---|---|---|
+| left stick | left stick | W A S D | left stick | walk / run |
+| right stick | right stick | I J K L | right stick | the view round the hero (the port's; on the Xbox it attacks: `stick-attack` in game.txt) |
+| A | CROSS | X or Space | A | speed attack; fires while L is held; menus: choose |
+| B | CIRCLE | C | B | physical (knock-back) attack; menus: back |
+| X | SQUARE | Z | X | block / parry |
+| Y | TRIANGLE | V | Y | fierce attack (breaks shields); held: the devastating attack, once bought |
+| left trigger | L | Q | left trigger | ranged attack (bow, throwing axes) |
+| right trigger | R | E | right trigger | killing move (on an enemy that is down) |
+| Black | D-PAD DOWN (the port's) | O, or arrow down | right shoulder | jump back |
+| White | - | U | left shoulder | block, as X |
+| Start | START | Enter | Start | pause menu |
+| Back | SELECT | Right Shift or Backspace | Back | the frames-per-second number on / off (the port's; remembered) |
+| d-pad | d-pad | arrow keys | d-pad | menus (down, in a level: jump back) |
+
+(The attack names are the game's own texts: "Fire/Speed Attack", and the devastating attack is Triangle held. The
+source's PBTN_SPEED and PBTN_FIERCE are the wrong way round. Handlers: Xbox 0x9A8E0-0x9AF00. The combos
+are the game's own: they are bought in the shop between levels and shown there.)
+
+On the menus: the d-pad or left stick moves, CROSS chooses, CIRCLE goes back, START also chooses.
+On a PS TV with a DualShock, L1 / R1 are White / Black and L3 / R3 the stick clicks. The Vita's back panel does nothing
+(until 2026-12-03 its right half was the jump back, and fingers resting there made the hero leap); `back-touch` in game.txt
+brings it back.
+
+The right stick turns the view round the hero; walls pull it in. Let go, it stays while the hero stands and glides back to the
+game's own view when he runs on. The levels were made for that view: turned far round, the scenery ends in places (Fangorn).
+
+## How a game goes
+
+The start-up screens, then the main menu ("press start"), New Game, the difficulty, then the
+prologue (Isildur at Mount Doom; on the very first start, without a saved game, it starts at once).
+After each level: the results, the shop (buy new moves and upgrades with the experience), the map
+of Middle-earth (choose the next place and, later, the hero: Aragorn, Legolas or Gimli), the level.
+The results and the shop ask whether to save; saved games go to `ux0:data/LOTR00002` (Vita).
+Load Game on the main menu loads them.
+
+Before each level its film plays (the cut-scenes in `ux0:data/lotr/video`), CROSS, CIRCLE or
+START skips it. CIRCLE also skips the cut-scenes that play inside a level. Between the menus and a level the screen shows the PS2 loading picture for a
+moment.
+
+## Settings (game.txt)
+
+A text file `ux0:data/lotr/game.txt` (PC: in the data folder, or on the command line with `-`)
+can hold words that change how the program runs. Normally there is none. `novideo` skips the
+films, `mute` keeps it silent, `log-hero` writes the hero's position to the log every second. `no-blur` switches
+off the motion blur in cut-scenes (only for comparing).
+`auto` makes it play by itself (for tests: every level for 60 s, then the next).
+
+Language: the title asks for it (left / right, CROSS or START) when the data folder has `lang/de.txt`, `fr.txt`, `es.txt`, `it.txt`
+(`python -I tools/lang_files.py <folder>`, then to `ux0:data/lotr/lang/`); CIRCLE on the main menu comes back to it. All texts and subtitles
+and the spoken lines in the levels and their scenes; the films speak English (with subtitles). Some words are pictures and stay English
+("perfect", "upgrade points", "Level").
+
+Films: in the options from the main menu or the map, "Extras", "Films": all of them, in the story's order, then the disc's extras.
+
+The language, the volumes and the subtitles chosen in the options are remembered when the game is closed; the difficulty is in the saved game.
+
+Characters: in the options from the main menu or the map, "Extras" (where the Xbox has the vibration), RIGHT to "Characters", CROSS.
+All 49 of the game's characters with what they hold, going through their movements one after the other. LEFT / RIGHT: who. UP / DOWN:
+the movement before or after, which then goes round and round; CROSS: all in a row again. The left stick turns him and goes up and down
+him, the right one brings him nearer. CIRCLE: back.
+TRIANGLE (17 of them: the Fellowship's others, Elrond, the elves, Rohan's captain, Treebeard, Sauron, Saruman, the Ringwraith, Lurtz, the
+Uruk-hai, an orc, the cave troll): play as this one in Aragorn's place, with Aragorn's strength and upgrades and his own weapons, stance, walk and blows, in every
+level and scene where the hero is Aragorn or Isildur, until it is pressed again.
+
+Survival: in the options from the main menu or the map, "Extras", "Survival", CROSS. Waves of enemies without end on the ground floor of the
+tower of Orthanc, each bigger and tougher, every fifth with a troll; after a wave some health and arrows come back. From the map with your
+hero's own upgrades, from the main menu with all skills. The best result is kept. Experience from it is not.
+
+Cheats: in the options, "Extras", "Cheats", CROSS. The first five are switches and stay on until they are switched
+off or the game is closed; the others (health, arrows, experience, skills) need a level: pause it, Options, Extras. What they give is
+saved with the game. The sixth, "Replay finished levels", is no cheat but the map's and is remembered: on the Xbox a level that is done can be chosen
+again only once Orthanc, the last one, is done (the Prologue and Weathertop not at all before; the others with a hero who has not done
+them). With it on, at once.
+
+## When something goes wrong
+
+The program writes `ux0:data/lotr/game-log.txt` (the one before is kept as
+`game-log-previous.txt`). Copy it to the PC (`from-vita\<date>\`) with photos of what looked wrong.
+The log's last lines say how fast each level ran ("FPS ..."), and in automatic runs (`auto`) every 10 s in a level a
+"TIME" line says where the time goes (game, level, characters, particles).
+
+## What is not there yet
+
+- No rumble (the Vita has no motors).
+- A first start goes straight into the prologue, as on the Xbox. With a saved game there, it opens the main menu.

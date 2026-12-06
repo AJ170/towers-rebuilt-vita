@@ -1,0 +1,41 @@
+/* Guests: another of the game's characters in the hero's place. He fights and grows as Aragorn (or Isildur) does - only what is drawn is
+ * his: his model, his own moves where he has them (guest_moves.h) and otherwise posed after the hero's bones with his own proportions,
+ * and his own weapons. Which bone follows which: guest_maps.inc (The128ReBits' Extra Heroes mod, docs/third-party.md). */
+#ifndef LOTR_GUEST_GL_H
+#define LOTR_GUEST_GL_H
+
+#include "cast_gl.h"
+#include "char_follow.h"
+#include "guest_moves.h"
+
+int  guest_can(const char *name);               /* may he (a name of the cast) be one? */
+void guest_choose(const char *name);            /* NULL: nobody; kept in the saved games' folder */
+const char *guest_chosen(void);                 /* "" nobody */
+
+/* the one chosen, for a level: read with the level's light */
+typedef struct {
+    CastChar c;
+    const uint8_t *map;             /* the hero's bone each of his follows */
+    float (*turn)[9];               /* per bone: his limb turned onto the hero's as both were built */
+    uint8_t *cloth;                 /* per bone: 1 right, 2 left, 3 in the middle: a coat's or a robe's skirt, which goes with the legs */
+    float size;                     /* the hips' height, his to the hero's */
+    float shrunk;                   /* the giants are drawn smaller: the camera and the doors are a man's */
+    float (*skin)[16];              /* per bone, this frame */
+    int hand[2];                    /* his bones where the right and the left hand hold things */
+    int on;
+    GuestMove plan[GUEST_SLOTS];    /* per slot of the hero's */
+    float phase, stood;             /* where in his step he is (0-1), how long he has stood (ticks) */
+    struct { int slot; float tick; } was[2];    /* the hero's two animations last time */
+} Guest;
+
+/* a frame's pose: his own animation for each of the hero's two (NULL: as the hero) */
+typedef struct { const XbAnim *a, *b; float ta, tb; } GuestPose;
+
+int  guest_load(Guest *G, const XbWorld *w, const XbAnimSet *hero, const uint8_t *hero_set);     /* 0 = ok (nobody chosen: -1) */
+void guest_free(Guest *G);
+/* one frame on, with what the hero's figure plays (q: char_pose_now's) */
+GuestPose guest_step(Guest *G, const struct AnimFigure *f, const CharPose *q);
+/* his skinning matrices; hero_skin: the hero's of this frame */
+void guest_pose(const Guest *G, const XbAnimSet *hero, const CharPose *q, const GuestPose *p, const float (*hero_skin)[16], float (*out)[16]);
+
+#endif

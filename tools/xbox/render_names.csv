@@ -1,0 +1,56 @@
+xbox_va,name,role,evidence,confidence
+0007c340,ClGameModePlay::tick,the frame: game update then every render pass in order (its render part is split by the recomp at 0x7C79B / 0x7C8DD),PS2 map (vtable slot 4),high
+000e01e0,ClDisplay::Flip,present the frame,PS2 map,high
+000e08d0,ClDisplay::begin?,start of frame: resets render targets and every texture / stream / index binding,profile (SetRenderTarget x2 + resets); same callers as Flip,medium
+000e0370,set render target,back buffer or an off-screen surface,profile (SetRenderTarget only); called by the frame with (0 0 0 surface),medium
+000e1de0,ClGfx::SetDefaultState (Xbox),"default render state: cull mode 0x900, colour mask RGBA, depth test on, blend SRC_ALPHA / 1-SRC_ALPHA ADD, no pixel shader",decompiled,high
+000e2000,select vertex shader,"vertex shader N from the game's table at 0x4B81E8 (cached)",decompiled,high
+000e1fc0,select pixel shader,"pixel shader N from the table at 0x1BCE20 (28 definitions); -1 = none",decompiled,high
+000e2030,create vertex shader,CreateVertexShader wrapper; called by 0xE2620 (start-up),profile,high
+000e19e0,set fog colour,fog colour register,profile (FogColor); fog labels GRAPHICS/Fog/*,high
+000e11b0,screen rectangle,"a quad over a rectangle, called with (0, 0, 640, 480): fades / full-screen tint",decompiled caller + profile,medium
+00045720,world: draw,"the level geometry pass (ClWorld / ClWorldDrawData::draw)",world module (between ClWorld anchors); called by the frame,medium
+00048380,world: draw a node list,"dispatches the node draw kinds 0x471F0 / 0x47950 / 0x47E10 / 0x48000",call graph; world module,medium
+000471f0,world node: single texture?,"alpha-tested one-texture draw (candidate ClDrawNode::drawSingleTexture)",profile; called by 0x48380,low
+00047950,world node: multi-texture?,"4 texture stages + pixel shader constants + depth EQUAL pass (candidate drawSplitTexture / lightmap)",profile; called by 0x48380,low
+00048000,world node: second pass?,"alpha test + depth EQUAL, no depth write (candidate decal / specular pass)",profile; called by 0x48380,low
+00048f30,world: plants / foliage,"draws the plants (flag GRAPHICS/Draw plants)",label variable 0x18D73C,medium
+000491c0,world: water base?,"first water / ground layer pass (label WORLD WATER/Base)",label variable; called by 0x522E0,low
+0004b570,world water: draw,"the water passes 0x49640 / 0x49810 / 0x49D60 / 0x49FD0 / glow 0x3D020 (labels WORLD WATER/Base / Environment / Reflections)",label variables + call graph,medium
+00049fd0,world water: environment pass,"4 textures (labels WORLD WATER/Environment / Perturbation)",label variable,medium
+0004b250,ClWorldWater: droplets / ripples,"6-8 texture draws 0x4A570 / 0x4AC00 / 0x4AE00 / 0x4AFC0 (ClWorldWater module)",module (between ClWorldWater anchors),low
+0004b6e0,water: create resources,called by the graphics start-up 0xF1110,call graph,medium
+000522e0,props / water / shadows pass,"shadows 0x515A0 (if on) then water base 0x491C0 then static props passes then water 0x4B570",decompiled,medium
+000506b0,static props pass 1?,"opaque props (candidate ClStaticPropData::draw)",profile + label GRAPHICS/Alpharef; called by 0x522E0,low
+00050b40,static props pass 2?,alpha-tested props,profile; called by 0x522E0,low
+00051130,static props pass 3?,"props with textures + matrices",profile; called by 0x522E0,low
+00051340,static props pass 4?,"blended props (candidate drawSecondPass / drawSpecularOnly)",profile; called by 0x522E0,low
+000517f0,static props: list pass,called twice by 0x522E0 with two prop lists,decompiled caller,low
+000515a0,shadows: pass driver,"labels GRAPHICS/Draw prop shadows / shadows distance / NOAM/Shadow Translucency; calls 0x2F7A0 / 0x2F970",label variables + call graph,medium
+0002f5a0,characters: draw pass,"flags GRAPHICS/NOAM/Draw Characters / Draw Shadows (0x18D2E1); calls the shadow volume 0x30360",label variable + call graph,medium
+0002d5c0,character mesh: skinned draw,"indexed draw from vertex buffers with a constant block (bone matrices) per batch",profile; called by every character variant,medium
+0002d840,character: constants,"bone / light constants for a character (5 vertex constant writes)",profile; called with 0x2D5C0,medium
+0002ec40,character draw variant,calls 0x2D5C0 / 0x2D840,call graph,low
+0002ee20,character draw variant,"one texture; flag Draw Characters (0x18D2E0)",label variable + call graph,medium
+0002eff0,character draw variant,"colour mask reset; flag Draw Characters",label variable + call graph,medium
+0002f2c0,character draw: tinted,"constant blend colour (CONSTANT_COLOR / 1-CONSTANT_COLOR): the modulation-colour flash (setModulationColor)",profile + label variable,medium
+0002f1e6,character draw: Mr. Sic,debug character (flag GRAPHICS/NOAM/Draw Mr. Sic),label variable,low
+00030360,shadow volume,"both faces with stencil INCR_WRAP / DECR_WRAP (ClNoamFigurePs2::RenderShadowVolume counterpart)",profile (stencil ops),high
+00030000,shadow darkening pass 1,"full-screen, stencil NOTEQUAL, depth ALWAYS",profile,medium
+00030182,shadow darkening pass 2,"full-screen, reverse-subtract blending, stencil",profile,medium
+0002f7a0,shadow target set-up,"off-screen target, MAX blending, alpha-only writes",profile,medium
+0003a940,particles: draw all,"flag GRAPHICS/Draw Particles; calls 0x3A170",call graph + label,medium
+0003a55d,particle systems: draw,"by pattern type: 0x362B0 / 0x37F10 / 0x38400 / 0x38590 / 0x38D00 (additive and reverse-subtract blending)",call graph + profile,medium
+0003a1f4,particles: off-screen,flag GRAPHICS/Draw Offscreen Particles,label variable,medium
+00036a0a,ClPfxMachine::initialize,particle machine set-up,PS2 map (string),high
+0004d890,rain / snow: draw,"calls 0x4CFE0 (rain) and 0x4D130 (snow, flag GRAPHICS/Draw Rain or Snow)",label variable + call graph,medium
+00023ad0,lens water: draw,"drops on the camera lens (ClLenseWater module; labels LENSE WATER/*)",module + labels,medium
+00022670,lens water / screen overlay,"additive textured screen draw (ClLenseWater module)",module,low
+00024c80,weapon trails: draw,"additive trail strips (ClWeaponTrail module)",module,medium
+0003cda0,sky?,"first pass of the frame, alpha test, no depth write (candidate ClSkyDome)",call order,low
+0003d020,glow / haze pass?,"DST_ALPHA blending with stencil (light glow or heat haze); also used by the water",profile,low
+0003ecd0,ClFader::draw?,"screen fade (ClFader module)",module,low
+000c8940,debug drawing,"lines / boxes: 0xE09B0 / 0xE0B60 / 0xE1440 / 0xE15B0",call graph,medium
+000e5520,ClDevStat page: draw?,"debug statistics text (next to ClDevStat::ClPage::draw)",module,low
+000e8b70,ClFMV::playModal,movie playback (draws the video frames),PS2 map,high
+000f1110,graphics start-up,"creates render targets, textures and shaders (0x46EA0 / 0x4B6E0 / 0x36520 / 0xE06F0 / 0xE6FE0)",call graph,medium
