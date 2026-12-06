@@ -56,7 +56,12 @@ TROPHIES = [
     ("S", 0, "The Three Hunters", "Win levels as Aragorn, Legolas and Gimli.", "3.2", 0.5),
     ("B", 0, "Seasoned Warrior", "Bring a hero to level 5.", "2.4", 0.5),
     ("S", 0, "Legend of the Third Age", "Bring a hero to level 10.", "2.1", 0.5),
+    # Impossible (the names as TooTawersRecomp's achievements); not needed for the platinum
+    ("B", 0, "Defiance", "Win a level on Impossible.", "1.6", 0.6),
+    ("S", 0, "Hardened", "Win 5 different levels of the story on Impossible.", "3.6", 0.5),
+    ("G", 0, "The Unbreakable", "Win every level of the story on Impossible. Very few ever will.", "3.0", 0.5),
 ]
+NO_PLATINUM = 22        # from this one on
 
 
 # ---- the TRP container
@@ -108,7 +113,7 @@ def sfm(with_text):
     if with_text:
         L += ["  <title-name>%s</title-name>\n" % escape(TITLE), "  <title-detail>%s</title-detail>\n" % escape(DETAIL)]
     for i, (g, hidden, name, detail, _s, _x) in enumerate(TROPHIES):
-        a = '  <trophy id="%03d" hidden="%s" ttype="%s" pid="%s"' % (i, "yes" if hidden else "no", g, "-1" if g == "P" else "000")
+        a = '  <trophy id="%03d" hidden="%s" ttype="%s" pid="%s"' % (i, "yes" if hidden else "no", g, "-1" if g == "P" or i >= NO_PLATINUM else "000")
         if with_text:
             L.append(a + ">\n    <name>%s</name>\n    <detail>%s</detail>\n  </trophy>\n" % (escape(name), escape(detail)))
         else:

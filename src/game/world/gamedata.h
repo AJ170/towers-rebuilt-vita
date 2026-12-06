@@ -60,6 +60,13 @@ uint8_t gcfg_controller_config(void);                   /* 0xd2350 */
 void gcfg_set_controller_config(uint8_t c);             /* 0xd2360 */
 uint8_t gcfg_difficulty(void);                          /* 0xd2390 */
 void gcfg_set_difficulty(uint8_t d);                    /* 0xd2380: 0-2, others ignored */
+/* the port's fourth difficulty, Impossible: Expert with "any enemy's second blow fells the hero" */
+int gcfg_impossible(void);                              /* on, and the game on Expert */
+int gcfg_impossible_kept(void);                         /* the setting alone (kept with the options) */
+void gcfg_set_impossible(int on);
+int gcfg_difficulty_choice(void);                       /* the menus': 0-2 the game's, 3 Impossible */
+void gcfg_set_difficulty_choice(int d);
+int gcfg_impossible_blow(int h, int most, int dmg);     /* what a blow takes on Impossible */
 float gcfg_good_guy_mult(void);                         /* 0xd23a0 */
 float gcfg_bad_guy_mult(void);                          /* 0xd23b0 */
 void gcfg_set_max_unlocked_mission(uint8_t n, int hero);   /* 0xd23c0: missions 0..n-1 open */

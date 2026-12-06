@@ -67,10 +67,54 @@ def strings(path):
     return [text.strings(bytes(a.data)) for a in assets if a.tag == 900][0]
 
 
-def buttons(t, code):
-    t = t.replace(TRIGGER[code], "L")
-    t = re.sub(r"(?<=[ ])A(?=[ ,.\-]|$)", "X", t)
-    return re.sub(r"(?<=[ ])Y(?=[ ,.\-]|$)", TRIANGLE[code], t)
+def lone(t, letter):
+    """the places where a capital stands alone: a button's name"""
+    return [m.start() for m in re.finditer(r"(?<![A-Za-zÀ-ÿ])%s(?![A-Za-zÀ-ÿ])" % letter, t)]
+
+
+def buttons(t, code, english):
+    if code in TRIGGER:
+        t = t.replace(TRIGGER[code], "L")
+        t = re.sub(r"(?<=[ ])A(?=[ ,.\-]|$)", "X", t)
+        return re.sub(r"(?<=[ ])Y(?=[ ,.\-]|$)", TRIANGLE[code], t)
+    for letter, new in (("A", "X"), ("Y", "Triangle")):
+        at = lone(t, letter)
+        if at and len(at) == len(lone(english, letter)):
+            for i in reversed(at):
+                t = t[:i] + new + t[i + 1:]
+    return t
+
+
+def pack(folder):
+    t = {}
+    name = ""
+    for line in open(folder + "/game.txt", encoding="utf-8").read().splitlines():
+        m = re.match(r"G([0-9A-F]{8})\t(.*)$", line)
+        if m:
+            t[int(m[1], 16)] = m[2]
+        elif line.startswith("# ") and not name:
+            name = line[2:].split(", in the game's characters")[0]
+    for line in open(folder + "/game.txt", encoding="utf-8").read().splitlines():
+        m = re.match(r"P:([^\t]+)\t(.+)$", line)   # (the recompilation's own menu words, by their English: the port asks for some)
+        if m:
+            t.setdefault(key(m[1]), m[2])
+    return t, own_letters(folder, t, name)
+
+
+def own_letters(folder, t, name):
+    """the language's name in the game's codes, or "" when a letter of it is not known: which code a letter has is seen where a
+    text of text.txt (plain letters) and of game.txt are equally long"""
+    code = {}
+    for line in open(folder + "/text.txt", encoding="utf-8").read().splitlines():
+        m = re.match(r"G([0-9A-F]{8})	(.*)$", line)
+        g = t.get(int(m[1], 16)) if m else None
+        if g and len(g) == len(m[2]):
+            for a, b in zip(m[2], g):
+                if ord(a) > 0xFF and 0xE000 <= ord(b) < 0xF900:
+                    code.setdefault(a, b)
+    out = "".join(c if ord(c) <= 0xFF else code.get(c, "?") for c in name)
+    joined = any(0x600 <= ord(c) < 0x700 or 0x900 <= ord(c) < 0x980 for c in name)   # (Arabic, Hindi: a letter's form depends on its neighbours)
+    return "" if "?" in out or joined else out
 
 
 def main():

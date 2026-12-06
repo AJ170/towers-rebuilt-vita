@@ -266,6 +266,33 @@ void gcfg_set_controller_config(uint8_t c) { game_config.controller_config = c; 
 uint8_t gcfg_difficulty(void) { return game_config.difficulty; }                         /* 0xd2390 */
 void gcfg_set_difficulty(uint8_t d) { if (d < 3) game_config.difficulty = d; }           /* 0xd2380 */
 
+/* Impossible (the port's own, after TooTawersRecomp's): the game's Expert with a rule on top (actor_apply_damage). The saved
+   game has room for the game's three only, so it is a setting kept beside the saves: on, every game played on Expert is on it */
+static uint8_t impossible_kept;
+int gcfg_impossible(void) { return impossible_kept && game_config.difficulty == 2; }
+int gcfg_impossible_kept(void) { return impossible_kept; }
+void gcfg_set_impossible(int on) { impossible_kept = on != 0; }
+int gcfg_difficulty_choice(void) { return gcfg_impossible() ? 3 : game_config.difficulty; }
+void gcfg_set_difficulty_choice(int d)
+{
+    if (d < 0 || d > 3) return;
+    game_config.difficulty = (uint8_t)(d > 2 ? 2 : d);
+    impossible_kept = d == 3;
+}
+/* a blow of dmg on a hero with health h of most: what it takes from him. From more than half: down to half at least, never
+   his death; from half or less: all of it. So any enemy's second blow fells him */
+int gcfg_impossible_blow(int h, int most, int dmg)
+{
+    if (dmg <= 0 || h <= 0 || most <= 0) return dmg;
+    if (h > most / 2 + 1) {
+        int left = h - dmg;
+        if (left >= most / 2) left = most / 2;
+        if (left < 1) left = 1;
+        return h - left;
+    }
+    return h;
+}
+
 /* the "DIFFICULTY/Good Guy Easy / Normal / Hard" and "Bad Guy ..." values (Xbox 0x1bb2b8) */
 static const float difficulty_mult[6] = { 0.7f, 1.0f, 1.3f, 1.3f, 1.0f, 0.7f };
 float gcfg_good_guy_mult(void)                                               /* 0xd23a0 */

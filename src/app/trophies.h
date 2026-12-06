@@ -17,6 +17,9 @@ enum {
     TROPHY_HUNTERS = TROPHY_HERO1 + 4,
     TROPHY_LEVEL5,
     TROPHY_LEVEL10,
+    TROPHY_IMP_LEVEL,                   /* a level won on Impossible; five of the story's; all twelve (none of the three counts for the platinum) */
+    TROPHY_IMP_FIVE,
+    TROPHY_IMP_ALL,
     TROPHY_COUNT
 };
 

@@ -87,6 +87,11 @@ Films: in the options from the main menu or the map, "Extras", "Films": all of t
 
 The language, the volumes and the subtitles chosen in the options are remembered when the game is closed; the difficulty is in the saved game.
 
+Impossible: the fourth difficulty, right of Expert on the new game's row and in the options. It is the game's Expert with one rule more: a blow on a hero
+with more than half his health leaves him half at most (and never fells him), a blow on a hero with half or less fells him. So any enemy's second blow
+is the end, until a potion brings him over half again. The saved game knows three difficulties only, so Impossible is kept with the options: while it is on,
+every saved game of Expert plays on Impossible (the options' Difficulty row shows it and changes it). Three trophies are for it; none of them is needed for the platinum.
+
 Characters: in the options from the main menu or the map, "Extras" (where the Xbox has the vibration), RIGHT to "Characters", CROSS.
 All 49 of the game's characters with what they hold, going through their movements one after the other. LEFT / RIGHT: who. UP / DOWN:
 the movement before or after, which then goes round and round; CROSS: all in a row again. The left stick turns him and goes up and down

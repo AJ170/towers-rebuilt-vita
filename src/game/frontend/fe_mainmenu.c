@@ -161,15 +161,18 @@ static void language_input(FeMainMenu *m, const FeInput *in)
     }
 }
 
+/* the four difficulties' middles on the row (the Xbox's three were at 0x84, 0x140, 0x1fc) */
+const int fe_mm_difficulty_x[4] = { 75, 205, 350, 520 };
+
 static void difficulty_input(FeMainMenu *m, const FeInput *in)
 {
-    static const int x[3] = { 0x84, 0x140, 0x1fc };
+    const int *x = fe_mm_difficulty_x;
     int d = -1;
     if ((in->repeat & FE_BIT(FE_BTN_LEFT)) || in->stick_x < 0.0f) {
         if (m->difficulty == 0) { sfx(0xa95, 0.0f); return; }
         d = m->difficulty - 1;
     } else if ((in->repeat & FE_BIT(FE_BTN_RIGHT)) || in->stick_x > 0.0f) {
-        if (m->difficulty > 1) { sfx(0xa95, 0.0f); return; }
+        if (m->difficulty > 2) { sfx(0xa95, 0.0f); return; }
         d = m->difficulty + 1;
     }
     if (d >= 0) {
@@ -186,7 +189,7 @@ static void difficulty_input(FeMainMenu *m, const FeInput *in)
         fe_fader_out(&m->fade);
         particle_on(0x1b, 0);
     } else if (in->accept) {
-        if (m->difficulty >= 0 && m->difficulty <= 2) gcfg_set_difficulty((uint8_t)m->difficulty);
+        gcfg_set_difficulty_choice(m->difficulty);
         sfx(0xa99, -1.0f);
         m->sfx = sfx(0xa9a, 1.0f);
         fe_fader_out(&m->fade);

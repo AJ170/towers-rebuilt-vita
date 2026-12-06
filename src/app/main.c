@@ -520,7 +520,7 @@ static void fps_shown_button(uint32_t pressed)
    are left with something changed */
 #define SETTINGS_FILE "SETTINGS.CFG"
 static FeSettings settings_kept;
-static int language_kept;
+static int language_kept, impossible_kept;
 static void settings_load(void)
 {
     size_t n = 0;
@@ -530,8 +530,9 @@ static void settings_load(void)
     int music, sfx, subs;
     int voices = 80, rate = fe_settings.frames, replay = 0, tex = fe_settings.textures, bt[FE_CONTROLS] = { 0 }, stk = 0;
     char code[16] = "en";                                /* (up to "ang-Runr") */
-    if (sscanf(t, "music %d sounds %d subtitles %d voices %d language %15s frames %d replay %d textures %d buttons %d,%d,%d,%d,%d,%d,%d stick %d", &music, &sfx, &subs, &voices, code, &rate, &replay, &tex,
-               &bt[0], &bt[1], &bt[2], &bt[3], &bt[4], &bt[5], &bt[6], &stk) >= 3 && music >= 0 && music <= 100 && sfx >= 0 && sfx <= 100) {
+    int imp = 0;
+    if (sscanf(t, "music %d sounds %d subtitles %d voices %d language %15s frames %d replay %d textures %d buttons %d,%d,%d,%d,%d,%d,%d stick %d impossible %d", &music, &sfx, &subs, &voices, code, &rate, &replay, &tex,
+               &bt[0], &bt[1], &bt[2], &bt[3], &bt[4], &bt[5], &bt[6], &stk, &imp) >= 3 && music >= 0 && music <= 100 && sfx >= 0 && sfx <= 100) {
         fe_settings.music = (float)music * 0.01f;
         fe_settings.sfx = (float)sfx * 0.01f;
         if (rate >= 0 && rate <= 2) fe_settings.frames = (uint8_t)rate;
@@ -539,6 +540,7 @@ static void settings_load(void)
         if (tex >= 0 && tex <= 2) fe_settings.textures = (uint8_t)tex;
         for (int i = 0; i < FE_CONTROLS; i++) fe_settings.buttons[i] = (uint8_t)(bt[i] >= 0 && bt[i] <= 17 ? bt[i] : 0);
         fe_settings.stick_attacks = stk == 1;
+        gcfg_set_impossible(imp == 1);
         if (voices >= 0 && voices <= 100) fe_settings.voices = (float)voices * 0.01f;
         for (int i = 0; i < fe_title_languages; i++) if (!strcmp(code, lang_code(i))) fe_title_language = i;
         if (subs) fe_settings.subtitles = 1;             /* (game.txt's "subtitles" stays on) */
@@ -549,17 +551,18 @@ static void settings_load(void)
     lang_choose(fe_title_language);
     survival_wave_word = lang_word("Wave ");
     language_kept = fe_title_language;
+    impossible_kept = gcfg_impossible_kept();
 }
 static void settings_save(void)
 {
     const FeSettings *s = &fe_settings, *k = &settings_kept;
-    if (s->music == k->music && s->sfx == k->sfx && s->subtitles == k->subtitles && s->voices == k->voices && s->frames == k->frames && s->replay == k->replay && s->textures == k->textures && !memcmp(s->buttons, k->buttons, sizeof s->buttons) && s->stick_attacks == k->stick_attacks && fe_title_language == language_kept) return;
+    if (s->music == k->music && s->sfx == k->sfx && s->subtitles == k->subtitles && s->voices == k->voices && s->frames == k->frames && s->replay == k->replay && s->textures == k->textures && !memcmp(s->buttons, k->buttons, sizeof s->buttons) && s->stick_attacks == k->stick_attacks && fe_title_language == language_kept && gcfg_impossible_kept() == impossible_kept) return;
     char t[256];
-    int n = snprintf(t, sizeof t, "music %d sounds %d subtitles %d voices %d language %s frames %d replay %d textures %d buttons %d,%d,%d,%d,%d,%d,%d stick %d\n", (int)(s->music * 100.0f + 0.5f), (int)(s->sfx * 100.0f + 0.5f), s->subtitles != 0,
+    int n = snprintf(t, sizeof t, "music %d sounds %d subtitles %d voices %d language %s frames %d replay %d textures %d buttons %d,%d,%d,%d,%d,%d,%d stick %d impossible %d\n", (int)(s->music * 100.0f + 0.5f), (int)(s->sfx * 100.0f + 0.5f), s->subtitles != 0,
                      (int)(s->voices * 100.0f + 0.5f), lang_code(fe_title_language), s->frames, s->replay, s->textures,
-                     s->buttons[0], s->buttons[1], s->buttons[2], s->buttons[3], s->buttons[4], s->buttons[5], s->buttons[6], s->stick_attacks);
+                     s->buttons[0], s->buttons[1], s->buttons[2], s->buttons[3], s->buttons[4], s->buttons[5], s->buttons[6], s->stick_attacks, gcfg_impossible_kept());
     int r = plat_save_write(SETTINGS_FILE, t, (size_t)n);
-    if (r == 0) { settings_kept = *s; language_kept = fe_title_language; }
+    if (r == 0) { settings_kept = *s; language_kept = fe_title_language; impossible_kept = gcfg_impossible_kept(); }
     plat_log(r == 0 ? PLAT_LOG_INFO : PLAT_LOG_WARN, "settings %s: %.*s", r == 0 ? "kept" : "NOT kept", n - 1, t);
 }
 static void pace(int sixty)
@@ -1541,6 +1544,7 @@ int main(int argc, char **argv)
             gcfg_set_respawn(&r);
         }
         if (opt.hero) gcfg_set_hero(opt.hero);
+        if (getenv("LOTR_DIFFICULTY")) gcfg_set_difficulty_choice(atoi(getenv("LOTR_DIFFICULTY")));   /* (tests: 0 - 2, 3 Impossible) */
         plat_log(PLAT_LOG_INFO, "START: straight into mission file %d (option level)", opt.start_level);
         fe_start(FE_PLAY);
     }
@@ -1598,7 +1602,7 @@ int main(int argc, char **argv)
             same_for = 0;
         }
         if (scr != last_screen) {
-            if (last_screen == FE_OPTIONS) settings_save();
+            if (last_screen == FE_OPTIONS || last_screen == FE_MAIN_MENU) settings_save();   /* (the main menu: a new game's Impossible) */
             trophies_check();             /* (a level's results kept, a game loaded) */
             plat_log(PLAT_LOG_INFO, "screen %d -> %d%s", last_screen, scr, scr == FE_PLAY ? " (a level)" : "");
             if (scr == FE_PLAY && !logged_first_level) logged_first_level = 1;

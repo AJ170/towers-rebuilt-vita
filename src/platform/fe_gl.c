@@ -267,6 +267,8 @@ static HudSprite rec(int type, int x, int y, int w, int h, int tu, int tv, uint3
 
 /* ---- the main menu ---------------------------------------------------------------------------- */
 
+static const uint16_t *ascii16(uint16_t *o, int n, const char *t);
+static HudSprite mm_imp;    /* the fourth difficulty's word: a copy of Expert's */
 #define MM_RECORDS 12
 #define MM_LOWER 11         /* the difficulties (and their glow) this much lower than on the Xbox, on a wide screen */
 static HudSprite mm[MM_RECORDS];
@@ -285,6 +287,12 @@ static void mm_setup(void)                                                  /* 0
     mm[0].tex = 22; mm[1].tex = 23; mm[2].tex = 25;
     static const uint32_t str[9] = { 2, 4, 0x27, 0x28, 0x29, 0x10, 0x11, 0x12, 0xa1 };
     for (int i = 0; i < 9; i++) mm[3 + i].wtext = hud_string(str[i]);
+    static const int was[3] = { 0x84, 0x140, 0x1fc };
+    static uint16_t imp[24];
+    mm_imp = mm[7];
+    mm_imp.wtext = ascii16(imp, 24, "Impossible");
+    mm_imp.x += fe_mm_difficulty_x[3] - was[2];
+    for (int i = 0; i < 3; i++) mm[5 + i].x += fe_mm_difficulty_x[i] - was[i];
     mm_ready = 1;
 }
 
@@ -293,6 +301,8 @@ static void mm_update(const FeMainMenu *m, float dt)                       /* up
     static int help_y[2];       /* (the help's button and word, lower under the difficulties on a wide screen) */
     if (!help_y[0]) { help_y[0] = mm[2].y; help_y[1] = mm[3].y; }
     for (int i = 0; i < 2; i++) mm[2 + i].y = help_y[i] + (m->state == MM_DIFFICULTY && wide() ? 20 : 0);
+    mm_imp.shown = m->state == MM_DIFFICULTY;
+    mm_imp.argb = m->difficulty == 3 ? 0xff9fd2f0u : 0xff28364eu;
     switch (m->state) {
     case MM_MENU:
         mm[0].shown = 1; mm[1].shown = 0; mm[4].shown = 0;
@@ -375,7 +385,7 @@ static void mm_draw(const FeMainMenu *m)                                    /* d
         hud_gl_draw(&mm[1], 1);
         if (fe_title_languages > 1) mm_languages(m); else hud_gl_draw(&mm[4], 1);
         break;
-    case MM_DIFFICULTY: hud_gl_draw(mm, 8); break;
+    case MM_DIFFICULTY: hud_gl_draw(mm, 8); hud_gl_draw(&mm_imp, 1); break;
     default: break;
     }
 }
@@ -972,6 +982,8 @@ static void table_load(int id, const char *rel)
 
 static HudSprite opt_voice[3];      /* its line, its ring, its knob: the row's above, lower */
 static HudSprite opt_rate;          /* the last row's name; its choices are what the sound's row had */
+static HudSprite opt_imp[3];        /* the fourth difficulty: the chosen one's pair of records and its word, right of Expert's */
+#define OPT_IMP_DX 116
 static HudSprite opt_fps[7];        /* the counter's row: name, the two choices' records, On and Off (the subtitles' row's, lower) */
 static HudSprite opt_tex[10];       /* the textures' row: name, the three choices' records, their words (the sound's row's, lower) */
 static int opt_move[9];             /* how far each row is from its place on the Xbox (nine where six were) */
@@ -1012,6 +1024,10 @@ static void opt_setup(void)                                        /* 0x7AAF0 (t
         for (int i = 0; i < 7; i++) opt_fps[i].y += opt_move[7];
         for (int i = 0; i < 10; i++) opt_tex[i].y += opt_move[8];
     }
+    static uint16_t imp[24];
+    opt_imp[0] = opt[25]; opt_imp[1] = opt[26]; opt_imp[2] = opt[42];
+    for (int i = 0; i < 3; i++) opt_imp[i].x += OPT_IMP_DX;
+    opt_imp[2].wtext = ascii16(imp, 24, "Impossible");
 }
 
 static HudSprite opt_more[3];
@@ -1028,7 +1044,20 @@ static void opt_choice(int first, int n, int lit, int which)
     }
 }
 
-static const uint16_t *ascii16(uint16_t *o, int n, const char *t) { return wide16(o, n, lang_word(t)); }
+/* one of the port's own words in the language chosen: the port's translation, else the language pack's (its "P:" words) */
+static const uint16_t *ascii16(uint16_t *o, int n, const char *t)
+{
+    const char *w = lang_word(t);
+    wide16(o, n, w);
+    if (w != t) return o;
+    const uint16_t *x = lang_text(o);
+    if (x != o) {
+        int k = 0;
+        for (; x[k] && k < n - 1; k++) o[k] = x[k];
+        o[k] = 0;
+    }
+    return o;
+}
 
 /* the cheats' list over the options: a dialog's box, small letters, what is on at the right */
 static void cheat_text(const char *t, float x, float y, float w, uint32_t c)
@@ -1207,7 +1236,10 @@ static void opt_update(const FeOptions *o)                         /* 0x7A9C0 + 
         opt[17].shown = opt[18].shown = 1;
         opt[19].shown = opt[20].shown = 0;
     }
-    opt_choice(21, 3, o->row == OPT_DIFFICULTY, gcfg_difficulty());
+    opt_choice(21, 3, o->row == OPT_DIFFICULTY, gcfg_difficulty_choice());
+    opt_imp[0].tex = o->row == OPT_DIFFICULTY ? 3 : 5;
+    opt_imp[1].tex = o->row == OPT_DIFFICULTY ? 2 : 4;
+    opt_imp[0].shown = opt_imp[1].shown = gcfg_difficulty_choice() == 3;
 }
 
 /* the glow by the current row's setting (0x7A540, the end of 0x7A9C0): on the slider's knob for
@@ -1233,7 +1265,7 @@ static void opt_glow(const FeOptions *o)
     case OPT_FRAMES: x = value_x[fe_settings.frames < 3 ? fe_settings.frames : 0]; break;
     case OPT_FPS: x = value_x[fe_settings.fps ? 0 : 1]; break;
     case OPT_TEXTURES: x = value_x[fe_settings.textures < 3 ? fe_settings.textures : 2]; break;
-    case OPT_DIFFICULTY: x = gcfg_difficulty() < 3 ? value_x[gcfg_difficulty()] : -1; break;
+    case OPT_DIFFICULTY: x = gcfg_difficulty_choice() == 3 ? value_x[2] + OPT_IMP_DX : value_x[gcfg_difficulty() < 3 ? gcfg_difficulty() : 2]; break;
     default: x = -1;
     }
     if (x < 0) return;
@@ -1312,6 +1344,7 @@ static void opt_draw(const FeOptions *o)                           /* 0x7A4D0 */
     opt_update(o);
     opt_glow(o);
     hud_gl_draw(opt, 45);
+    hud_gl_draw(opt_imp, 3);
     for (int i = 0; i < 3; i++) if (opt_more[i].shown) hud_gl_draw(&opt_more[i], 1);
     if (cheats_menu) { hud_gl_draw(opt_voice, 3); hud_gl_draw(&opt_rate, 1); hud_gl_draw(opt_fps, 7); hud_gl_draw(opt_tex, 10); }
 }

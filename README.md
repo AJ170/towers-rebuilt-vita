@@ -162,8 +162,12 @@ Everything the original game has is kept. On top of it, this port adds:
   mono / stereo / surround row did nothing on the Vita.)
 - **A Controls page** (Options → Extras → Controls): every move's button can be changed,
   including what the right stick does; *Default buttons* puts the game's own back.
-- **Five languages**: English, German, French, Spanish and Italian, for the menus, subtitles
-  and voices (the translations come from the community, see Credits).
+- **Impossible**, a fourth difficulty right of Expert (the new game's row and the options): Expert, and any
+  enemy's second blow fells the hero. The idea and the rule are TooTawersRecomp's.
+- **39 languages** for the menus and subtitles: English and the 38 of the community's translations
+  (see Credits), among them Russian, Japanese, Chinese, Korean, Arabic, Hebrew, Hindi and Thai, with
+  their own letters. German, French, Spanish and Italian also have the disc's spoken lines; the port's
+  own menu words (Extras, Controls, Survival) are translated in those four and English in the others.
 - **Sharper textures**: *Textures: Regular / 2x / 4x* in the options, from the community's
   GameCube HD pack and upscaled pictures (see Credits).
 - **Frame rate and an FPS counter**: *Frame Rate: Auto / 60 / 30* and *FPS Counter* in the

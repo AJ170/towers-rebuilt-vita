@@ -146,12 +146,13 @@ void fe_dialog_yes_no(FeMenu *m, int32_t *title);
 
 /* ClGameModeMainMenu (Xbox 0x78dd0-0x7a2bb, PS2 0x160680-0x162590; object ClGame +0x3864) */
 enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3 };
+extern const int fe_mm_difficulty_x[4];     /* the difficulties' middles on the new game's row */
 enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3 };
 typedef struct {
     int32_t next;           /* +0x04 */
     int32_t state;          /* +0x10 MM_ */
     int32_t item;           /* +0x14 MM_NEW_GAME ... */
-    int32_t difficulty;     /* +0x18 the difficulty's choice (0 easy ... 2 hard) */
+    int32_t difficulty;     /* +0x18 the difficulty's choice (0 easy ... 2 hard; 3 the port's Impossible) */
     uint8_t blocked;        /* +0x1f4 FE_BTN_D held */
     int32_t sfx;            /* +0x1f8 the New Game sound (the screen waits for it) */
     int32_t language;       /* (the port's: the one marked in the title's row) */

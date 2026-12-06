@@ -81,6 +81,7 @@ int actor_apply_damage(Obj *o, int amount, int kind)
     } else if (dmg < 1) {
         dmg = 1;
     }
+    if (o == world.player && gcfg_impossible()) dmg = gcfg_impossible_blow(o->health, actor_get_max_health(o), dmg);
     if (o == world.player && actor_hooks.player_hurt_shake) actor_hooks.player_hurt_shake();
 fire:
     if (kind == 7) {   /* fire: the character catches it */

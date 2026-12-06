@@ -115,9 +115,9 @@ static int change(int row, int dir)
         fe_settings.vibration = dir < 0 ? 1 : 0;
         return 1;
     case OPT_DIFFICULTY: {
-        uint8_t d = gcfg_difficulty();
-        if (dir < 0 ? (d != 1 && d != 2) : (d != 0 && d != 1)) return 0;
-        gcfg_set_difficulty((uint8_t)(d + dir));
+        int d = gcfg_difficulty_choice();           /* (the Xbox: 0 - 2; 3 the port's Impossible) */
+        if (dir < 0 ? d < 1 : d > 2) return 0;
+        gcfg_set_difficulty_choice(d + dir);
         return 1;
     }
     case OPT_FRAMES:
