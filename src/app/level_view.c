@@ -35,6 +35,7 @@
 #include "camera/camera.h"
 #include "world/gamedata.h"
 #include "world/projectile.h"
+#include "world/heroes.h"
 #include "world/prop.h"
 #include "world/pickup.h"
 #include "world/sound.h"
@@ -643,13 +644,53 @@ static void half_size(const Obj *o, float m[16])
 /* the flying, falling and stuck projectiles (the manager's active list): in flight the model
    matrix the flight works out (+0x4e0: pitched along the path, turned to the heading; the rocks
    spin) at the position; once down, the model along tail -> tip */
+/* an extra hero's bolt (Gandalf's, Sauron's): no arrow flies; as it leaves, a line of the game's blue glow (effect 0x135, as the
+   mod has it) from where it left towards where it was aimed */
+#define BOLT_EFFECT 0x135
+#define BOLT_STEP 2.5f
+#define BOLT_MOST 24
+#define BOLT_SECONDS 0.6f
+static uint8_t bolt_known[PROJ_POOL];
+static int hero_shot(const ProjectileObj *p)
+{
+    return V.guest.on && p->obj.parent && p->obj.parent == world.player ? heroes_shot(heroes_playing()) : 0;
+}
+static void bolt_begin(const ProjectileObj *p)
+{
+    float d[4] = { p->vel[0], p->vel[1], p->vel[2], 0 };
+    float l = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    if (l < 1e-4f || !proj_hooks.particle_gen) return;
+    for (int i = 0; i < 3; i++) d[i] /= l;
+    float reach = p->range > 1.0f && p->range < BOLT_STEP * BOLT_MOST ? p->range : BOLT_STEP * BOLT_MOST;
+    if (p->target_actor) {
+        float t[3] = { p->target[0] - p->start[0], p->target[1] - p->start[1], p->target[2] - p->start[2] };
+        float tl = sqrtf(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]);
+        if (tl > 1.0f && tl < reach) { reach = tl; for (int i = 0; i < 3; i++) d[i] = t[i] / tl; }
+    }
+    for (float at = 1.0f; at <= reach; at += BOLT_STEP) {
+        float q[4] = { p->start[0] + d[0] * at, p->start[1] + d[1] * at, p->start[2] + d[2] * at, 1 };
+        proj_hooks.particle_gen(BOLT_EFFECT, q, d, BOLT_SECONDS);
+    }
+}
+
 static void draw_projectiles(const DrawCtx *c)
 {
+    uint8_t now[PROJ_POOL] = { 0 };
+    for (int k = 0; k < proj_manager.nactive; k++) {
+        int ei = proj_manager.active[k];
+        if (ei < 0 || ei >= PROJ_POOL) continue;
+        const ProjectileObj *p = proj_manager.elem[ei].obj;
+        if (!p || hero_shot(p) != 1) continue;
+        now[ei] = 1;
+        if (!bolt_known[ei] && p->state == PROJ_LAUNCHED && !c->mirror) bolt_begin(p);
+    }
+    if (!c->mirror) memcpy(bolt_known, now, sizeof now);
     for (int k = 0; k < proj_manager.nactive; k++) {
         int ei = proj_manager.active[k];
         if (ei < 0 || ei >= PROJ_POOL) continue;
         const ProjectileObj *p = proj_manager.elem[ei].obj;
         if (!p || p->type < 0 || p->type >= PROJ_TYPES || V.proj_model[p->type] < 0 || p->alpha <= 0.0f) continue;
+        if (hero_shot(p) == 1) continue;
         float m[16];
         if (p->state == PROJ_STUCK) {       /* in a body: moved with its bone (proj_stick.c) */
             const Obj *by = p->obj.parent;
@@ -895,8 +936,13 @@ static int guest_weapon(const Obj *by, const Obj *o, uint32_t mesh, const float 
     for (int i = 0; i < by->anim_ctl->nattach; i++) if (by->anim_ctl->attach[i].obj == o)
         hand = by->anim_ctl->attach[i].bone == V.hero_hand[0] ? 0 : by->anim_ctl->attach[i].bone == V.hero_hand[1] ? 1 : -1;
     if (hand < 0) return 1;                         /* (his sheath: the guest has none) */
+    const int shot = heroes_shot(heroes_playing());
+    if (hand == 1 && shot) return 1;                /* (no bow: he shoots from his staff or throws; what he has there stays) */
     if (hand == 1) { V.guest_left = 1; return !V.guest.c.nheld; }
-    if (mesh != V.hero_sword) return 0;
+    if (mesh != V.hero_sword) {
+        for (int t = 0; shot && t < PROJ_TYPES; t++) if (mesh && (uint32_t)proj_manager.asset[0][t] == mesh) return 1;   /* (nor an arrow in his fingers) */
+        return 0;
+    }
     for (int k = 0; k < V.guest.c.nheld; k++) if (V.guest.c.held[k].point == 0) {
         props_gl_attached = 1;
         props_gl_gloss = V.guest.c.held[k].gloss;

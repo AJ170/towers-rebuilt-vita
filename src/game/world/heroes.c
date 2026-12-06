@@ -37,6 +37,8 @@ int heroes_forced;
 
 const char *heroes_title(int k) { return k >= 0 && k < EXTRA_HEROES ? who[k].title : ""; }
 const char *heroes_cast(int k) { return k >= 0 && k < EXTRA_HEROES ? who[k].cast : ""; }
+/* (as the mod: Gandalf's and Sauron's shots a beam, Frodo and the Berserker throw; the others have a bow) */
+int heroes_shot(int k) { return k == 1 || k == 6 ? 1 : k == 2 || k == 5 ? 2 : 0; }
 int heroes_extra(void) { return owner; }
 int heroes_playing(void) { return gcfg_hero() == 4 ? owner : -1; }
 

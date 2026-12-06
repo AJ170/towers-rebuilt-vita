@@ -103,7 +103,8 @@ the secret one done): RIGHT from Isildur goes on to Boromir, Gandalf, Frodo, Lur
 Each is a hero of his own, as in the Extra Heroes mod of TooTawersRecomp: he plays as the fourth hero (Isildur's levels, moves to buy and strength), starts at
 level 1 with nothing bought and keeps his own experience, upgrades and finished levels. Theirs are kept in `HEROES.SAV` beside the saved games, one set
 for all saved games, written when a game is saved; a saved game itself always holds Isildur's, so it is the same with or without them.
-He is drawn with his own model, weapons, stance, walk and blows; in a level's scenes the fourth hero's own figure can still be seen.
+He is drawn with his own model, weapons, stance, walk and blows, in a level's scenes too. Gandalf and Sauron have no bow: their shot is a bolt of light
+(it strikes as an arrow does). Frodo and the Berserker have no bow either; their shots are still drawn as arrows (the mod's stones: to come).
 Not yet as the mod: their own lines on the select, their shots (Gandalf's and Sauron's bolt, Frodo's stones), their names in the shop, Frodo's smaller moves.
 `heroes` in game.txt offers them (and Isildur) from the start; `level N extra K` goes straight into a level as one (tests).
 
