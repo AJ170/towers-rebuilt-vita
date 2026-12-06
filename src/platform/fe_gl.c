@@ -24,6 +24,7 @@ static int buy_hero = -1, buy_play = -1, buy_points = -1;   /* the shop (below) 
 #include "frontend/cheats.h"
 #include "viewer_gl.h"
 #include "lang.h"
+#include "guest_gl.h"
 #include "world/heroes.h"
 static int opt_loaded, sl_loaded, sl_ready = -1;            /* options, load / save (below) */
 static int res_loaded, res_ready, res_up;                    /* the results (below); res_up: levelled up on this visit */
@@ -205,6 +206,7 @@ static int ls_entered = 1;      /* the map (re-)entered: its markers and unlock 
 
 int fe_gl_load(const uint8_t *d, size_t n)
 {
+    hud_string_rename = guest_rename;
     int got = hud_gl_load_fe(d, n);
     fe_loaded = got > 0;
     /* the 3D heroes of the same bundle now (loading them at the hero choice stalled a few frames) */

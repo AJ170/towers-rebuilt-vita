@@ -1048,6 +1048,18 @@ static int strings_find(HudStrings *S, const uint8_t *d, size_t size, uint32_t w
     return -1;
 }
 
+/* a text of the game's by another name (an extra hero's moves: guest_gl.c); the language's of the new name where it has one,
+   otherwise the game's own text in the language */
+const uint16_t *(*hud_string_rename)(uint32_t id, const uint16_t *english);
+static const uint16_t *string_text(uint32_t id, const uint16_t *english)
+{
+    const uint16_t *r = hud_string_rename ? hud_string_rename(id, english) : NULL;
+    if (!r) return lang_text(english);
+    const uint16_t *t = lang_text(r);
+    if (t != r || !lang_chosen()) return t;
+    t = lang_text(english);
+    return t != english ? t : r;
+}
 static const uint16_t *string_in(const HudStrings *S, uint32_t id)
 {
     if (!S->asset) return NULL;
@@ -1056,7 +1068,7 @@ static const uint16_t *string_in(const HudStrings *S, uint32_t id)
         const uint8_t *e = S->asset + 16 + 8 * i;
         if (sub_rd32(e) != id) continue;
         uint32_t o = sub_rd32(e + 4);
-        return o + 2 <= S->size && !(o & 1) ? lang_text((const uint16_t *)(const void *)(S->asset + o)) : NULL;
+        return o + 2 <= S->size && !(o & 1) ? string_text(id, (const uint16_t *)(const void *)(S->asset + o)) : NULL;
     }
     return NULL;
 }

@@ -10,6 +10,8 @@
 #include "guest_moves.h"
 
 int  guest_can(const char *name);               /* may he (a name of the cast) be one? */
+/* hero 4's moves and upgrades by the extra hero's names (hud_string_rename): the text for string id, or NULL (as it is) */
+const uint16_t *guest_rename(uint32_t id, const uint16_t *english);
 const char *guest_chosen(void);                 /* the extra hero being played, by the cast's name; "" nobody */
 
 /* the one chosen, for a level: read with the level's light */

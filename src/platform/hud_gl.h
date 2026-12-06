@@ -57,6 +57,8 @@ int  hud_gl_load(const uint8_t *bundle, size_t size);
 /* A language's own letters (lang/<code>.glyphs, kept by the caller while they are in use; NULL: none) and whether its lines
    run from right to left. The fonts loaded and the ones loaded later get them. */
 void hud_gl_language(const uint8_t *glyphs, size_t size, int rtl);
+/* A string of the string table by another English text (NULL: as it is), asked before the language's */
+extern const uint16_t *(*hud_string_rename)(uint32_t id, const uint16_t *english);
 /* The languages' names as pictures for one font (lang/names.glyphs: each a "letter", code 0xF700 + k), made at once: the bytes
    are the caller's to free. NULL: given back. hud_gl_name: is k's there? */
 void hud_gl_names(int font, const uint8_t *glyphs, size_t size);

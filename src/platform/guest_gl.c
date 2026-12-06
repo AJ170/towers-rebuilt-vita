@@ -281,3 +281,50 @@ void guest_pose(const Guest *G, const XbAnimSet *hero, const CharPose *q, const 
     if (G->shrunk < 1.0f)
         for (int b = 0; b < S->bones; b++) for (int k = 0; k < 15; k++) out[b][k] *= G->shrunk;
 }
+
+/* ---- the extra hero's names for hero 4's moves ------------------------------------------------ */
+#include "frontend/frontend.h"
+#include "guest_names.inc"
+
+/* is it one of hero 4's shop texts (a move's name or its description)? */
+static int shop_text(uint32_t id)
+{
+    for (int t = 0; t < SHOP_TABS; t++)
+        for (int r = 0; r < SHOP_ROWS; r++) {
+            const ShopEntry *e = &shop_table[3][t][r];
+            if (e->ability == 40) break;
+            if ((uint32_t)e->name == id || (uint32_t)e->text == id) return 1;
+        }
+    return 0;
+}
+
+const uint16_t *guest_rename(uint32_t id, const uint16_t *english)
+{
+    static uint16_t out[8][512];
+    static int at;
+    int who = heroes_playing();
+    if (who < 0 || who >= EXTRA_HEROES || !english || !shop_text(id)) return NULL;
+    char a[512];
+    int n = 0;
+    for (; english[n] && n < 511; n++) { if (english[n] > 126) return NULL; a[n] = (char)english[n]; }
+    if (english[n]) return NULL;
+    a[n] = 0;
+    const Rename *list = names_of[who];
+    int changed = 0;
+    for (const Rename *r = list; r->from && !changed; r++)          /* the whole text */
+        if (!strcmp(a, r->from)) { snprintf(a, sizeof a, "%s", r->to); changed = 2; }
+    for (const Rename *r = list; r->from && changed != 2; r++) {    /* words in it */
+        size_t lf = strlen(r->from), lt = strlen(r->to);
+        for (char *p = strstr(a, r->from); p; p = strstr(p + lt, r->from)) {
+            if (strlen(a) - lf + lt >= sizeof a) break;
+            memmove(p + lt, p + lf, strlen(p + lf) + 1);
+            memcpy(p, r->to, lt);
+            changed = 1;
+        }
+    }
+    if (!changed) return NULL;
+    uint16_t *o = out[at++ & 7];
+    for (n = 0; a[n]; n++) o[n] = (uint8_t)a[n];
+    o[n] = 0;
+    return o;
+}
