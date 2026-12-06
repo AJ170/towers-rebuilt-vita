@@ -13,13 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     container: vitasdk/vitasdk:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install vitaGL (vdpm also installs the parts it needs)
         run: vdpm vitaGL
       - name: Configure
         run: cmake -S . -B build/vita -DLOTR_PLATFORM=vita -DCMAKE_BUILD_TYPE=Release
       - name: Build the game
-        run: cmake --build build/vita --target LOTR.vpk
+        run: cmake --build build/vita --target LOTR.vpk-vpk   # (CMake 3.20+: the VitaSDK names the target so; Make needs the target name)
 
   pc:
     name: PC development build (Windows, MSYS2)
@@ -28,7 +28,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
