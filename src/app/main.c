@@ -164,6 +164,8 @@ static struct {
     int hero;                       /* with start_level: 1 - 4 */
     int keep_sound;
 } opt = { 0, 0, 60.0f, 0, 0, 0, 0, 0, -1, "", "", "", 0, 0 };
+static int select_wanted;              /* game.txt "select": straight to the map with everything open and the extra heroes on offer (tests;
+                                          nothing of it is for saving, and no trophies) */
 static int extra_wanted = -1;          /* game.txt "extra N" with "level": straight into it as that extra hero (0 - 6; tests) */
 static int stick_forced;              /* game.txt "stick-attack" */
 static int loading_screen_wanted;     /* game.txt "loading-screen": the loading picture and the 1 s wait (Vita3K) */
@@ -182,6 +184,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "mute")) opt.mute = 1;
         else if (!strcmp(t, "log-hero")) opt.log_hero = 1;
         else if (!strcmp(t, "heroes")) heroes_forced = 1;
+        else if (!strcmp(t, "select")) select_wanted = 1;
         else if (!strcmp(t, "extra") && i + 1 < n) extra_wanted = atoi(tok[++i]);
         else if (!strcmp(t, "loading-screen")) loading_screen_wanted = 1;
         else if (!strcmp(t, "keep-sound")) opt.keep_sound = 1;
@@ -1546,6 +1549,17 @@ int main(int argc, char **argv)
         if (getenv("LOTR_DIFFICULTY")) gcfg_set_difficulty_choice(atoi(getenv("LOTR_DIFFICULTY")));   /* (tests: 0 - 2, 3 Impossible) */
         plat_log(PLAT_LOG_INFO, "START: straight into mission file %d (option level)", opt.start_level);
         fe_start(FE_PLAY);
+    }
+
+    if (select_wanted && opt.start_level < 0) {
+        gcfg_init_curr_game_data();
+        gcfg_max_curr_game_data();
+        heroes_forced = 1;
+        ls_orthanc_cheat = 1;
+        trophies_off = 1;
+        fe_start(FE_LEVEL_SELECT);
+        fe_game.level_select.item = 5;
+        plat_log(PLAT_LOG_INFO, "START: straight to the map, everything open (option select)");
     }
 
     uint64_t tlast = plat_ticks_us();
