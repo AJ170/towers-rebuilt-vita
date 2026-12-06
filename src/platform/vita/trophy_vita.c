@@ -18,9 +18,13 @@
 typedef int SceNpTrophyContext;
 typedef int SceNpTrophyHandle;
 typedef int SceNpTrophyId;
+/* (160 bytes, as SceNpCommunicationSignature; a name of our own, because older SDK headers do not have that type) */
+typedef struct {
+    SceUChar8 data[160];
+} TrophySignature;
 int sceNpTrophyInit(void *opt);
 int sceNpTrophyCreateContext(SceNpTrophyContext *context, const SceNpCommunicationId *id,
-                             const SceNpCommunicationSignature *signature, SceUInt64 options);
+                             const TrophySignature *signature, SceUInt64 options);
 int sceNpTrophyCreateHandle(SceNpTrophyHandle *handle);
 int sceNpTrophyDestroyHandle(SceNpTrophyHandle handle);
 int sceNpTrophyUnlockTrophy(SceNpTrophyContext context, SceNpTrophyHandle handle, SceNpTrophyId id, SceNpTrophyId *platinum);
@@ -80,7 +84,7 @@ static int trophy_main(SceSize args, void *argp)
     if (r >= 0) r = sceNpTrophyInit(NULL);
     if (r >= 0) {
         SceNpCommunicationId id;
-        SceNpCommunicationSignature sig;
+        TrophySignature sig;
         memset(&id, 0, sizeof id);
         memset(&sig, 0, sizeof sig);
         memcpy(id.data, COMM_ID, 9);
