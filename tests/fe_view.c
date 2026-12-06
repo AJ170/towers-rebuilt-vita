@@ -34,6 +34,7 @@
 #include "world/progression.h"
 #include "world/gamedata.h"
 #include "game_tables.h"
+#include "world/heroes.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,12 +42,6 @@
 
 static int fe_who;
 static const char *all;      /* --all <folder> */
-static int viewer_guest(int who, int change)
-{
-    const char *n = viewer_gl_name(who);
-    static int on;
-    return guest_can(n) ? (on ^= change) : -1;
-}
 static void new_language(int i) { lang_choose(i); fe_gl_language(); }
 static int viewer_get(int who) { if (who < 0) viewer_gl_free(); return who < 0 ? 0 : viewer_gl_load(who); }
 
@@ -129,6 +124,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--unlocked") && i + 1 < argc)   /* a first-time unlock flag (the map's effects) */
             gcfg_set_first_time_unlocked(atoi(argv[++i]), 1);
         else if (!strcmp(argv[i], "--place") && i + 1 < argc) place = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--heroes")) {      /* the fourth hero and the extra heroes on offer */
+            gcfg_max_curr_game_data(); heroes_forced = 1; ls_orthanc_cheat = 1; }
         else if (!strcmp(argv[i], "--orthanc")) { ls_orthanc_cheat = 1; gcfg_set_mission_complete(0xc, 1, 1); }
         else if (!strcmp(argv[i], "--lang") && i + 1 < argc) lang = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--title")) title = 1;
@@ -186,7 +183,6 @@ int main(int argc, char **argv)
     fe_hooks.viewer_count = viewer_gl_count;
     fe_hooks.viewer_load = viewer_get;
     fe_hooks.viewer_length = viewer_gl_length;
-    fe_hooks.viewer_guest = viewer_guest;
     fe_game.viewer.who = fe_who;
     fe_start(screen);
     if (screen == FE_VIEWER) { fe_game.viewer.who = fe_who; fe_viewer_enter(&fe_game.viewer, 0); }

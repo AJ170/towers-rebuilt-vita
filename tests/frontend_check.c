@@ -147,7 +147,10 @@ int main(int argc, char **argv)
     check(fe_game.main_menu.state == MM_MENU, "B on the difficulty: back to the menu");
     press(FE_BTN_A);
     press(FE_BTN_RIGHT); press(FE_BTN_RIGHT);
-    check(fe_game.main_menu.difficulty == 2, "right twice: Hard (no further)");
+    check(fe_game.main_menu.difficulty == 3, "right twice: Hard, then the port's Impossible");
+    press(FE_BTN_RIGHT);
+    check(fe_game.main_menu.difficulty == 3, "right again: no further");
+    press(FE_BTN_LEFT);         /* (Hard, as the checks below expect) */
     game_config.mission_complete[0][3] = 1;
     press(FE_BTN_A);
     check(fe_game.screen == FE_PLAY && other_entered[FE_PLAY] == 1, "Hard chosen: the first level starts");

@@ -3,6 +3,7 @@
 #include "platform.h"
 #include "world/actor.h"
 #include "world/gamedata.h"
+#include "world/heroes.h"
 #include "world/progression.h"
 
 int trophies_off;
@@ -69,7 +70,7 @@ void trophies_check(void)
         for (int h = 1; h <= 4; h++) {
             if (gcfg_mission_complete((uint8_t)m, h) != 1 || gcfg_mission_grade((uint8_t)m, h) >= 3) continue;
             level(m);
-            if (m > 0) earn(TROPHY_HERO1 + h - 1);  /* (the prologue's hero 1 is Isildur) */
+            if (m > 0 && !(h == 4 && heroes_extra() >= 0)) earn(TROPHY_HERO1 + h - 1);  /* (the prologue's hero 1 is Isildur; hero 4's records an extra hero's: not Isildur's wins) */
         }
     follow();
 }
@@ -88,7 +89,7 @@ void trophies_level_won(int mission_file, int hero, int level_before, int level_
         if (n >= 5) earn(TROPHY_IMP_FIVE);
         if (n >= STORY) earn(TROPHY_IMP_ALL);
     }
-    if (mission_file > 0 && hero >= 1 && hero <= 4) earn(TROPHY_HERO1 + hero - 1);
+    if (mission_file > 0 && hero >= 1 && hero <= 4 && heroes_playing() < 0) earn(TROPHY_HERO1 + hero - 1);
     if (mission_file > 0 && hero >= 1 && hero <= 3 && level_now > level_before) {   /* (a level-up in it, not a hero handed his levels) */
         if (level_now >= 4) earn(TROPHY_LEVEL5);
         if (level_now >= 9) earn(TROPHY_LEVEL10);

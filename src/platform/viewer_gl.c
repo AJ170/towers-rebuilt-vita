@@ -63,14 +63,20 @@ static void mul(float *o, const float *a, const float *b)           /* column-ma
     memcpy(o, r, sizeof r);
 }
 
+static int port[4];
+void viewer_gl_port(int x, int y, int w, int h) { port[0] = x; port[1] = y; port[2] = w; port[3] = h; }
+
 void viewer_gl_draw(int w, int h, int move, float t, int from, float from_t, float blend, float turn, float nearer, float up)
 {
+    int px = 0, py = 0;
+    if (port[2] > 0 && port[3] > 0) { px = port[0]; py = port[1]; w = port[2]; h = port[3]; }
+    port[2] = 0;
     if (!V.have) return;
     const XbAnim *a = anim_at(move), *b = anim_at(from);
     float ta = a ? t * TICKS : 0, tb = b ? from_t * TICKS : 0;
     if (a && ta > (float)a->end) ta = (float)a->end;
     if (b && tb > (float)b->end) tb = (float)b->end;
-    glViewport(0, 0, w, h);
+    glViewport(px, py, w, h);
     glClear(GL_DEPTH_BUFFER_BIT);
     const float fy = 1.0f / tanf(0.61f * 0.5f), fx = fy * (float)h / (float)w;      /* 35 degrees */
     /* as far away as it takes to have him in view (with room for his arms), then nearer */

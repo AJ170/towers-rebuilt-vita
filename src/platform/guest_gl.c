@@ -3,6 +3,7 @@
 
 #include "platform.h"
 #include "anim/figure.h"
+#include "world/heroes.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -16,7 +17,6 @@
 #define PELVIS 2
 #define THIGH_R 4               /* (x < 0) */
 #define THIGH_L 5
-#define FILE_NAME "GUEST.SAV"
 #define M(m) m, (int)sizeof m
 /* (the last: his own blows, guest_moves.h) */
 static const struct { const char *name; const uint8_t *map; int bones; const char *blows; } can[] = {
@@ -32,8 +32,6 @@ static const struct { const char *name; const uint8_t *map; int bones; const cha
 };
 #define CAN ((int)(sizeof can / sizeof *can))
 
-static char chosen[48];
-static int asked;
 
 static int find(const char *name)
 {
@@ -44,27 +42,10 @@ int guest_can(const char *name) { return find(name) >= 0; }
 
 const char *guest_chosen(void)
 {
-    if (!asked) {
-        size_t n = 0;
-        char *s = plat_save_read(FILE_NAME, &n);
-        if (s && n < sizeof chosen) { memcpy(chosen, s, n); chosen[n] = 0; }
-        plat_free(s);
-        const char *e = getenv("LOTR_GUEST");       /* (tests) */
-        if (e) { strncpy(chosen, e, sizeof chosen - 1); chosen[sizeof chosen - 1] = 0; }
-        if (find(chosen) < 0) chosen[0] = 0;
-        asked = 1;
-    }
-    return chosen;
-}
-
-void guest_choose(const char *name)
-{
-    guest_chosen();
-    chosen[0] = 0;
-    if (find(name) >= 0) { strncpy(chosen, name, sizeof chosen - 1); chosen[sizeof chosen - 1] = 0; }
-    if (chosen[0]) plat_save_write(FILE_NAME, chosen, strlen(chosen));
-    else plat_save_delete(FILE_NAME);
-    plat_log(PLAT_LOG_INFO, "guest: %s", chosen[0] ? chosen : "nobody");
+    const char *e = getenv("LOTR_GUEST");           /* (tests: anybody of the list, in any hero's place) */
+    if (e && find(e) >= 0) return e;
+    const int k = heroes_playing();
+    return k >= 0 && find(heroes_cast(k)) >= 0 ? heroes_cast(k) : "";
 }
 
 /* ---- 3 x 3, row vectors: v' = v * M ---- */

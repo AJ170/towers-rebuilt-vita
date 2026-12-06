@@ -1,0 +1,2 @@
+# shell scripts run inside WSL: always with Unix line ends
+*.sh text eol=lf

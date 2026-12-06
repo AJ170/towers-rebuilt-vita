@@ -2,7 +2,8 @@
 
 ## The Two Towers: Definitive Mod (The128ReBits)
 
-https://github.com/The128ReBits - the idea of the heroes' guests (another character with Aragorn's moves) and the tables saying which of
+https://github.com/The128ReBits - the Extra Heroes mod: the idea of the extra heroes (another character on the hero's moves, a hero of his own with
+his own records in the fourth hero's place: `src/game/world/heroes.c` follows what the mod does, in the port's own code) and the tables saying which of
 Aragorn's bones each of theirs follows (`src/platform/guest_maps.inc`), taken from the copy in Gumpolas' TooTawersRecomp 2.0.3
 (https://github.com/Gumpolas/TooTawersRecomp). How a guest is drawn here (`guest_gl.c`) is the port's own.
 

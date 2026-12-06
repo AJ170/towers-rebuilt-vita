@@ -1,4 +1,5 @@
-/* Guests: another of the game's characters in the hero's place. He fights and grows as Aragorn (or Isildur) does - only what is drawn is
+/* Guests: another of the game's characters in the hero's place: an extra hero (world/heroes.h), who plays as the fourth hero. He fights
+ * as Isildur does - what is drawn is
  * his: his model, his own moves where he has them (guest_moves.h) and otherwise posed after the hero's bones with his own proportions,
  * and his own weapons. Which bone follows which: guest_maps.inc (The128ReBits' Extra Heroes mod, docs/third-party.md). */
 #ifndef LOTR_GUEST_GL_H
@@ -9,8 +10,7 @@
 #include "guest_moves.h"
 
 int  guest_can(const char *name);               /* may he (a name of the cast) be one? */
-void guest_choose(const char *name);            /* NULL: nobody; kept in the saved games' folder */
-const char *guest_chosen(void);                 /* "" nobody */
+const char *guest_chosen(void);                 /* the extra hero being played, by the cast's name; "" nobody */
 
 /* the one chosen, for a level: read with the level's light */
 typedef struct {

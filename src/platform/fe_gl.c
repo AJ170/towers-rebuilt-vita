@@ -24,6 +24,7 @@ static int buy_hero = -1, buy_play = -1, buy_points = -1;   /* the shop (below) 
 #include "frontend/cheats.h"
 #include "viewer_gl.h"
 #include "lang.h"
+#include "world/heroes.h"
 static int opt_loaded, sl_loaded, sl_ready = -1;            /* options, load / save (below) */
 static int res_loaded, res_ready, res_up;                    /* the results (below); res_up: levelled up on this visit */
 static int cr_count = -1;
@@ -767,14 +768,55 @@ static void ls_hero(const FeLevelSelect *s)                        /* 0x763C7 */
 {
     lsB[0].tex = s->item < 6 ? 1 : s->item < 9 ? 2 : 3;     /* the map from nearby: Moria's, Rohan's, the Deep's plan (0x77DF4) */
     lsB[5].wtext = hud_string((uint32_t)(s->character + 0x74));
+    static uint16_t extra_name[24];
+    if (s->character == 3 && heroes_extra() >= 0) lsB[5].wtext = ascii16(extra_name, 24, heroes_title(heroes_extra()));
     if (s->step == LS_CONFIRM_YES) { lsB[2].argb = 0xff4ddaf4u; lsB[1].tex = 34; }
     else { lsB[2].argb = 0xff678192u; lsB[1].tex = 33; }
     if (s->step == LS_CONFIRM_NO) { lsB[4].argb = 0xff4ddaf4u; lsB[3].tex = 36; }
     else { lsB[4].argb = 0xff678192u; lsB[3].tex = 35; }
 }
 
+/* an extra hero in the fourth hero's place on the carousel: his own figure from his level's file (the viewer's), standing */
+static int sel_cast = -1, sel_wait, sel_moves;
+static float sel_t;
+static void extra_drop(void)
+{
+    if (sel_cast >= 0) viewer_gl_free();
+    sel_cast = -1;
+}
+static void extra_figure(const FeLevelSelect *s)
+{
+    const int k = s->character == 3 ? heroes_extra() : -1;
+    int want = -1;
+    for (int i = 0; k >= 0 && i < viewer_gl_count(); i++) if (!strcmp(viewer_gl_name(i), heroes_cast(k))) want = i;
+    if (want != sel_cast) {
+        extra_drop();
+        sel_cast = want;
+        sel_wait = 3;               /* (his name first, then the disc) */
+        sel_moves = 0;
+        sel_t = 0;
+    }
+    if (want < 0) return;
+    fe3d_show(3, 0);
+    if (sel_wait > 0) {
+        if (--sel_wait == 0) sel_moves = viewer_gl_load(want);
+        return;
+    }
+    if (sel_moves <= 0) return;
+    const float len = viewer_gl_length(0);
+    sel_t += scr_dt;
+    if (len > 0.0f) sel_t = fmodf(sel_t, len);
+    screen2d_end();
+    const int h = (int)((float)scr_h * 0.55f), w = h * 13 / 10, x = (scr_w - w) / 2, y = (int)((float)scr_h * 0.27f);   /* (where the fourth hero stands) */
+    viewer_gl_port(x, y, w, h);
+    viewer_gl_draw(scr_w, scr_h, 0, sel_t, -1, 0, 1.0f, 0.0f, 1.4f, 0.5f);
+    glViewport(0, 0, scr_w, scr_h);
+    view_2d();
+}
+
 static void ls_draw(const FeLevelSelect *s)                        /* 0x76EF0 */
 {
+    if (s->step != LS_CHARACTER && s->step != LS_CONFIRM_YES && s->step != LS_CONFIRM_NO) extra_drop();
     if (!ls_ready) ls_setup();
     if (((s->step != LS_MENU && s->step != LS_MAP) || s->next == FE_OPTIONS) && ls_fx_item != -2)
         ls_effects_off();
@@ -792,7 +834,9 @@ static void ls_draw(const FeLevelSelect *s)                        /* 0x76EF0 */
         figures_from(1, "xbox/UI/mainmenu.BFF", -1);   /* (the labels over them: not drawn yet) */
         for (int k = ls_character_count(); k < fe3d_count(); k++) fe3d_show(k, 0);
         carousel(s, scr_dt);
+        if (s->character == 3 && heroes_extra() >= 0) fe3d_show(3, 0);
         figures_draw();
+        extra_figure(s);
         hero_labels(s);
         break;
     case LS_CODES:
@@ -1323,15 +1367,6 @@ static void viewer_draw(const FeViewer *v)
     if (v->moves > 0) snprintf(line, sizeof line, "%s %d %s %d  %s", lang_word("Movement"), (int)v->move + 1, lang_word("of"), (int)v->moves, v->row ? "" : lang_word("(again and again)"));
     else snprintf(line, sizeof line, v->wait > 0 ? "Loading" : "Not on the disc");
     viewer_text(line, 46, 0, 0xffffffffu);
-    if (v->guest >= 0) {                                            /* (in the middle: the triangle and its words) */
-        uint16_t b[64];
-        snprintf(line, sizeof line, v->guest ? "In Aragorn's place now. Press again for Aragorn" : "Play as this one, in Aragorn's place");
-        ascii16(b, 64, line);
-        float tw = (float)hud_gl_text_width_w(0, b) + 28.0f, x = (640.0f - tw) * 0.5f;
-        unsigned p = hud_gl_ui_texture(8);
-        if (p) screen2d_quad(p, x, 418, x + 24, 442, 0, 0, 1, 1, 0xffffffffu, 1);
-        hud_gl_text_box(0, b, x + 28, 420, 400, 25, 1, 4, 1, v->guest ? 0xff4ddaf4u : 0xffffffffu);
-    }
     const char *const does[4] = { "Left / right: who", "Up / down: movement", v->row ? "This one again" : "All in a row", "Back" };
     static const int pic[4] = { -1, -1, 5, 6 };
     viewer_buttons(does, pic);

@@ -88,6 +88,7 @@ add_library(lotr_core STATIC
   src/game/world/spawner_bindings.c
   src/game/world/gamedb.c
   src/game/world/gamedata.c
+  src/game/world/heroes.c
   src/game/world/progression.c
   src/game/world/pathmap.c
   src/game/world/collision.c
@@ -239,6 +240,8 @@ target_include_directories(echo_check PRIVATE src/platform)
 target_link_libraries(echo_check PRIVATE lotr_core)
 add_executable(save_check tests/save_check.c)
 target_link_libraries(save_check PRIVATE lotr_core)
+add_executable(heroes_check tests/heroes_check.c)
+target_link_libraries(heroes_check PRIVATE lotr_core)
 add_executable(pfx_level_check tests/pfx_level_check.c)
 target_link_libraries(pfx_level_check PRIVATE lotr_core)
 add_executable(frontend_check tests/frontend_check.c)

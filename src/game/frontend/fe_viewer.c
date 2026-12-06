@@ -1,7 +1,7 @@
 /* The character viewer (the port's own page, opened from the options: "Extras"): everybody in the game, one at a time, going
  * through all his movements. Left / right: who; up / down: one movement before or after, which then goes round; A: all of them
- * in a row again; the left stick turns him, the right one brings him nearer and goes up and down him; X (the Vita's
- * triangle): play as him (guest_gl.h); B back to the options.
+ * in a row again; the left stick turns him, the right one brings him nearer and goes up and down him; B back
+ * to the options. (Playing as one of them: the extra heroes of the character select, world/heroes.h.)
  * What he looks like is the platform's (fe_hooks.viewer_*). */
 #include "frontend.h"
 
@@ -31,7 +31,6 @@ static void choose(FeViewer *v, int who)
     v->from = -1;
     v->t = 0;
     v->row = 1;
-    v->guest = fe_hooks.viewer_guest ? fe_hooks.viewer_guest(v->who, 0) : -1;
 }
 
 void fe_viewer_enter(FeViewer *v, int prev)
@@ -72,9 +71,6 @@ int fe_viewer_tick(FeViewer *v, const FeInput *in)
         } else if ((in->pressed & FE_BIT(FE_BTN_A)) && v->moves > 0) {
             sfx(0xa97);
             v->row = !v->row;
-        } else if (in->pressed & FE_BIT(FE_BTN_X)) {        /* (the triangle) */
-            if (v->guest >= 0) v->guest = fe_hooks.viewer_guest(v->who, 1);
-            sfx(v->guest >= 0 ? 0xa99 : 0xa95);
         }
         const float *a = in->axis;
         if (fabsf(a[0]) > 0.2f) v->turn += a[0] * 2.5f * in->dt;

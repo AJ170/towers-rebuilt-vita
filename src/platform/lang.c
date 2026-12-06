@@ -73,8 +73,6 @@ static const char *const words[][WORD_LANGS] = {
     { "Up / down: movement", "Hoch / runter: Bewegung", "Haut / bas : mouvement", "Arriba / abajo: movimiento", "Su / gi\xc3\xb9: movimento" },
     { "This one again", "Noch einmal", "Encore", "Otra vez", "Ancora" },
     { "All in a row", "Alle der Reihe nach", "Tous \xc3\xa0 la suite", "Todos seguidos", "Tutti di fila" },
-    { "Play as this one, in Aragorn's place", "Mit dieser Figur statt Aragorn spielen", "Jouer avec lui \xc3\xa0 la place d'Aragorn", "Jugar con \xc3\xa9l en lugar de Aragorn", "Gioca con lui al posto di Aragorn" },
-    { "In Aragorn's place now. Press again for Aragorn", "Jetzt statt Aragorn. Noch einmal f\xc3\xbcr Aragorn", "\xc3\x80 la place d'Aragorn. Encore pour Aragorn", "En lugar de Aragorn. Otra vez para Aragorn", "Al posto di Aragorn. Ancora per Aragorn" },
     { "Loading", "Wird geladen", "Chargement", "Cargando", "Caricamento" },
     { "Not on the disc", "Nicht auf der Disc", "Absent du disque", "No est\xc3\xa1 en el disco", "Non \xc3\xa8 sul disco" },
     { "Movement", "Bewegung", "Mouvement", "Movimiento", "Movimento" },

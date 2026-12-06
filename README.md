@@ -154,8 +154,10 @@ Everything the original game has is kept. On top of it, this port adds:
   checkpoint* next to the game's own *Replay mission* and *Exit to menu*.
 - **A character viewer** (Options → Extras → Characters): all 49 of the game's characters,
   turned and played through their movements.
-- **Guest heroes**: 17 of the game's characters can be played in Aragorn's place, with
-  their own moves and weapons, chosen in the character viewer.
+- **Extra heroes**: Boromir, Gandalf, Frodo, Lurtz, Elrond, the Berserker and Sauron on the
+  character select, after Isildur, once he is unlocked. Each is a hero of his own: he starts at
+  level 1 and keeps his own experience, upgrades and finished levels. After the Extra Heroes
+  mod as it is in TooTawersRecomp (see Credits).
 - **Survival** (Options → Extras → Survival): endless waves of enemies on the ground floor
   of Orthanc, each wave bigger and tougher; the best result is kept.
 - **A voices volume slider** in the options, next to music and effects. (The original's

@@ -40,6 +40,8 @@
  *   mute              mix the sound but play silence
  *   keep-sound        the last 20 s of sound written to sound.wav in the data folder whenever the game is paused (tests)
  *   log-hero          a line every second with the hero's place, health and animation
+ *   heroes            the fourth hero and the extra heroes on the character select from the start (tests)
+ *   extra N           with level: as the extra hero N (0 Boromir ... 6 Sauron; tests)
  *   loading-screen    the loading picture while a level loads, and 1 s before it (Vita3K); without: black
  *   frames N          quit after N frames (PC tests)
  *   level N           tests: straight into mission file N (0-13) with Aragorn after the start-up's
@@ -61,6 +63,7 @@
 #include "fe_gl.h"
 #include "viewer_gl.h"
 #include "guest_gl.h"
+#include "world/heroes.h"
 #include "lang.h"
 #include "hd_textures.h"
 #include "pacer.h"
@@ -161,6 +164,7 @@ static struct {
     int hero;                       /* with start_level: 1 - 4 */
     int keep_sound;
 } opt = { 0, 0, 60.0f, 0, 0, 0, 0, 0, -1, "", "", "", 0, 0 };
+static int extra_wanted = -1;          /* game.txt "extra N" with "level": straight into it as that extra hero (0 - 6; tests) */
 static int stick_forced;              /* game.txt "stick-attack" */
 static int loading_screen_wanted;     /* game.txt "loading-screen": the loading picture and the 1 s wait (Vita3K) */
 
@@ -177,6 +181,8 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "no-haze")) level_view_haze = 0;
         else if (!strcmp(t, "mute")) opt.mute = 1;
         else if (!strcmp(t, "log-hero")) opt.log_hero = 1;
+        else if (!strcmp(t, "heroes")) heroes_forced = 1;
+        else if (!strcmp(t, "extra") && i + 1 < n) extra_wanted = atoi(tok[++i]);
         else if (!strcmp(t, "loading-screen")) loading_screen_wanted = 1;
         else if (!strcmp(t, "keep-sound")) opt.keep_sound = 1;
         else if (!strcmp(t, "trace")) level_view_trace = 1;
@@ -1176,14 +1182,6 @@ static void save_clock(uint32_t t[2])
     t[1] = (uint32_t)(y - 2000);
 }
 
-static int viewer_guest(int who, int change)
-{
-    const char *n = viewer_gl_name(who);
-    if (!guest_can(n)) return -1;
-    int on = !strcmp(n, guest_chosen());
-    if (change) { guest_choose(on ? NULL : n); on = !on; }
-    return on;
-}
 static int viewer_get(int who) { if (who < 0) viewer_gl_free(); return who < 0 ? 0 : viewer_gl_load(who); }
 static void cheat_sound(int id) { if (fe_hooks.sfx) fe_hooks.sfx(id, 0.0f); }
 
@@ -1504,7 +1502,6 @@ int main(int argc, char **argv)
     fe_hooks.viewer_count = viewer_gl_count;
     fe_hooks.viewer_load = viewer_get;
     fe_hooks.viewer_length = viewer_gl_length;
-    fe_hooks.viewer_guest = viewer_guest;
     survival_load = survival_file_load;
     survival_save = survival_file_save;
     fe_hooks.clock = save_clock;
@@ -1544,6 +1541,8 @@ int main(int argc, char **argv)
             gcfg_set_respawn(&r);
         }
         if (opt.hero) gcfg_set_hero(opt.hero);
+        if (getenv("LOTR_EXTRA")) extra_wanted = atoi(getenv("LOTR_EXTRA"));
+        if (extra_wanted >= 0) { gcfg_set_hero(4); heroes_switch(extra_wanted); }
         if (getenv("LOTR_DIFFICULTY")) gcfg_set_difficulty_choice(atoi(getenv("LOTR_DIFFICULTY")));   /* (tests: 0 - 2, 3 Impossible) */
         plat_log(PLAT_LOG_INFO, "START: straight into mission file %d (option level)", opt.start_level);
         fe_start(FE_PLAY);

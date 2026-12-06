@@ -101,8 +101,6 @@ typedef struct {
     int (*viewer_count)(void);
     int (*viewer_load)(int who);
     float (*viewer_length)(int move);
-    /* playing as him, in Aragorn's place (guest_gl.h): -1 he cannot, 0 not now, 1 yes; change: 1 turns it on or off */
-    int (*viewer_guest)(int who, int change);
     void (*language)(int i);                /* (the port's: the language chosen on the title) */
     int (*pad_of)(int game_button);         /* (the port's: the pad button (PAD_*) doing it now, -1 none) */
 } FeHooks;
@@ -444,7 +442,6 @@ typedef struct {
     float from_t, blend;    /* 1: the new one alone */
     int32_t row;            /* 1: one after the other; 0: the same one round and round */
     float turn, nearer, up;
-    int32_t guest;          /* viewer_guest's answer for him */
 } FeViewer;
 void fe_viewer_enter(FeViewer *v, int prev);
 int fe_viewer_tick(FeViewer *v, const FeInput *in);

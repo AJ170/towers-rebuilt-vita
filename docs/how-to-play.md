@@ -96,9 +96,16 @@ Characters: in the options from the main menu or the map, "Extras" (where the Xb
 All 49 of the game's characters with what they hold, going through their movements one after the other. LEFT / RIGHT: who. UP / DOWN:
 the movement before or after, which then goes round and round; CROSS: all in a row again. The left stick turns him and goes up and down
 him, the right one brings him nearer. CIRCLE: back.
-TRIANGLE (17 of them: the Fellowship's others, Elrond, the elves, Rohan's captain, Treebeard, Sauron, Saruman, the Ringwraith, Lurtz, the
-Uruk-hai, an orc, the cave troll): play as this one in Aragorn's place, with Aragorn's strength and upgrades and his own weapons, stance, walk and blows, in every
-level and scene where the hero is Aragorn or Isildur, until it is pressed again.
+(Until 2026-12-06 TRIANGLE here put one of 17 of them into Aragorn's place. That is gone: the extra heroes below took its place.)
+
+Extra heroes: on the character select (a place on the map chosen, from the Gates of Moria on), once Isildur is unlocked (the last level and
+the secret one done): RIGHT from Isildur goes on to Boromir, Gandalf, Frodo, Lurtz, Elrond, the Berserker and Sauron, then to Gimli; LEFT the other way.
+Each is a hero of his own, as in the Extra Heroes mod of TooTawersRecomp: he plays as the fourth hero (Isildur's levels, moves to buy and strength), starts at
+level 1 with nothing bought and keeps his own experience, upgrades and finished levels. Theirs are kept in `HEROES.SAV` beside the saved games, one set
+for all saved games, written when a game is saved; a saved game itself always holds Isildur's, so it is the same with or without them.
+He is drawn with his own model, weapons, stance, walk and blows; in a level's scenes the fourth hero's own figure can still be seen.
+Not yet as the mod: their own lines on the select, their shots (Gandalf's and Sauron's bolt, Frodo's stones), their names in the shop, Frodo's smaller moves.
+`heroes` in game.txt offers them (and Isildur) from the start; `level N extra K` goes straight into a level as one (tests).
 
 Survival: in the options from the main menu or the map, "Extras", "Survival", CROSS. Waves of enemies without end on the ground floor of the
 tower of Orthanc, each bigger and tougher, every fifth with a troll; after a wave some health and arrows come back. From the map with your

@@ -17,6 +17,7 @@
  * tweak registration of the multipliers (0xe4dc0, flag 0x1bb384).
  */
 #include "gamedata.h"
+#include "heroes.h"
 #include "platform.h"
 
 #include <stddef.h>
@@ -160,6 +161,7 @@ void gcfg_construct(void)                                                    /* 
 void gcfg_init_curr_game_data(void)                                          /* 0xd1c10 */
 {
     GameConfig *g = &game_config;
+    heroes_reset();
     memset(g, 0, CURR_GAME_DATA_SIZE);
     g->controller_config = 1;
     g->difficulty = 1;
@@ -186,6 +188,7 @@ void gcfg_init_curr_game_data(void)                                          /* 
 void gcfg_max_curr_game_data(void)                                           /* 0xd1f30 */
 {
     GameConfig *g = &game_config;
+    heroes_reset();
     memset(g, 0, CURR_GAME_DATA_SIZE);
     g->fmv_played[0] = g->fmv_played[1] = 0xFFFFFFFFu;
     g->controller_config = 1;
@@ -210,6 +213,7 @@ void gcfg_max_curr_game_data(void)                                           /* 
 void gcfg_load_slot(int slot)                                                /* 0xd2000 */
 {
     GameConfig *g = &game_config;
+    heroes_reset();                 /* (hero 4: Isildur's of this saved game) */
     g->hero = 1;
     g->fmv_played[0] = (uint32_t)sg_rd32(slot, 0);
     g->fmv_played[1] = (uint32_t)sg_rd32(slot, 4);
@@ -235,6 +239,7 @@ void gcfg_load_slot(int slot)                                                /* 
 void gcfg_save_slot(int slot)                                                /* 0xd2130 */
 {
     GameConfig *g = &game_config;
+    const int extra = heroes_save_begin();      /* (hero 4: Isildur's go into the saved game, an extra hero's into HEROES.SAV) */
     sg_wr32(slot, 0, (int32_t)g->fmv_played[0]);
     sg_wr32(slot, 4, (int32_t)g->fmv_played[1]);
     savegame_set_valid(1, slot);
@@ -253,6 +258,7 @@ void gcfg_save_slot(int slot)                                                /* 
         sg_wr32(slot, SG_PROJECTILES + 4 * h, g->num_projectiles[h - 1]);
         sg_wr32(slot, SG_MAX_EXP + 4 * h, s->f70);
     }
+    heroes_save_end(extra);
 }
 
 void gcfg_set_save_game_time(int slot, uint32_t t0, uint32_t t1)             /* 0xd2250 */

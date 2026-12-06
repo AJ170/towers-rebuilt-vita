@@ -20,6 +20,7 @@
  */
 #include "frontend.h"
 #include "world/gamedata.h"
+#include "world/heroes.h"
 
 #include <string.h>
 
@@ -120,7 +121,7 @@ int ls_highest_unlocked(void)                                               /* 0
 
 int ls_character_count(void)                                                /* 0x74f20 */
 {
-    return ls_orthanc_done() && done_by_any(0xd) ? 4 : 3;
+    return (ls_orthanc_done() && done_by_any(0xd)) || heroes_forced ? 4 : 3;   /* (heroes_forced: tests) */
 }
 
 static int hero_item(int item) { return item == 0x16 || item == 0x18 || item == 0x1a || item == 0xc; }
@@ -132,6 +133,7 @@ void ls_set_mission_file(FeLevelSelect *s)                                  /* 0
 
 static void start_level(FeLevelSelect *s, int hero)
 {
+    heroes_switch(-1);          /* (from the map: the fourth hero is Isildur) */
     s->hero_set = 1;
     gcfg_set_hero(hero);
     s->next = FE_PLAY;
@@ -218,6 +220,11 @@ void ls_update_mission(FeLevelSelect *s)                                    /* 0
 void ls_char_right(FeLevelSelect *s)                                        /* 0x76740 */
 {
     int n = ls_character_count();
+    /* the extra heroes (world/heroes.h) stand in the fourth hero's place, one after the other: after Isildur, before Gimli */
+    if (n == 4 && heroes_open()) {
+        if (s->character == 3 && heroes_extra() < EXTRA_HEROES - 1) { heroes_switch(heroes_extra() + 1); s->char_dir = 1; return; }
+        if (s->character == 1) heroes_switch(-1);
+    }
     switch (s->character) {
     case 0: s->character = 1; break;
     case 1: s->character = (n != 3) + 2; break;
@@ -230,6 +237,10 @@ void ls_char_right(FeLevelSelect *s)                                        /* 0
 void ls_char_left(FeLevelSelect *s)                                         /* 0x76800 */
 {
     int n = ls_character_count();
+    if (n == 4 && heroes_open()) {
+        if (s->character == 3 && heroes_extra() >= 0) { heroes_switch(heroes_extra() - 1); s->char_dir = 0; return; }
+        if (s->character == 2) heroes_switch(EXTRA_HEROES - 1);
+    }
     switch (s->character) {
     case 0: s->character = 2; break;
     case 1: s->character = 0; break;
@@ -380,7 +391,7 @@ static void input(FeLevelSelect *s, const FeInput *in)
                Continue glow again from its start; not 39 (the first place's marker, which then burned on over the hero choice) */
             if (fe_hooks.particle) fe_hooks.particle(0x27 + 39, -1, -1);
             s->step = LS_CONFIRM_YES;
-            if (s->character >= 0 && s->character <= 3) {
+            if (s->character >= 0 && s->character <= 3 && heroes_playing() < 0) {   /* (an extra hero has no line of his own yet) */
                 anim(s->character, 0x28, 0, 100);
                 sfx_stop(s->sfx);
                 s->sfx = sfx(voice[s->character], 0.0f);
