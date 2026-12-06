@@ -13,8 +13,9 @@
 #include "guest_maps.inc"
 
 #define HERO_BONES 51           /* Aragorn's and Isildur's skeleton */
+#define GIMLI_BONES 43          /* (Frodo plays Gimli's variant of a level: heroes_variant) */
 #define TALLEST 9.6f            /* (Aragorn: 7) */
-#define PELVIS 2
+#define PELVIS (G->pelvis)       /* 2; Gimli's 3 */
 #define THIGH_R 4               /* (x < 0) */
 #define THIGH_L 5
 #define M(m) m, (int)sizeof m
@@ -114,14 +115,16 @@ int guest_load(Guest *G, const XbWorld *w, const XbAnimSet *hero, const uint8_t 
 {
     memset(G, 0, sizeof *G);
     int k = find(guest_chosen());
-    if (k < 0 || !hero || hero->bones != HERO_BONES || cast_load(&G->c, cast_find(can[k].name)) != 0) return -1;
+    int gimli = hero && hero->bones == GIMLI_BONES && k >= 0 && !strcmp(can[k].name, "Frodo");
+    if (k < 0 || !hero || (hero->bones != HERO_BONES && !gimli) || cast_load(&G->c, cast_find(can[k].name)) != 0) return -1;
     const XbAnimSet *S = &G->c.c.set[0];
     if (S->bones != can[k].bones) {
         plat_log(PLAT_LOG_WARN, "guest: %s has %d bones, not %d", can[k].name, S->bones, can[k].bones);
         guest_free(G);
         return -1;
     }
-    G->map = can[k].map;
+    G->map = gimli ? map_frodo_gimli : can[k].map;
+    G->pelvis = gimli ? 3 : 2;
     G->turn = calloc((size_t)S->bones, sizeof *G->turn);
     G->skin = calloc((size_t)S->bones, sizeof *G->skin);
     G->cloth = calloc((size_t)S->bones, 1);
@@ -146,7 +149,7 @@ int guest_load(Guest *G, const XbWorld *w, const XbAnimSet *hero, const uint8_t 
         onto(a, h, G->turn[b]);
     }
     for (int i = 0; i < 2; i++) G->hand[i] = cast_point_bone(G->c.set, i);
-    if (!getenv("LOTR_GUEST_AS_HERO")) guest_moves_plan(G->plan, hero, hero_set, S, G->c.set, can[k].blows, G->shrunk);    /* (tests: without his own moves) */
+    if (!getenv("LOTR_GUEST_AS_HERO") && !gimli) guest_moves_plan(G->plan, hero, hero_set, S, G->c.set, can[k].blows, G->shrunk);    /* (tests: without his own moves) */
     char own[400] = "";
     for (int i = 0, n = 0; i < GUEST_SLOTS && n < 380; i++) if (G->plan[i].kind) n += snprintf(own + n, sizeof own - (size_t)n, " %d:%d", i, G->plan[i].slot);
     if (w) char_gl_level_light(&G->c.g, w);
@@ -272,7 +275,7 @@ void guest_pose(const Guest *G, const XbAnimSet *hero, const CharPose *q, const 
     if (p->a && (p->b || !q->b)) xbanim_skin_blend(S, p->a, p->ta, p->b, p->tb, q->w, out);
     else if (!p->a && !p->b) as_hero(G, hero, hs, out);
     else {                                          /* one his own, the other the hero's */
-        float h[HERO_BONES][16], o[256][16];
+        float h[HERO_BONES][16], o[256][16];   /* (Gimli has fewer) */
         xbanim_skin(hero, p->a ? q->b : q->a, p->a ? q->tb : q->ta, h);
         if (p->a) { xbanim_skin(S, p->a, p->ta, out); as_hero(G, hero, (const float (*)[16])h, o); }
         else { as_hero(G, hero, (const float (*)[16])h, out); xbanim_skin(S, p->b, p->tb, o); }

@@ -22,6 +22,7 @@ int  heroes_shot(int k);                /* what he shoots: 0 arrows from the her
 int  heroes_open(void);                 /* offered on the character select */
 int  heroes_extra(void);                /* whose records hero 4 holds: 0 - 6, -1 Isildur's */
 int  heroes_playing(void);              /* the extra hero being played (the hero is the fourth and one is in his place), or -1 */
+int  heroes_variant(void);              /* whose variant of a level the hero plays (1-4): his own, but Gimli's for Frodo */
 void heroes_switch(int k);              /* hero 4 becomes extra hero k (-1: Isildur again) */
 void heroes_keep(void);                 /* their records to HEROES.SAV, if any changed */
 

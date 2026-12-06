@@ -759,7 +759,7 @@ static int level_file_name(char *out, size_t size, int mf)
     snprintf(base, sizeof base, "%s", fe_level_bundle(mf));
     for (char *p = base; *p; p++) *p = *p == '\\' ? '/' : (char)tolower((unsigned char)*p);
     if (!strncmp(base, "worlds/", 7)) memcpy(base, "Worlds/", 7);
-    if (!bundle_file_name(name, sizeof name, base, gcfg_hero())) return -1;
+    if (!bundle_file_name(name, sizeof name, base, heroes_variant())) return -1;
     snprintf(out, size, "xbox/%s", name);
     return 0;
 }

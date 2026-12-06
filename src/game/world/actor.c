@@ -2,6 +2,7 @@
 #include "actor.h"
 #include "brain.h"
 #include "gamedata.h"
+#include "heroes.h"
 #include "gamedb.h"
 #include "gameobj.h"
 #include "machine.h"
@@ -805,7 +806,7 @@ int actor_fire_projectile(Obj *a, const float start[4], int type)
     uint8_t charged = 0;
     if (a->type == OBJT_ACTOR1 || a->type == OBJT_ACTOR2) {
         speed = 125.0;                                          /* 0x1707ec */
-        if (a == world.player && gcfg_hero() == 3) speed = 90.0;   /* Gimli (0x1707a8) */
+        if (a == world.player && heroes_variant() == 3) speed = 90.0;   /* Gimli (0x1707a8); Frodo on his moves */
         if (a->type == OBJT_ACTOR1) {
             charged = player.bow_charged;
             if (charged) speed *= 1.5;                          /* 0x170590 */

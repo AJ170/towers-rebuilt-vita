@@ -5,6 +5,7 @@
 #include "progression.h"
 #include "platform.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #define FILE_NAME "HEROES.SAV"
@@ -41,6 +42,8 @@ const char *heroes_cast(int k) { return k >= 0 && k < EXTRA_HEROES ? who[k].cast
 int heroes_shot(int k) { return k == 1 || k == 6 ? 1 : k == 2 || k == 5 ? 2 : k == 3 ? 3 : 0; }
 int heroes_extra(void) { return owner; }
 int heroes_playing(void) { return gcfg_hero() == 4 ? owner : -1; }
+/* (as the mod: Frodo is of Gimli's height, and plays Gimli's levels with Gimli's moves) */
+int heroes_variant(void) { return heroes_playing() == 2 && !getenv("LOTR_FRODO_TALL") ? 3 : gcfg_hero(); }
 
 int heroes_open(void)
 {

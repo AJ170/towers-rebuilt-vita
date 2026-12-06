@@ -63,3 +63,9 @@ static const uint8_t map_ent[41] = {
     2, 2, 2, 2, 4, 5, 9, 5, 11, 12, 14, 16, 15, 15, 40, 30, 21, 40, 40, 21, 22, 24, 28, 24, 24, 30, 31, 33, 33, 37,
     33, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
 };
+
+/* Frodo onto Gimli's skeleton (43 bones): he plays Gimli's variant of a level, with Gimli's moves, which suit his height.
+   The mod's table (its tools/rig/gimlimap.py). */
+static const uint8_t map_frodo_gimli[58] = {
+    3, 3, 3, 3, 13, 14, 16, 16, 16, 13, 13, 13, 3, 3, 3, 13, 3, 3, 3, 13, 3, 3, 3, 17, 18, 19, 20, 19, 19, 19, 19, 20, 24, 25, 26, 27, 30, 27, 27, 27, 27, 30, 31, 33, 33, 33, 4, 5, 3, 3, 7, 8, 8, 9, 10, 11, 11, 12
+};

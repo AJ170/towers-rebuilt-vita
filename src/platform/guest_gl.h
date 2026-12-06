@@ -25,6 +25,7 @@ typedef struct {
     float (*skin)[16];              /* per bone, this frame */
     int hand[2];                    /* his bones where the right and the left hand hold things */
     int on;
+    int pelvis;                 /* the hero's hip bone (his skirts hang on it) */
     GuestMove plan[GUEST_SLOTS];    /* per slot of the hero's */
     float phase, stood;             /* where in his step he is (0-1), how long he has stood (ticks) */
     struct { int slot; float tick; } was[2];    /* the hero's two animations last time */
