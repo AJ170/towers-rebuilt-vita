@@ -648,8 +648,8 @@ static void half_size(const Obj *o, float m[16])
    mod has it) from where it left towards where it was aimed */
 #define STONE_TYPE 10
 #define BOLT_EFFECT 0x135
-#define BOLT_STEP 2.5f
-#define BOLT_MOST 24
+#define BOLT_STEP 4.0f
+#define BOLT_MOST 15
 #define BOLT_SECONDS 0.6f
 static uint8_t bolt_known[PROJ_POOL];
 static int hero_shot(const ProjectileObj *p)
