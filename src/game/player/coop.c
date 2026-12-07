@@ -13,7 +13,7 @@
 #include "world/target.h"
 #include "world/service.h"
 
-int coop_on, coop_zoom = 1;
+int coop_on, coop_zoom = 1, coop_icons = 1;
 
 #define UP_AFTER 8.0f                           /* a fallen second hero stands again after this long ... */
 #define FAR 55.0f                               /* ... and one this far from the first is put beside him */

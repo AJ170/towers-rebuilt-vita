@@ -6,6 +6,7 @@
 #include "second.h"
 
 extern int coop_on;                             /* the levels are played by two */
+extern int coop_icons;                          /* P1 / P2 over the heroes */
 extern int coop_zoom;                           /* the camera draws back as they part: 0 off, 1 normal, 2 wide */
 /* player 2 without a controller: he keeps by the first hero and fights the enemies near them */
 void coop_bot(SecondPad *pad, float dt);

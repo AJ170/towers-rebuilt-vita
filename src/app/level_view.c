@@ -38,6 +38,7 @@
 #include "world/heroes.h"
 #include "player/second.h"
 #include "player/versus.h"
+#include "player/coop.h"
 #include "world/prop.h"
 #include "world/pickup.h"
 #include "world/sound.h"
@@ -1491,7 +1492,7 @@ static void hud_records(void *ctx)
         if (e == HUD_PLAYER && second_hero) versus_sword(s, n - 3);
         hud_gl_shift_all(-10000.0f);
     }
-    if (second_hero && !(versus_on && versus_results())) hero_marks();
+    if (second_hero && !(versus_on && versus_results()) && (versus_on || coop_icons)) hero_marks();
 }
 
 /* the pause and death menus: the game's dialog (0xC9B60), over the darkened picture (0x7C340: black, half) or over the

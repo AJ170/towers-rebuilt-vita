@@ -135,10 +135,12 @@ int main(int argc, char **argv)
     press(FE_BTN_UP);
     check(fe_game.main_menu.item == 0 && last_sound == 0xa95, "up from New Game: nothing, the \"can't\" sound");
     press(FE_BTN_DOWN); press(FE_BTN_DOWN); press(FE_BTN_DOWN); press(FE_BTN_DOWN);
-    check(fe_game.main_menu.item == MM_VERSUS_ITEM, "down four times: Versus (the port's row, the last)");
+    check(fe_game.main_menu.item == MM_VERSUS_ITEM, "down four times: Versus (the port's row)");
     press(FE_BTN_DOWN);
-    check(fe_game.main_menu.item == MM_VERSUS_ITEM && last_sound == 0xa95, "down from Versus: nothing, the \"can't\" sound");
-    press(FE_BTN_UP); press(FE_BTN_UP); press(FE_BTN_UP); press(FE_BTN_UP);
+    check(fe_game.main_menu.item == MM_COOP_ITEM, "down once more: Co-op (the port's row, the last)");
+    press(FE_BTN_DOWN);
+    check(fe_game.main_menu.item == MM_COOP_ITEM && last_sound == 0xa95, "down from Co-op: nothing, the \"can't\" sound");
+    press(FE_BTN_UP); press(FE_BTN_UP); press(FE_BTN_UP); press(FE_BTN_UP); press(FE_BTN_UP);
     for (int i = 0; i < 31 * 30 && fe_game.main_menu.state == MM_MENU; i++) { FeInput in = frame(0); fe_tick(&in); }
     check(fe_game.main_menu.state == MM_PRESS_START, "30 s without a press: the attract film, then \"press start\"");
     settle();

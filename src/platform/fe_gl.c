@@ -275,6 +275,7 @@ static HudSprite rec(int type, int x, int y, int w, int h, int tu, int tv, uint3
 static const uint16_t *ascii16(uint16_t *o, int n, const char *t);
 static HudSprite mm_imp;    /* the fourth difficulty's word: a copy of Expert's */
 static HudSprite mm_vs;     /* the fifth choice, Versus: a copy of Credits' a row lower */
+static HudSprite mm_co;     /* the sixth, Co-op */
 #define MM_RECORDS 12
 #define MM_LOWER 11         /* the difficulties (and their glow) this much lower than on the Xbox, on a wide screen */
 static HudSprite mm[MM_RECORDS];
@@ -299,13 +300,16 @@ static void mm_setup(void)                                                  /* 0
     mm_imp.wtext = ascii16(imp, 24, "Impossible");
     mm_imp.x += fe_mm_difficulty_x[3] - was[2];
     for (int i = 0; i < 3; i++) mm[5 + i].x += fe_mm_difficulty_x[i] - was[i];
-    static uint16_t vs[8];
-    /* five rows in the room of the Xbox's four (28 apart from the first): 23 apart, from 3 higher */
-    for (int i = 1; i < 4; i++) mm[8 + i].y = mm[8].y - 3 + i * FE_MM_ROW;
-    mm[8].y -= 3;
+    static uint16_t vs[8], co[8];
+    /* six rows in the room of the Xbox's four (28 apart from the first): 21 apart, from 14 higher */
+    for (int i = 1; i < 4; i++) mm[8 + i].y = mm[8].y - 14 + i * FE_MM_ROW;
+    mm[8].y -= 14;
     mm_vs = mm[11];
     mm_vs.y = mm[8].y + 4 * FE_MM_ROW;
     mm_vs.wtext = ascii16(vs, 8, "Versus");
+    mm_co = mm[11];
+    mm_co.y = mm[8].y + 5 * FE_MM_ROW;
+    mm_co.wtext = ascii16(co, 8, "Co-op");
     mm_ready = 1;
 }
 
@@ -316,7 +320,8 @@ static void mm_update(const FeMainMenu *m, float dt)                       /* up
     for (int i = 0; i < 2; i++) mm[2 + i].y = help_y[i] + (m->state == MM_DIFFICULTY && wide() ? 20 : 0);
     mm_imp.shown = m->state == MM_DIFFICULTY;
     mm_vs.argb = m->item == MM_VERSUS_ITEM ? 0xff9fd2f0u : 0xff28364eu;
-    if (m->state == MM_VERSUS) {
+    mm_co.argb = m->item == MM_COOP_ITEM ? 0xff9fd2f0u : 0xff28364eu;
+    if (m->state == MM_VERSUS || m->state == MM_COOP) {
         mm[0].shown = 1; mm[1].shown = 0; mm[4].shown = 0;
         mm[5].shown = mm[6].shown = mm[7].shown = 0;
     }
@@ -452,10 +457,33 @@ static void mm_versus(const FeMainMenu *m)
     }
 }
 
+/* the port's Co-op screen, laid out as TooTawersRecomp's: the title, New Game and Load Game, then each row's name and its choice
+   between arrows */
+static void mm_coop(const FeMainMenu *m)
+{
+    static const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player Icons:", "Camera Zoom:", "Player 2 is:" };
+    static const char *const diff[4] = { "Easy", "Normal", "Hard", "Impossible" }, *const zoom[3] = { "Off", "Normal", "Wide" };
+    static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
+    const char *choice[CO_ROWS] = { NULL, NULL, "2", diff[fe_coop.difficulty & 3], fe_coop.icons ? "On" : "Off", zoom[fe_coop.zoom % 3], p2[fe_coop.p2 % 3] };
+    uint16_t t[48];
+    const int big = mm[8].font, small = mm[3].font;
+    const float mid = 320.0f;
+    hud_gl_text_box(big, ascii16(t, 48, "Co-op"), mid - 200, 30, 400, 30, 0, 0, 0, 0xffb9c6d8u);
+    for (int r = 0; r < CO_ROWS; r++) {
+        uint32_t c = r == m->vs_row ? 0xff9fd2f0u : 0xffb0b0b0u;
+        float y = (float)FE_CO_ROW_Y(r);
+        if (r < CO_ROW_PLAYERS) { hud_gl_text_box(big, ascii16(t, 48, name[r]), mid - 200, y, 400, 30, 0, 0, 0, r == m->vs_row ? 0xff9fd2f0u : 0xff707880u); continue; }
+        hud_gl_text_box(small, ascii16(t, 48, name[r]), 110, y, 200, 26, 1, 0, 0, c);
+        hud_gl_text_box(small, ascii16(t, 48, "<"), 330, y, 20, 26, 0, 0, 0, c);
+        hud_gl_text_box(small, ascii16(t, 48, choice[r]), 350, y, 180, 26, 0, 0, 0, c);
+        hud_gl_text_box(small, ascii16(t, 48, ">"), 530, y, 20, 26, 0, 0, 0, c);
+    }
+}
+
 static void mm_draw(const FeMainMenu *m)                                    /* drawScreen 0x78F50 */
 {
     switch (m->state) {
-    case MM_MENU: names_free(); hud_gl_draw(mm, 12); hud_gl_draw(&mm_vs, 1); break;     /* 8 + the 4 choices + the port's */
+    case MM_MENU: names_free(); hud_gl_draw(mm, 12); hud_gl_draw(&mm_vs, 1); hud_gl_draw(&mm_co, 1); break;     /* 8 + the 4 choices + the port's two */
     case MM_PRESS_START:
         hud_gl_draw(&mm[1], 1);
         if (fe_title_languages > 1) mm_languages(m); else hud_gl_draw(&mm[4], 1);
@@ -467,6 +495,13 @@ static void mm_draw(const FeMainMenu *m)                                    /* d
         screen2d_rect(0, 0, screen2d_width(), 480, 0, 0, 0, 185);
         hud_gl_draw(&mm[2], 2);                         /* the help's button and word */
         mm_versus(m);
+        break;
+    case MM_COOP:
+        names_free();
+        hud_gl_draw(mm, 1);
+        screen2d_rect(0, 0, screen2d_width(), 480, 0, 0, 0, 185);
+        hud_gl_draw(&mm[2], 2);
+        mm_coop(m);
         break;
     default: break;
     }
@@ -1989,7 +2024,7 @@ void fe_gl_render(int w, int h, float dt)
         mm_update(m, dt);
         /* 1.15 x from line 4 for the list with the heroes' heads; 1.09 x from line 40 for the title (69 to 402), with room between
            it, what stands under it and the help (on request) */
-        if (m->state == MM_VERSUS) view_begin(480, 0, 0.0f, 0);
+        if (m->state == MM_VERSUS || m->state == MM_COOP) view_begin(480, 0, 0.0f, 0);
         else if (m->state == MM_MENU) view_begin(417, 4, 0.0f, 0); else view_begin(440, 40, 0.0f, 0);
         mm_draw(m);
         pfx_draw();

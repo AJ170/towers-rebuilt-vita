@@ -21,6 +21,7 @@
 
 int fe_title_languages, fe_title_language;
 FeVersus fe_versus = { 1, 7, 3, 0, { 0, 0 }, 0, 0 };
+FeCoop fe_coop = { 2, 1, 1, 1, 0 };
 /* the arenas: the levels that are a place to fight in without their story (mission files) */
 const int fe_versus_arenas[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };   /* (the mission files; not 0, Isildur's) */
 const int fe_versus_arena_count = (int)(sizeof fe_versus_arenas / sizeof fe_versus_arenas[0]);
@@ -32,7 +33,7 @@ static void particle_on(int id, int on) { if (fe_hooks.particle_on) fe_hooks.par
 static void music_pause(void) { if (fe_hooks.music_pause) fe_hooks.music_pause(); }
 static void music_resume(void) { if (fe_hooks.music_resume) fe_hooks.music_resume(); }
 static void help(int page) { if (fe_hooks.help) fe_hooks.help(page); }
-static void swoosh(const FeMainMenu *m) { particle(0x1a, 0x140, m->item * FE_MM_ROW + 0x101); }
+static void swoosh(const FeMainMenu *m) { particle(0x1a, 0x140, m->item * FE_MM_ROW + 0x101 - 11); }
 static void move_sound(void) { sfx(0xa9d, -1.0f); sfx(0xa9e, 1.0f); }
 
 void fe_mainmenu_up(FeMainMenu *m)                                          /* 0x790f0 */
@@ -48,7 +49,7 @@ void fe_mainmenu_up(FeMainMenu *m)                                          /* 0
 
 void fe_mainmenu_down(FeMainMenu *m)                                        /* 0x79180 */
 {
-    if (m->item < MM_VERSUS_ITEM) {
+    if (m->item < MM_COOP_ITEM) {
         m->item++;
         swoosh(m);
         move_sound();
@@ -117,11 +118,11 @@ static void menu_input(FeMainMenu *m, const FeInput *in)
         m->blocked = 1;
     } else if (in->accept) {
         switch (m->item) {
-        case MM_NEW_GAME: fe_fader_out(&m->fade); break;     /* then the difficulty */
-        case MM_LOAD_GAME: music_pause(); m->next = FE_LOAD; break;
+        case MM_NEW_GAME: fe_fader_out(&m->fade); if (fe_hooks.coop_set) fe_hooks.coop_set(0); break;     /* then the difficulty */
+        case MM_LOAD_GAME: music_pause(); m->next = FE_LOAD; if (fe_hooks.coop_set) fe_hooks.coop_set(0); break;
         case MM_OPTIONS: music_pause(); m->next = FE_OPTIONS; break;
         case MM_CREDITS: m->next = FE_CREDITS; music_pause(); break;
-        case MM_VERSUS_ITEM: break;                          /* then its set-up */
+        case MM_VERSUS_ITEM: case MM_COOP_ITEM: break;       /* then its set-up */
         }
         sfx(0xa99, -1.0f);
         sfx(0xa9a, 1.0f);
@@ -260,6 +261,57 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
     }
 }
 
+/* the port's Co-op screen: up and down its rows, left and right a row's choice, A on New Game or Load Game */
+static void coop_input(FeMainMenu *m, const FeInput *in)
+{
+    FeCoop *c = &fe_coop;
+    int ud = (in->repeat & FE_BIT(FE_BTN_UP)) || in->stick_y > 0.0f ? -1 : (in->repeat & FE_BIT(FE_BTN_DOWN)) || in->stick_y < 0.0f ? 1 : 0;
+    int lr = (in->repeat & FE_BIT(FE_BTN_LEFT)) || in->stick_x < 0.0f ? -1 : (in->repeat & FE_BIT(FE_BTN_RIGHT)) || in->stick_x > 0.0f ? 1 : 0;
+    if (ud) {
+        int to = m->vs_row + ud;
+        if (to < 0 || to >= CO_ROWS) { sfx(0xa95, 0.0f); return; }
+        m->vs_row = to;
+        particle(0x1a, 0x140, FE_CO_ROW_Y(to) + 12);
+        move_sound();
+    } else if (lr && (m->vs_row < CO_ROW_DIFF)) {
+        sfx(0xa95, 0.0f);                 /* (two players yet) */
+    } else if (lr) {
+        if (m->vs_row == CO_ROW_DIFF) c->difficulty = (c->difficulty + lr + 4) % 4;
+        else if (m->vs_row == CO_ROW_ICONS) c->icons = !c->icons;
+        else if (m->vs_row == CO_ROW_ZOOM) c->zoom = (c->zoom + lr + 3) % 3;
+        else c->p2 = (c->p2 + lr + 3) % 3;
+        move_sound();
+    } else if (in->pressed & FE_BIT(FE_BTN_D)) {
+        sfx(0xa94, 0.0f);
+        m->blocked = 1;
+    } else if (in->back) {
+        sfx(0xa91, 0.0f);
+        fe_fader_out(&m->fade);
+        particle_on(0x1b, 0);
+    } else if (in->accept && m->vs_row == CO_ROW_NEW) {
+        if (fe_hooks.coop_set) fe_hooks.coop_set(1);
+        gcfg_set_difficulty_choice(c->difficulty);
+        sfx(0xa99, -1.0f);
+        m->sfx = sfx(0xa9a, 1.0f);
+        fe_fader_out(&m->fade);
+        music_pause();
+        gcfg_set_mission_file(0);
+        uint8_t keep = gcfg_difficulty();
+        gcfg_init_curr_game_data();
+        gcfg_set_difficulty(keep);
+        m->next = FE_PLAY;
+    } else if (in->accept && m->vs_row == CO_ROW_LOAD) {
+        if (fe_hooks.coop_set) fe_hooks.coop_set(1);
+        sfx(0xa99, -1.0f);
+        m->sfx = sfx(0xa9a, 1.0f);
+        fe_fader_out(&m->fade);
+        music_pause();
+        m->next = FE_LOAD;
+    } else if (in->accept) {
+        sfx(0xa95, 0.0f);
+    }
+}
+
 /* 1 = leave for m->next */
 int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0x799a0 */
 {
@@ -287,6 +339,7 @@ int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0
             break;
         case MM_DIFFICULTY: difficulty_input(m, in); break;
         case MM_VERSUS: versus_input(m, in); break;
+        case MM_COOP: coop_input(m, in); break;
         }
     } else if (m->fade.state == 0) {
         switch (m->state) {
@@ -309,6 +362,16 @@ int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0
                 particle(0x1b, -1, -1);
                 particle_on(0x1b, 1);
                 fe_fader_in(&m->fade);
+                break;
+            }
+            if (m->item == MM_COOP_ITEM) {
+                m->vs_row = 0;
+                m->state = MM_COOP;
+                fe_fader_in(&m->fade);
+                particle_on(0x19, 0);
+                move_sound();
+                help(0xb);
+                particle(0x1a, 0x140, FE_CO_ROW_Y(0) + 12);
                 break;
             }
             if (m->item == MM_VERSUS_ITEM) {
@@ -351,6 +414,12 @@ int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0
             m->state = MM_PRESS_START;
             fe_fader_in(&m->fade);
             break;
+        case MM_COOP:
+            if (m->next == FE_LOAD) {
+                if (fe_hooks.leave_front_end) fe_hooks.leave_front_end();
+                return 1;
+            }
+            /* fall through */
         case MM_DIFFICULTY:
         case MM_VERSUS:
             if (m->next == FE_PLAY) {

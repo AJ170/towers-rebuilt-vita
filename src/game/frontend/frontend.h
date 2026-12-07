@@ -97,6 +97,7 @@ typedef struct {
     void (*play_fmv)(const char *name);     /* ClFMV::playModal (blocks until it ends) */
     void (*help)(int page);                 /* ClDialog::initHelp 0xc9240 (the hint line) */
     void (*leave_front_end)(void);          /* flush the display, reset memory, textures gone */
+    void (*coop_set)(int on);               /* (the port's) a game is begun or loaded from the Co-op screen (1) or from the main menu (0) */
     void (*versus_start)(void);             /* (the port's) Start on the Versus set-up: the match's game data, fe_versus */
     void (*draw)(int screen, const void *state);   /* the picture for this frame */
     /* (the port's: the character viewer; NULL: the options do not offer it) how many there are; get one (-1: let the last one go):
@@ -146,9 +147,9 @@ void fe_dialog_yes_no(FeMenu *m, int32_t *title);
 /* ---- the screens ---- */
 
 /* ClGameModeMainMenu (Xbox 0x78dd0-0x7a2bb, PS2 0x160680-0x162590; object ClGame +0x3864) */
-enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3, MM_VERSUS = 4 };   /* (4: the port's Versus set-up) */
+enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3, MM_VERSUS = 4, MM_COOP = 5 };   /* (4, 5: the port's Versus set-up and Co-op screen) */
 extern const int fe_mm_difficulty_x[4];     /* the difficulties' middles on the new game's row */
-enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VERSUS_ITEM = 4 };   /* (4: the port's) */
+enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VERSUS_ITEM = 4, MM_COOP_ITEM = 5 };   /* (4, 5: the port's) */
 /* the port's Versus set-up, on the main menu: its rows, and what was chosen (kept while the program runs) */
 enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_ARENA = 4, VS_ROW_ROUNDS = 5, VS_ROW_P2 = 6, VS_ROWS = 7 };
 /* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7), who plays player 2 (0 a second controller when there is one,
@@ -164,7 +165,18 @@ typedef struct {
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
 #define FE_VS_ROW_Y(r) ((r) == VS_ROW_START ? 74 : 150 + ((r) - 1) * 30)
 extern FeVersus fe_versus;
-#define FE_MM_ROW 23        /* the main menu's rows this far apart (the Xbox's four: 28) */
+/* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */
+enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_ICONS = 4, CO_ROW_ZOOM = 5, CO_ROW_P2 = 6, CO_ROWS = 7 };
+typedef struct {
+    int players;            /* 2 (three and four: not yet) */
+    int difficulty;         /* 0 easy, 1 normal, 2 hard, 3 impossible */
+    int icons;              /* P1 / P2 over the heroes */
+    int zoom;               /* the camera draws back as they part: 0 off, 1 normal, 2 wide */
+    int p2;                 /* player 2 is: 0 automatic (a controller when there is one), 1 the bot, 2 a controller */
+} FeCoop;
+extern FeCoop fe_coop;
+#define FE_CO_ROW_Y(r) ((r) < 2 ? 70 + (r) * 30 : 150 + ((r) - 2) * 28)
+#define FE_MM_ROW 21        /* the main menu's rows this far apart (the Xbox's four: 28; the port's six) */
 extern const int fe_versus_arenas[], fe_versus_arena_count;
 typedef struct {
     int32_t next;           /* +0x04 */

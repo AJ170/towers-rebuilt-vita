@@ -203,13 +203,15 @@ static void twin_log(void)
 }
 static int pad_map[32];
 static int versus_match, versus_trophies_were;
+static int coop_game;                  /* the game in progress was begun or loaded from the Co-op screen */
 /* player 2's pad for a frame: a second controller when there is one (its buttons through the configuration, as the first
    player's), else the bot. LOTR_P2_HOLD=<hex> (tests): a controller with these pad buttons held */
 static void second_pad_think(SecondPad *out, float dt)
 {
     PlatPad p2;
-    int have = versus_match && fe_versus.p2 == 1 ? 0 : plat_poll_pad2(&p2);
-    if (!have && versus_match && fe_versus.p2 == 2 && !plat_pad2_port) {   /* (asked for, none found as the second: the first port's) */
+    const int want = versus_match ? fe_versus.p2 : coop_game ? fe_coop.p2 : 0;      /* (0 a controller when there is one, 1 the bot, 2 a controller) */
+    int have = want == 1 ? 0 : plat_poll_pad2(&p2);
+    if (!have && want == 2 && !plat_pad2_port) {   /* (asked for, none found as the second: the first port's) */
         plat_pad2_port = 1;
         have = plat_poll_pad2(&p2);
         plat_pad2_port = 0;
@@ -244,6 +246,7 @@ static void fe_versus_start(void)
     }
     gcfg_set_hero(fe_versus.hero);
     gcfg_set_mission_file(fe_versus.arena);
+    coop_on = coop_game = 0;
     second_wanted = versus_on = 1;
     versus_rounds = fe_versus.rounds;
     second_think = second_pad_think;
@@ -253,6 +256,17 @@ static void fe_versus_start(void)
     plat_log(PLAT_LOG_INFO, "VERSUS: player 1 %s, player 2 %s", guest_forced[0], guest_forced[1] ? guest_forced[1] : "the same");
     plat_log(PLAT_LOG_INFO, "VERSUS: hero %d, arena %d (%s), %d rounds to win, player 2: %s", fe_versus.hero, fe_versus.arena, fe_level_names[fe_versus.arena], fe_versus.rounds,
              fe_versus.p2 == 1 ? "the bot" : fe_versus.p2 == 2 ? "a controller" : "a controller if there is one");
+}
+/* a game is begun or loaded: from the Co-op screen (1: the second hero beside the first from now on, as its rows say) or from
+   the main menu (0) */
+static void fe_coop_set(int on)
+{
+    coop_game = on;
+    second_wanted = coop_on = on;
+    second_think = on ? second_pad_think : NULL;
+    coop_zoom = fe_coop.zoom;
+    coop_icons = fe_coop.icons;
+    plat_log(PLAT_LOG_INFO, "CO-OP: %s", on ? "on" : "off");
 }
 static void versus_leave(void)
 {
@@ -264,6 +278,7 @@ static void versus_leave(void)
     guest_forced[0] = guest_forced[1] = NULL;
     versus_health_each = 0;
     gcfg_put_back();
+    fe_coop_set(0);
     plat_log(PLAT_LOG_INFO, "VERSUS: left, the game in progress is back");
 }
 static int shop_wanted;                /* game.txt "shop" (with "extra N"): straight to the shop between levels (tests, as "select") */
@@ -1671,6 +1686,7 @@ int main(int argc, char **argv)
     cheats_menu = 1;
     cheat_hooks.sfx = cheat_sound;
     fe_hooks.versus_start = fe_versus_start;
+    fe_hooks.coop_set = fe_coop_set;
     fe_versus.cast = guest_count();
     fe_hooks.viewer_count = viewer_gl_count;
     fe_hooks.viewer_load = viewer_get;
