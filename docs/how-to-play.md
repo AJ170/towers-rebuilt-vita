@@ -117,7 +117,7 @@ hero's own upgrades, from the main menu with all skills. The best result is kept
 
 Versus (work in progress): on the main menu, "Versus", CROSS. Its set-up: Mode (Deathmatch; Troll Battle: two cave trolls with more health,
 in Balin's Tomb or on Amon Hen; Team Deathmatch: players 1 and 3, orange, against 2 and 4, red; Free-for-all of three or of four, each for
-himself - players 3 and 4 are the bot's and look as players 1 and 2, every hero has his health under his mark, a round ends when one side is left), Player 1 and Player 2 (the four heroes and seventeen of the game's other characters; beside Legolas and Gimli
+himself - players 3 and 4 have a "Player 3" and "Player 4" row for their figure and are the third and fourth controller when connected, else the bot; every hero has his health under his mark, a round ends when one side is left), Player 1 and Player 2 (the four heroes and seventeen of the game's other characters; beside Legolas and Gimli
 player 2 can only be their like), Arena (twelve levels, without their story), Rounds to win (3, 5, 7) and "Player 2 is": Automatic (a second
 controller when one is connected, else the bot), Bot, Controller. LEFT and RIGHT change a row, CROSS on "Start Match" or START begins. A round
 begins with a countdown and ends when one's health is gone; "P1" and "P2" stand over the heroes, player 2's health sword is at the top right.

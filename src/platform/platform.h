@@ -185,6 +185,7 @@ void plat_poll_pad(PlatPad *p);
    Vita: a controller on the ports a PS TV (or a handheld with a controller plugin that works as one) gives them, 1 to 4: the
    second one connected, as the first is also what port 0 reads; plat_pad2_port (game.txt "p2pad=N") names the port instead. */
 int plat_poll_pad2(PlatPad *p);
+int plat_poll_pad_nth(int n, PlatPad *p);                /* the n-th controller connected (2-4): 1 = there is one */
 extern int plat_pad2_port;                              /* Vita: 0 = chosen as above (default), 1-4 = this port */
 extern int plat_back_touch;                             /* Vita: 1 = the rear touch pad is White / Black (default 0) */
 

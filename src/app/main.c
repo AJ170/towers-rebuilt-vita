@@ -209,8 +209,20 @@ static int coop_game;                  /* the game in progress was begun or load
    player's), else the bot. LOTR_P2_HOLD=<hex> (tests): a controller with these pad buttons held */
 static void second_pad_think(SecondPad *out, float dt)
 {
-    if (second_asking > 1) { if (versus_on) versus_bot(out, dt); return; }      /* (the third and the fourth: the bot's) */
     PlatPad p2;
+    if (second_asking > 1) {            /* (the third and the fourth: the third and the fourth controller, else the bot) */
+        static int had3[SECOND_MAX + 1] = { -1, -1, -1, -1 };
+        int have3 = plat_poll_pad_nth(second_asking + 1, &p2);
+        const char *e3 = getenv("LOTR_P3_HOLD");
+        if (e3) { memset(&p2, 0, sizeof p2); p2.held = (uint32_t)strtoul(e3, NULL, 16); have3 = 1; }
+        if (have3 != had3[second_asking]) plat_log(PLAT_LOG_INFO, "player %d: %s", second_asking + 1, have3 ? "a controller" : "the bot");
+        had3[second_asking] = have3;
+        if (!have3) { if (versus_on) versus_bot(out, dt); return; }
+        uint32_t game3 = p2.held & (1u << PAD_DOWN) ? p2.held | 1u << PAD_BLACK : p2.held;
+        for (int g = 0; g < 32; g++) if (pad_map[g] >= 0 && pad_map[g] < 32 && (game3 >> pad_map[g] & 1)) out->held |= 1u << g;
+        memcpy(out->axis, p2.axis, sizeof out->axis);
+        return;
+    }
     const int want = versus_match ? fe_versus.p2 : coop_game ? fe_coop.p2 : 0;      /* (0 a controller when there is one, 1 the bot, 2 a controller) */
     int have = want == 1 ? 0 : plat_poll_pad2(&p2);
     if (!have && want == 2 && !plat_pad2_port) {   /* (asked for, none found as the second: the first port's) */

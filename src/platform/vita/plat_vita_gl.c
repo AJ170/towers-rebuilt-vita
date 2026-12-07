@@ -160,10 +160,12 @@ void plat_poll_pad(PlatPad *p)
 
 int plat_pad2_port;
 
-int plat_poll_pad2(PlatPad *p)
+int plat_poll_pad2(PlatPad *p) { return plat_poll_pad_nth(2, p); }
+
+int plat_poll_pad_nth(int n, PlatPad *p)
 {
     memset(p, 0, sizeof *p);
-    int port = plat_pad2_port;
+    int port = n == 2 ? plat_pad2_port : 0;
     if (port < 1 || port > 4) {
         SceCtrlPortInfo info;
         memset(&info, 0, sizeof info);
@@ -171,7 +173,7 @@ int plat_poll_pad2(PlatPad *p)
         int seen = 0;
         port = 0;
         for (int i = 1; i <= 4 && !port; i++)
-            if (info.port[i] != SCE_CTRL_TYPE_UNPAIRED && ++seen == 2) port = i;
+            if (info.port[i] != SCE_CTRL_TYPE_UNPAIRED && ++seen == n) port = i;
         if (!port) return 0;
     }
     SceCtrlData pad;

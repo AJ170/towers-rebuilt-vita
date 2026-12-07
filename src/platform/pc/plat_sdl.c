@@ -208,12 +208,14 @@ void plat_poll_pad(PlatPad *p)
 
 int plat_pad2_port;
 
-int plat_poll_pad2(PlatPad *p)
+int plat_poll_pad2(PlatPad *p) { return plat_poll_pad_nth(2, p); }
+
+int plat_poll_pad_nth(int n, PlatPad *p)
 {
     memset(p, 0, sizeof *p);
     int seen = 0;
     for (int i = 0; i < SDL_NumJoysticks(); i++) {
-        if (!SDL_IsGameController(i) || ++seen < 2) continue;
+        if (!SDL_IsGameController(i) || ++seen < n) continue;
         SDL_GameController *gc = SDL_GameControllerFromInstanceID(SDL_JoystickGetDeviceInstanceID(i));
         if (!gc) gc = SDL_GameControllerOpen(i);
         if (!gc) return 0;
