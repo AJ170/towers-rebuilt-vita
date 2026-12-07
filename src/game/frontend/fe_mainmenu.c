@@ -20,8 +20,8 @@
 #define MM_FADE_RATE 5.0f       /* 0x173ecc */
 
 int fe_title_languages, fe_title_language;
-FeVersus fe_versus = { 1, 7, 3, 0, { 0, 0 }, 0, 0 };
-FeCoop fe_coop = { 2, 1, 1, 1, 0, 0, 0, 0 };
+FeVersus fe_versus = { 1, 7, 3, 0, { 0, 0 }, 0, 0, 0, 0 };
+FeCoop fe_coop = { 2, 1, 1, 1, 0, 0, 0, 0, 0, 0 };
 /* the arenas: the levels that are a place to fight in without their story (mission files) */
 const int fe_versus_arenas[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };   /* (the mission files; not 0, Isildur's) */
 const int fe_versus_arena_count = (int)(sizeof fe_versus_arenas / sizeof fe_versus_arenas[0]);
@@ -240,6 +240,8 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
         else if (m->vs_row == VS_ROW_HERO3) v->who[2] = (v->who[2] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_HERO4) v->who[3] = (v->who[3] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_P2) v->p2 = (v->p2 + lr + 3) % 3;
+        else if (m->vs_row == VS_ROW_P3) v->p3 = (v->p3 + lr + 3) % 3;
+        else if (m->vs_row == VS_ROW_P4) v->p4 = (v->p4 + lr + 3) % 3;
         else if (m->vs_row == VS_ROW_ROUNDS) v->rounds = v->rounds + 2 * lr < 3 ? 7 : v->rounds + 2 * lr > 7 ? 3 : v->rounds + 2 * lr;
         else if (FE_VS_TROLL(v->mode)) v->arena = v->arena == 3 ? 4 : 3;
         else {
@@ -290,6 +292,8 @@ static void coop_input(FeMainMenu *m, const FeInput *in)
         else if (m->vs_row == CO_ROW_HERO4) c->who4 = (c->who4 + lr + 1 + fe_versus.cast) % (1 + fe_versus.cast);
         else if (m->vs_row == CO_ROW_ICONS) c->icons = !c->icons;
         else if (m->vs_row == CO_ROW_ZOOM) c->zoom = (c->zoom + lr + 3) % 3;
+        else if (m->vs_row == CO_ROW_P3) c->p3 = (c->p3 + lr + 3) % 3;
+        else if (m->vs_row == CO_ROW_P4) c->p4 = (c->p4 + lr + 3) % 3;
         else c->p2 = (c->p2 + lr + 3) % 3;
         move_sound();
     } else if (in->pressed & FE_BIT(FE_BTN_D)) {

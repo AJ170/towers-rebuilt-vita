@@ -212,11 +212,13 @@ static void second_pad_think(SecondPad *out, float dt)
     PlatPad p2;
     if (second_asking > 1) {            /* (the third and the fourth: the third and the fourth controller, else the bot) */
         static int had3[SECOND_MAX + 1] = { -1, -1, -1, -1 };
-        int have3 = plat_poll_pad_nth(second_asking + 1, &p2);
+        const int want3 = versus_match ? (second_asking == 2 ? fe_versus.p3 : fe_versus.p4) : coop_game ? (second_asking == 2 ? fe_coop.p3 : fe_coop.p4) : 0;   /* (as player 2's row) */
+        int have3 = want3 == 1 ? 0 : plat_poll_pad_nth(second_asking + 1, &p2);
         const char *e3 = getenv("LOTR_P3_HOLD");
         if (e3) { memset(&p2, 0, sizeof p2); p2.held = (uint32_t)strtoul(e3, NULL, 16); have3 = 1; }
         if (have3 != had3[second_asking]) plat_log(PLAT_LOG_INFO, "player %d: %s", second_asking + 1, have3 ? "a controller" : "the bot");
         had3[second_asking] = have3;
+        if (!have3 && want3 == 2) return;               /* (a controller asked for and none there: he stands) */
         if (!have3) { if (versus_on) versus_bot(out, dt); else if (coop_on) coop_bot(out, dt); return; }
         uint32_t game3 = p2.held & (1u << PAD_DOWN) ? p2.held | 1u << PAD_BLACK : p2.held;
         for (int g = 0; g < 32; g++) if (pad_map[g] >= 0 && pad_map[g] < 32 && (game3 >> pad_map[g] & 1)) out->held |= 1u << g;

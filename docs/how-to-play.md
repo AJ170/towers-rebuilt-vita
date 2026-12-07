@@ -123,7 +123,8 @@ in Balin's Tomb or on Amon Hen; Team Deathmatch: players 1 and 3, orange, agains
 himself - players 3 and 4 have a "Player 3" and "Player 4" row for their figure and are the third and fourth controller when connected, else the bot; every hero has his health under his mark, a round ends when one side is left), Player 1 and Player 2 (the four heroes and seventeen of the game's other characters; the other
 players are player 1's hero again, any other of the four heroes or any of those seventeen, beside any hero; they move and strike as
 player 1's hero does, with their own figure and weapons. Players 3 and 4 have a smaller health sword under players 1 and 2's, each with a small gauge beside it; player 2's gauge is at the bottom right), Arena (twelve levels, without their story), Rounds to win (3, 5, 7) and "Player 2 is": Automatic (a second
-controller when one is connected, else the bot), Bot, Controller. LEFT and RIGHT change a row, CROSS on "Start Match" or START begins. On Amon Hen, in Fangorn Forest, on the
+controller when one is connected, else the bot), Bot, Controller. With three or four players there is a "Player 3 is" and a "Player 4 is" row too, the same choices for
+the third and fourth controller (Controller with none connected: he stands still); the Co-op screen has the same two rows. LEFT and RIGHT change a row, CROSS on "Start Match" or START begins. On Amon Hen, in Fangorn Forest, on the
 Plains of Rohan, the Breached Wall and in the Hornburg Courtyard a few of the level's orcs and Uruk-hai are in the arena (other ones each match, eight at most, never in a
 Troll Battle): they fight whoever is near, their blows count only in a round, the slain stay so for the match and count for whoever stood nearest. The "Orc with shield" has a shield that halves every
 blow on him until it breaks (six blows; one of 100 or more counts twice); it is whole again each round. A round

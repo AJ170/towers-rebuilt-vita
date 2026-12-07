@@ -429,8 +429,9 @@ static void mm_languages(const FeMainMenu *m)
    between arrows */
 static void mm_versus(const FeMainMenu *m)
 {
-    const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Player 3:", "Player 4:", "Arena:", "Rounds to win:", lang_chosen() ? "P2 Device:" : "Player 2 is:" };   /* (the packs' word for the row) */
-    uint16_t t[48], first[16], who[16], p1n[32], p2n[32], p3n[32], p4n[32];
+    const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Player 3:", "Player 4:", "Arena:", "Rounds to win:", lang_chosen() ? "P2 Device:" : "Player 2 is:",
+                                        lang_chosen() ? "P3 Device:" : "Player 3 is:", lang_chosen() ? "P4 Device:" : "Player 4 is:" };   /* (the packs' word for the row) */
+    uint16_t t[48], first[16], who[16], who3[16], who4[16], p1n[32], p2n[32], p3n[32], p4n[32];
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
     const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0));
     const uint16_t *n2 = w1 ? ascii16(p2n, 32, guest_name(w1 - 1)) : n1;
@@ -443,7 +444,7 @@ static void mm_versus(const FeMainMenu *m)
     if (FE_VS_TROLL(fe_versus.mode)) n3 = n4 = n1;      /* (a Troll Battle: all of them) */
     const uint16_t *choice[VS_ROWS] = { NULL, NULL, n1, n2, n3, n4,
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
-                                        ascii16(who, 16, p2[fe_versus.p2 % 3]) };
+                                        ascii16(who, 16, p2[fe_versus.p2 % 3]), ascii16(who3, 16, p2[fe_versus.p3 % 3]), ascii16(who4, 16, p2[fe_versus.p4 % 3]) };
     uint16_t mode[24];
     static const char *const modes[FE_VS_MODES] = { "Deathmatch", "Troll Battle", "Team Deathmatch", "Free-for-all", "Free-for-all", "Troll Battle", "Find the Shield" };
     choice[VS_ROW_MODE] = ascii16(mode, 24, modes[fe_versus.mode % FE_VS_MODES]);
@@ -472,13 +473,14 @@ static void mm_versus(const FeMainMenu *m)
 static void mm_coop(const FeMainMenu *m)
 {
     const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player 2:", "Player 3:", "Player 4:", "Player Icons:", "Camera Zoom:",
-                                       lang_chosen() ? "P2 Device:" : "Player 2 is:" };
+                                       lang_chosen() ? "P2 Device:" : "Player 2 is:", lang_chosen() ? "P3 Device:" : "Player 3 is:",
+                                       lang_chosen() ? "P4 Device:" : "Player 4 is:" };
     static const char *const diff[4] = { "Easy", "Normal", "Hard", "Impossible" }, *const zoom[3] = { "Off", "Normal", "Wide" };
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     static const char *const count[3] = { "2", "3", "4" };
     const char *choice[CO_ROWS] = { NULL, NULL, count[(fe_coop.players - 2) % 3u], diff[fe_coop.difficulty & 3], fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : "As player 1",
                                     fe_coop.who3 ? guest_name(fe_coop.who3 - 1) : "As player 1", fe_coop.who4 ? guest_name(fe_coop.who4 - 1) : "As player 1", fe_coop.icons ? "On" : "Off",
-                                    zoom[fe_coop.zoom % 3], p2[fe_coop.p2 % 3] };
+                                    zoom[fe_coop.zoom % 3], p2[fe_coop.p2 % 3], p2[fe_coop.p3 % 3], p2[fe_coop.p4 % 3] };
     uint16_t t[48];
     const int big = mm[8].font, small = mm[3].font;
     const float mid = 320.0f;

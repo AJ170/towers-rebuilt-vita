@@ -151,7 +151,7 @@ enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3, MM_VERSU
 extern const int fe_mm_difficulty_x[4];     /* the difficulties' middles on the new game's row */
 enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VERSUS_ITEM = 4, MM_COOP_ITEM = 5 };   /* (4, 5: the port's) */
 /* the port's Versus set-up, on the main menu: its rows, and what was chosen (kept while the program runs) */
-enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_HERO3 = 4, VS_ROW_HERO4 = 5, VS_ROW_ARENA = 6, VS_ROW_ROUNDS = 7, VS_ROW_P2 = 8, VS_ROWS = 9 };
+enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_HERO3 = 4, VS_ROW_HERO4 = 5, VS_ROW_ARENA = 6, VS_ROW_ROUNDS = 7, VS_ROW_P2 = 8, VS_ROW_P3 = 9, VS_ROW_P4 = 10, VS_ROWS = 11 };
 /* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7), who plays player 2 (0 a second controller when there is one,
    else the bot; 1 the bot; 2 a controller) */
 typedef struct {
@@ -160,6 +160,7 @@ typedef struct {
                                for the others); player 2: 0 as player 1, 1 + n the cast's nth;
                                players 3 and 4 (their rows only in the modes that have them): 0 as players 1 and 2, 1 + n the cast's nth */
     int cast;               /* how many of the cast can be played (the platform's, guest_gl.h) */
+    int p3, p4;             /* who plays players 3 and 4, as p2 (their rows: with so many players; 2 with no controller of his: he stands) */
     int mode;               /* (5: a Troll Battle of four, each for himself; 6: Find the Shield, two players)
                                0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen;
                                2 Team Deathmatch (players 1 and 3 against 2 and 4), 3 / 4 Free-for-all of three / of four:
@@ -172,7 +173,7 @@ typedef struct {
 #define FE_VS_P2_FREE(w) 1                                      /* the other players can be somebody else beside any first hero (guest_gl.c) */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
 /* a row of the set-up is there (players 3 and 4: in Team Deathmatch and the Free-for-alls), and where: the rows that are, 30 apart */
-#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? FE_VS_HEROES(fe_versus.mode) >= 3 : (r) == VS_ROW_HERO4 ? FE_VS_HEROES(fe_versus.mode) >= 4 : 1)
+#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 || (r) == VS_ROW_P3 ? FE_VS_HEROES(fe_versus.mode) >= 3 : (r) == VS_ROW_HERO4 || (r) == VS_ROW_P4 ? FE_VS_HEROES(fe_versus.mode) >= 4 : 1)
 #define FE_VS_ROW_Y(r) fe_vs_row_y(r)
 extern FeVersus fe_versus;
 static inline int fe_vs_row_y(int r)
@@ -180,12 +181,12 @@ static inline int fe_vs_row_y(int r)
     if (r == VS_ROW_START) return 74;
     int n = 0;
     for (int i = 1; i < r; i++) n += FE_VS_ROW_ON(i);
-    const int more = FE_VS_HEROES(fe_versus.mode) >= 3;
-    return (more ? 140 : 150) + n * (more ? 28 : 30);
+    const int more = FE_VS_HEROES(fe_versus.mode);
+    return (more >= 4 ? 136 : more == 3 ? 140 : 150) + n * (more >= 4 ? 26 : more == 3 ? 28 : 30);
 }
 /* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */
 enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_HERO2 = 4, CO_ROW_HERO3 = 5, CO_ROW_HERO4 = 6, CO_ROW_ICONS = 7, CO_ROW_ZOOM = 8, CO_ROW_P2 = 9,
-       CO_ROWS = 10 };
+       CO_ROW_P3 = 10, CO_ROW_P4 = 11, CO_ROWS = 12 };
 typedef struct {
     int players;            /* 2 to 4: players 3 and 4 are their controllers' when connected, else the bot's */
     int difficulty;         /* 0 easy, 1 normal, 2 hard, 3 impossible */
@@ -195,16 +196,17 @@ typedef struct {
     int who2;               /* player 2 looks like: 0 player 1's hero, 1 + n the cast's nth (where the hero's skeleton lets him: beside
                                Aragorn, Isildur and the extra heroes; else as 0) */
     int who3, who4;         /* players 3 and 4 the same (their rows: with so many players) */
+    int p3, p4;             /* players 3 and 4 are: as p2 (2 with no controller of his: he stands) */
 } FeCoop;
 extern FeCoop fe_coop;
 /* a row is there (players 3 and 4: with so many), and where: the rows that are, 27 apart (25 with all ten) */
-#define FE_CO_ROW_ON(r) ((r) == CO_ROW_HERO3 ? fe_coop.players >= 3 : (r) == CO_ROW_HERO4 ? fe_coop.players >= 4 : 1)
+#define FE_CO_ROW_ON(r) ((r) == CO_ROW_HERO3 || (r) == CO_ROW_P3 ? fe_coop.players >= 3 : (r) == CO_ROW_HERO4 || (r) == CO_ROW_P4 ? fe_coop.players >= 4 : 1)
 static inline int fe_co_row_y(int r)
 {
     if (r < 2) return 66 + r * 28;
     int n = 0;
     for (int i = 2; i < r; i++) n += FE_CO_ROW_ON(i);
-    return (fe_coop.players >= 4 ? 132 : 136) + n * (fe_coop.players >= 4 ? 25 : 27);
+    return (fe_coop.players >= 4 ? 128 : fe_coop.players == 3 ? 132 : 136) + n * (fe_coop.players >= 4 ? 23 : fe_coop.players == 3 ? 25 : 27);
 }
 #define FE_CO_ROW_Y(r) fe_co_row_y(r)
 #define FE_MM_ROW 21        /* the main menu's rows this far apart (the Xbox's four: 28; the port's six) */
