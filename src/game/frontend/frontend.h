@@ -151,12 +151,13 @@ enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3, MM_VERSU
 extern const int fe_mm_difficulty_x[4];     /* the difficulties' middles on the new game's row */
 enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VERSUS_ITEM = 4, MM_COOP_ITEM = 5 };   /* (4, 5: the port's) */
 /* the port's Versus set-up, on the main menu: its rows, and what was chosen (kept while the program runs) */
-enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_ARENA = 4, VS_ROW_ROUNDS = 5, VS_ROW_P2 = 6, VS_ROWS = 7 };
+enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_HERO3 = 4, VS_ROW_HERO4 = 5, VS_ROW_ARENA = 6, VS_ROW_ROUNDS = 7, VS_ROW_P2 = 8, VS_ROWS = 9 };
 /* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7), who plays player 2 (0 a second controller when there is one,
    else the bot; 1 the bot; 2 a controller) */
 typedef struct {
     int hero, arena, rounds, p2;
-    int who[2];             /* player 1: 0 - 3 the four heroes, 4 + n the cast's nth; player 2: 0 as player 1, 1 + n the cast's nth */
+    int who[4];             /* player 1: 0 - 3 the four heroes, 4 + n the cast's nth; player 2: 0 as player 1, 1 + n the cast's nth;
+                               players 3 and 4 (their rows only in the modes that have them): 0 as players 1 and 2, 1 + n the cast's nth */
     int cast;               /* how many of the cast can be played (the platform's, guest_gl.h) */
     int mode;               /* 0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen;
                                2 Team Deathmatch (players 1 and 3 against 2 and 4), 3 / 4 Free-for-all of three / of four:
@@ -166,8 +167,17 @@ typedef struct {
 #define FE_VS_BASE(w) ((w) < 4 ? (w) + 1 : 1)                  /* whose levels and moves player 1's choice plays with (the cast: Aragorn's) */
 #define FE_VS_P2_FREE(w) ((w) == 0 || (w) >= 3)                 /* player 2 can be somebody else: on Aragorn's and Isildur's skeleton */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
-#define FE_VS_ROW_Y(r) ((r) == VS_ROW_START ? 74 : 150 + ((r) - 1) * 30)
+/* a row of the set-up is there (players 3 and 4: in Team Deathmatch and the Free-for-alls), and where: the rows that are, 30 apart */
+#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? fe_versus.mode >= 2 : (r) == VS_ROW_HERO4 ? fe_versus.mode == 2 || fe_versus.mode == 4 : 1)
+#define FE_VS_ROW_Y(r) fe_vs_row_y(r)
 extern FeVersus fe_versus;
+static inline int fe_vs_row_y(int r)
+{
+    if (r == VS_ROW_START) return 74;
+    int n = 0;
+    for (int i = 1; i < r; i++) n += FE_VS_ROW_ON(i);
+    return (fe_versus.mode >= 2 ? 140 : 150) + n * (fe_versus.mode >= 2 ? 28 : 30);
+}
 /* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */
 enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_HERO2 = 4, CO_ROW_ICONS = 5, CO_ROW_ZOOM = 6, CO_ROW_P2 = 7, CO_ROWS = 8 };
 typedef struct {

@@ -241,10 +241,12 @@ static void fe_versus_start(void)
     guest_forced[0] = w0 >= 4 ? guest_name(w0 - 4) : "";
     guest_forced[1] = w1 && FE_VS_P2_FREE(w0) ? guest_name(w1 - 1) : w0 >= 4 ? guest_forced[0] : NULL;
     versus_health_each = 0;
-    guest_forced[2] = guest_forced[3] = NULL;           /* (the third as the first, the fourth as the second) */
+    guest_forced[2] = fe_versus.who[2] && FE_VS_P2_FREE(w0) ? guest_name(fe_versus.who[2] - 1) : NULL;      /* (NULL: the third as the first, the fourth as the second) */
+    guest_forced[3] = fe_versus.who[3] && FE_VS_P2_FREE(w0) ? guest_name(fe_versus.who[3] - 1) : NULL;
     if (fe_versus.mode == 1) {                          /* a Troll Battle: both the cave troll, with more to take */
         fe_versus.hero = 1;
         guest_forced[0] = guest_forced[1] = "Cave troll";
+        guest_forced[2] = guest_forced[3] = NULL;
         versus_health_each = 4000;
     }
     gcfg_set_hero(fe_versus.hero);

@@ -217,12 +217,13 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
     int lr = (in->repeat & FE_BIT(FE_BTN_LEFT)) || in->stick_x < 0.0f ? -1 : (in->repeat & FE_BIT(FE_BTN_RIGHT)) || in->stick_x > 0.0f ? 1 : 0;
     if (ud) {
         int to = m->vs_row + ud;
+        while (to >= 0 && to < VS_ROWS && !FE_VS_ROW_ON(to)) to += ud;      /* (the rows of players who are not in this mode) */
         if (to < 0 || to >= VS_ROWS) { sfx(0xa95, 0.0f); return; }
         m->vs_row = to;
         particle(0x1a, 0x140, VS_ROW_Y(to));
         move_sound();
     } else if (lr && ((v->mode == 1 && (m->vs_row == VS_ROW_HERO || m->vs_row == VS_ROW_HERO2)) ||
-                      (m->vs_row == VS_ROW_HERO2 && (!FE_VS_P2_FREE(v->who[0]) || !v->cast)))) {
+                      ((m->vs_row == VS_ROW_HERO2 || m->vs_row == VS_ROW_HERO3 || m->vs_row == VS_ROW_HERO4) && (!FE_VS_P2_FREE(v->who[0]) || !v->cast)))) {
         sfx(0xa95, 0.0f);                 /* (a Troll Battle is the trolls'; beside Legolas and Gimli only their like can stand) */
     } else if (lr && m->vs_row == VS_ROW_MODE) {
         v->mode = (v->mode + lr + FE_VS_MODES) % FE_VS_MODES;
@@ -232,8 +233,10 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
     } else if (lr && m->vs_row != VS_ROW_START) {
         if (m->vs_row == VS_ROW_HERO) {
             v->who[0] = (v->who[0] + lr + 4 + v->cast) % (4 + v->cast);
-            if (!FE_VS_P2_FREE(v->who[0])) v->who[1] = 0;
+            if (!FE_VS_P2_FREE(v->who[0])) v->who[1] = v->who[2] = v->who[3] = 0;
         } else if (m->vs_row == VS_ROW_HERO2) v->who[1] = (v->who[1] + lr + 1 + v->cast) % (1 + v->cast);
+        else if (m->vs_row == VS_ROW_HERO3) v->who[2] = (v->who[2] + lr + 1 + v->cast) % (1 + v->cast);
+        else if (m->vs_row == VS_ROW_HERO4) v->who[3] = (v->who[3] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_P2) v->p2 = (v->p2 + lr + 3) % 3;
         else if (m->vs_row == VS_ROW_ROUNDS) v->rounds = v->rounds + 2 * lr < 3 ? 7 : v->rounds + 2 * lr > 7 ? 3 : v->rounds + 2 * lr;
         else if (v->mode == 1) v->arena = v->arena == 3 ? 4 : 3;

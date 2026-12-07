@@ -429,8 +429,8 @@ static void mm_languages(const FeMainMenu *m)
    between arrows */
 static void mm_versus(const FeMainMenu *m)
 {
-    static const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Arena:", "Rounds to win:", "Player 2 is:" };
-    uint16_t t[48], first[16], who[16], p1n[32], p2n[32];
+    static const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Player 3:", "Player 4:", "Arena:", "Rounds to win:", "Player 2 is:" };
+    uint16_t t[48], first[16], who[16], p1n[32], p2n[32], p3n[32], p4n[32];
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
     const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0 - 4));
     const uint16_t *n2 = w1 ? ascii16(p2n, 32, guest_name(w1 - 1)) : n1;
@@ -438,7 +438,9 @@ static void mm_versus(const FeMainMenu *m)
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     char n[16];
     snprintf(n, sizeof n, "First to %d", fe_versus.rounds);
-    const uint16_t *choice[VS_ROWS] = { NULL, NULL, n1, n2,
+    const uint16_t *n3 = fe_versus.who[2] ? ascii16(p3n, 32, guest_name(fe_versus.who[2] - 1)) : n1;      /* (as player 1, as player 2) */
+    const uint16_t *n4 = fe_versus.who[3] ? ascii16(p4n, 32, guest_name(fe_versus.who[3] - 1)) : n2;
+    const uint16_t *choice[VS_ROWS] = { NULL, NULL, n1, n2, n3, n4,
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
                                         ascii16(who, 16, p2[fe_versus.p2 % 3]) };
     uint16_t mode[24];
@@ -448,6 +450,7 @@ static void mm_versus(const FeMainMenu *m)
     const float mid = 320.0f;
     hud_gl_text_box(big, ascii16(t, 48, "Versus"), mid - 200, 34, 400, 30, 0, 0, 0, 0xffb9c6d8u);
     for (int r = 0; r < VS_ROWS; r++) {
+        if (!FE_VS_ROW_ON(r)) continue;
         uint32_t c = r == m->vs_row ? 0xff9fd2f0u : 0xffb0b0b0u;
         float y = (float)FE_VS_ROW_Y(r);
         if (r == VS_ROW_START) { hud_gl_text_box(big, ascii16(t, 48, name[r]), mid - 200, y, 400, 30, 0, 0, 0, r == m->vs_row ? 0xff9fd2f0u : 0xff707880u); continue; }
