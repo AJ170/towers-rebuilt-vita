@@ -1421,10 +1421,11 @@ static void versus_sword(const HudSprite *s, int n)
     HudSprite m[48];
     int k = 0;
     for (int i = 0; i < n; i++) {
-        if (s[i].type == HUD_TEXT || i == 23) continue;         /* (23: the first's flash when he is hurt) */
+        if (s[i].type == HUD_TEXT || (i >= 17 && i <= 23)) continue;    /* (17 - 23: the first's flash when he is hurt or healed) */
         HudSprite *o = &m[k++];
         *o = s[i];
         if (i == 7 || i == 8) o->w = w > 181 ? 181 : w;
+        if (i == 16 || (i >= 10 && i <= 15)) o->argb |= 0xff000000u;   /* (they fade under that flash) */
         if (i == 8) o->argb = 0xff00c747u;
         if (i == 7) o->argb = 0xff00048bu;
         if (i == 9) o->w = w > 181 ? w - 181 : 0;

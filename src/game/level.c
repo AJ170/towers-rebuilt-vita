@@ -1,6 +1,7 @@
 /* Playing a level (see level.h). */
 #include <stdlib.h>
 #include "player/second.h"
+#include "player/versus.h"
 #include "fx/pfx.h"
 #include "level.h"
 #include "survival.h"
@@ -510,9 +511,47 @@ static float look_place(const float c[3], float ax, float ay, float pitch, float
 
 /* The stick turns the view round the hero's shoulders: sideways without end, up and down a little; walls between pull it in.
  * Let go, it stays while he stands, and glides back to the game's own view as he runs on. Not in cinematics or when he is dead */
+/* Versus: a camera of its own, level with the fight - it looks at the point between the two heroes from their side (the nearer
+   side of the two, turning there gently), farther off the farther they part; walls between pull it in. The game's camera
+   takes its heading, which the sticks go by. */
+static struct { int on; float a, eye[3], at[3]; } vcam;
+static void versus_camera(float dt)
+{
+    const Obj *p = second_first(), *q = second_hero;
+    float mid[3] = { (p->pos.x + q->pos.x) * 0.5f, (p->pos.y + q->pos.y) * 0.5f, (p->pos.z + q->pos.z) * 0.5f + 4.0f };
+    float lx = q->pos.x - p->pos.x, ly = q->pos.y - p->pos.y, sep = sqrtf(lx * lx + ly * ly);
+    if (!vcam.on) vcam.a = atan2f(level_camera.pos[1] - level_camera.target[1], level_camera.pos[0] - level_camera.target[0]);
+    if (sep > 3.0f) {
+        float want = atan2f(lx, -ly), d = want - vcam.a;        /* (square to the line between them) */
+        while (d > 3.14159265f) d -= 6.2831853f;
+        while (d < -3.14159265f) d += 6.2831853f;
+        if (d > 1.5707963f) d -= 3.14159265f;                   /* (the other side is nearer) */
+        if (d < -1.5707963f) d += 3.14159265f;
+        float step = 1.1f * dt;
+        vcam.a += d > step ? step : d < -step ? -step : d;
+    }
+    float dist = 12.0f + sep * 0.8f;
+    if (dist > 48.0f) dist = 48.0f;
+    float eye[3] = { mid[0] + cosf(vcam.a) * dist, mid[1] + sinf(vcam.a) * dist, mid[2] + 2.0f + dist * 0.25f };
+    float t = level_look_reach ? level_look_reach(mid, eye) : 1.0f;
+    if (t < 0.4f) t = 0.4f;
+    if (t < 1.0f) for (int i = 0; i < 3; i++) eye[i] = mid[i] + (eye[i] - mid[i]) * t;
+    float k = vcam.on ? 1.0f - expf(-5.0f * dt) : 1.0f;
+    for (int i = 0; i < 3; i++) {
+        vcam.eye[i] += (eye[i] - vcam.eye[i]) * k;
+        vcam.at[i] += (mid[i] - vcam.at[i]) * k;
+        level_shown.pos[i] = vcam.eye[i];
+        level_shown.target[i] = vcam.at[i];
+    }
+    vcam.on = 1;
+    level_shown.heading = level_camera.heading = (float)cam_heading_x87(-(vcam.at[0] - vcam.eye[0]), vcam.at[1] - vcam.eye[1]);
+}
+
 static void look_round(float dt)
 {
     level_shown = level_camera;
+    if (versus_on && second_hero && second_first() && second_first() != second_hero) { versus_camera(dt); return; }
+    vcam.on = 0;
     const Obj *h = world.player;
     if (!level_free_look || !h || h->script_controlled || level_play.dead || !bard_player_can_trigger()) { look.yaw = look.pitch = look.lift = 0.0f; look.reach = 1.0f; return; }
     float x = pad_now.axis[2], y = pad_now.axis[3];
@@ -628,6 +667,8 @@ int level_frame(const LevelPad *pad, float delta_ms)
             memcpy(level_shown.target, level_view_from + 3, 12);
             level_shown.fov = level_view_from[6];
             level_shown.sector = camera_floor_sector_at(level_shown.pos);
+        } else if (vcam.on) {                           /* (Versus' own camera: what is seen from where the game's camera is, at the first hero) */
+            level_shown.sector = level_camera.sector;
         } else if (memcmp(level_shown.pos, level_camera.pos, 12) != 0 && level_camera.sector >= 0) {
             /* (the port's look round: the sector across a portal between the camera and the view, as the camera's own) */
             float d[4] = { level_shown.pos[0] - level_camera.pos[0], level_shown.pos[1] - level_camera.pos[1], level_shown.pos[2] - level_camera.pos[2], 0.0f };
