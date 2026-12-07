@@ -728,7 +728,7 @@ void prop_update(Obj *o, float dt)
             float at[4] = { o->pos.x, o->pos.y, o->pos.z, p->coll.pos_w };
             damage = 0.0f;
             blast_apply_to_pos(o, at, &pressure, push, &damage, NULL, NULL);
-            if (0.0f < damage) obj_apply_damage(o, (int)damage, 0x10);   /* (0x1fd70: fistp after a chop) */
+            if (0.0f < damage && blast_due) { blast_taken += damage; blast_takes++; obj_apply_damage(o, (int)damage, 0x10); }   /* (0x1fd70: fistp after a chop) */
         }
     } else if (st == 1) {
         if (p->ctl) {

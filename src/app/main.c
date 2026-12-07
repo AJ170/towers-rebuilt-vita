@@ -55,6 +55,7 @@
  * The log: PC stdout; Vita ux0:data/lotr/game-log.txt (and sceClibPrintf). It ends with a frame
  * rate line per level ("FPS ...") and "ALL DONE".
  */
+#include "../game/world/blast.h"
 #include "hero_voice.h"
 #include "platform.h"
 #include "gfx_gl.h"
@@ -229,6 +230,7 @@ static void options_file(void)
     }
     plat_log(PLAT_LOG_INFO, "game.txt: %d words", k);
     option(tok, k);
+    rate_fix = !getenv("LOTR_XBOX_RATES");   /* (falls and blast damage by time, not by frames: blast.h) */
 #ifdef __vita__
     { extern void plat_vita_watch(void); plat_vita_watch(); }   /* (tests, LOTR_WATCH=1: where a run stops) */
 #endif
@@ -1476,6 +1478,7 @@ int main(int argc, char **argv)
         int k = 0;
         for (int i = first; i < argc && k < 64; i++) tok[k++] = argv[i][0] == '-' ? argv[i] + 1 : argv[i];
         option(tok, k);
+    rate_fix = !getenv("LOTR_XBOX_RATES");   /* (falls and blast damage by time, not by frames: blast.h) */
         static char saves[600];
         if (opt.saves[0]) snprintf(saves, sizeof saves, "%s", opt.saves);
         else snprintf(saves, sizeof saves, "%s/../lotr-saves", root);

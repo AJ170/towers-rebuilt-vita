@@ -11,6 +11,8 @@
 #include "blast.h"
 #include "gamedb.h"
 
+#include <stdlib.h>
+#include "../../platform/platform.h"
 #include <math.h>
 #include <string.h>
 
@@ -159,9 +161,26 @@ int blast_apply_to_pos(Obj *obj, const float pos[4], float *pressure, float push
     return hit;
 }
 
+int rate_fix, blast_due = 1, blast_takes;
+float blast_taken;
 void blast_manager_update(float dt)                                          /* 0x87e00 */
 {
     BlastManager *m = &blast_manager;
+    /* (the port's: blast_due, blast.h) */
+    static float since, log_t;
+    static int log_on = -1;
+    if (log_on < 0) log_on = getenv("LOTR_BLAST_LOG") != NULL;
+    log_t += dt;
+    if (log_on && log_t >= 10.0f) {      /* (tests) */
+        plat_log(PLAT_LOG_INFO, "BLAST damage taken in %.1f s: %.0f in %d takes", (double)log_t, (double)blast_taken, blast_takes);
+        log_t = 0.0f; blast_taken = 0.0f; blast_takes = 0;
+    }
+    blast_due = 1;
+    if (rate_fix) {
+        since += dt;
+        if (since < 1.0f / 30.0f - 0.0015f) blast_due = 0;
+        else { since -= 1.0f / 30.0f; if (since > 1.0f / 30.0f) since = 0.0f; }
+    }
     for (int k = 0; k < m->nactive;) {
         int i = m->active[k];
         blast_update(&m->pool[i], dt);

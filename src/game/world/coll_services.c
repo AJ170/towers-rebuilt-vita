@@ -34,6 +34,7 @@
  * 0x80008b, triangle flag 4 ignored) -> brain input 0x1e.
  */
 #include "service.h"
+#include "blast.h"
 #include "brain.h"
 #include "collision.h"
 #include "controller.h"
@@ -128,7 +129,13 @@ void obj2world_handle(Service *s, Request *r)                                /* 
     uint32_t type_mask = r->u.obj2world.type_mask;
     o->grav = (float)((D)o->grav - (D)dt * 0.3f);
     if (o->grav < -1.0f) o->grav = -1.0f;
-    D fs = (D)o->fall_speed + o->grav;
+    /* (the port's, with rate_fix: the Xbox added the fall's acceleration once a frame whatever the frame's length - at 60 frames
+       a second everything fell twice as hard as at its own 30; and it dropped any move under 0.01 a frame. Both now by the frame's
+       length, the Xbox's own at 30. Found by TooTawersRecomp, its "falling at any frame rate".) */
+    D step = 1.0;
+    if (rate_fix) { step = (D)dt * 30.0; if (step > 0.999 && step < 1.001) step = 1.0; }
+    float least = step < 1.0 ? (float)(0.01 * step) : 0.01f;
+    D fs = (D)o->fall_speed + o->grav * step;
     o->fall_speed = (float)fs;
     if (fs < -2.0f) o->fall_speed = -2.0f;
 
@@ -137,7 +144,7 @@ void obj2world_handle(Service *s, Request *r)                                /* 
     if (!good || twc) {
         float d[4] = { C[0] - P[0], C[1] - P[1], C[2] - P[2], 1.0f - P[3] };
         a.flags &= ~1u;
-        for (int iter = 0; w && len3(d) >= 0.01f; iter++) {
+        for (int iter = 0; w && len3(d) >= least; iter++) {
             rad = o->pivot_height;
             float end[4] = { d[0] + P[0], d[1] + P[1], d[2] + P[2], d[3] + P[3] };
             float start[4] = { P[0], P[1], P[2], P[3] }, dir[4] = { d[0], d[1], d[2], d[3] };

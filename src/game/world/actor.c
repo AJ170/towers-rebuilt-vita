@@ -440,7 +440,8 @@ void actor_update(Obj *o, float dt)
         float pressure = 0.0f, damage = 0.0f, push[4], hit[4];
         static const int32_t types[] = { 9, 10, -1 };
         int hurt = blast_apply_to_pos(o, p, &pressure, push, &damage, hit, types);
-        if (0.0f < damage) {
+        if (0.0f < damage && blast_due) {
+            blast_taken += damage; blast_takes++;
             int dramatic = hurt && o->type != 2 && o != world.player && !(o->flags100 & 4);
             if (!dramatic) actor_struck_by_explosion(o, (int)damage, pressure, push);
             else actor_struck_by_explosion_launch(o, push, hit);

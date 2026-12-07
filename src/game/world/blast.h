@@ -66,6 +66,12 @@ void blast_create(int type, const float pos[4], Obj *owner);     /* createBlast 
 /* every active blast's pressure, push (w starts at 1) and damage at pos, summed. If `types`
  * (a list ending in -1) holds the type of a blast that hurts, its centre goes to hit_pos and
  * 1 is returned */
+/* (the port's) The Xbox takes a blast's or a fire's damage (blast_apply_to_pos) in every frame of the time it lasts: at 60 frames
+ * a second twice what its own 30 gave (TooTawersRecomp's find: a gate fell to the catapults ten times as fast at 300). With
+ * rate_fix set the damage is taken only in the frames blast_due is set: once in each 1/30 s of the game's time. rate_fix also
+ * scales the fall's acceleration (obj2world_handle). Off (0) where nothing sets it: the tests compare with the Xbox as it is. */
+extern int rate_fix, blast_due, blast_takes;
+extern float blast_taken;      /* (tests, LOTR_BLAST_LOG: the damage taken and how often) */
 int blast_apply_to_pos(Obj *obj, const float pos[4], float *pressure, float push[4],
                        float *damage, float hit_pos[4], const int32_t *types);   /* 0x87b80 */
 void blast_manager_update(float dt);                             /* 0x87e00 */
