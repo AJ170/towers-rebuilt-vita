@@ -37,6 +37,7 @@
 #include "world/projectile.h"
 #include "world/heroes.h"
 #include "player/second.h"
+#include "player/versus.h"
 #include "world/prop.h"
 #include "world/pickup.h"
 #include "world/sound.h"
@@ -1410,6 +1411,48 @@ static void cine_connect(void)
 
 /* ---- the 2D layer ------------------------------------------------------------------------- */
 
+/* Versus: the second player's health sword, the first's mirrored at the right edge with his health, as TooTawersRecomp's */
+static void versus_sword(const HudSprite *s, int n)
+{
+    int most = 1, hp = versus_health(1, &most), up = hud_num_hp_upgrades();
+    int len = 181 + (up ? 0x1c + (up - 1) * 0x1b : 0), w = most > 0 ? (int)((float)len * (float)hp / (float)most) : 0;
+    if (w < 0) w = 0;
+    if (w > len) w = len;
+    HudSprite m[48];
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        if (s[i].type == HUD_TEXT || i == 23) continue;         /* (23: the first's flash when he is hurt) */
+        HudSprite *o = &m[k++];
+        *o = s[i];
+        if (i == 7 || i == 8) o->w = w > 181 ? 181 : w;
+        if (i == 8) o->argb = 0xff00c747u;
+        if (i == 7) o->argb = 0xff00048bu;
+        if (i == 9) o->w = w > 181 ? w - 181 : 0;
+        o->x = 640 - o->x;                                      /* (a box of negative width: the picture turned round) */
+        o->w = -o->w;
+    }
+    hud_gl_shift_all(screen2d_width() - 640.0f);
+    hud_gl_draw(m, k);
+}
+
+/* Versus (co-op too): "P1" and "P2" over the two heroes' heads */
+static void hero_marks(void)
+{
+    const float *vp = view_job.vp;
+    for (int i = 0; i < 2; i++) {
+        const Obj *o = i ? second_hero : second_first();
+        if (!o) continue;
+        const float tall = 6.0f * (V.gst[i].on ? V.gst[i].size * V.gst[i].shrunk : 1.0f);      /* (a man's height, as drawn) */
+        const float x = o->pos.x, y = o->pos.y, z = o->pos.z + tall;
+        float c[4];
+        for (int k = 0; k < 4; k++) c[k] = vp[k] * x + vp[4 + k] * y + vp[8 + k] * z + vp[12 + k];
+        if (c[3] < 0.5f) continue;
+        float sx = (c[0] / c[3] * 0.5f + 0.5f) * screen2d_width(), sy = (0.5f - c[1] / c[3] * 0.5f) * 480.0f;
+        if (sy < 34.0f) sy = 34.0f;
+        hud_gl_text(1, i ? "P2" : "P1", sx - 30.0f, sy - 32.0f, 60.0f, 32.0f, 0, 4, i ? 0xff5050f0u : 0xfff0b040u, 1);
+    }
+}
+
 /* 0xCF450: the records of the elements that are on, in order (ClHud keeps them, src/game/hud) */
 static void hud_records(void *ctx)
 {
@@ -1444,8 +1487,10 @@ static void hud_records(void *ctx)
         hud_gl_shift_all(mid < 640.0f / 3 ? 0 : mid > 1280.0f / 3 ? extra : extra * 0.5f);
         hud_gl_draw(s, e == HUD_PLAYER ? n - 3 : n);
         if (e == HUD_PLAYER) { hud_gl_shift_all(extra); hud_gl_draw(s + n - 3, 3); }
+        if (e == HUD_PLAYER && versus_on && second_hero) versus_sword(s, n - 3);
         hud_gl_shift_all(-10000.0f);
     }
+    if (versus_on && second_hero) hero_marks();
 }
 
 /* the pause and death menus: the game's dialog (0xC9B60), over the darkened picture (0x7C340: black, half) or over the

@@ -762,17 +762,11 @@ static void versus_draw(int w, int h)
     if (!versus_on || !second_hero) return;
     screen2d_begin(w, h);
     float sw = screen2d_width();
-    int most = 1, hp = versus_health(1, &most);
-    float bw = 180.0f, x = sw - 30.0f - bw, f = most > 0 ? (float)hp / (float)most : 0.0f;
-    if (f < 0.0f) f = 0.0f;
-    if (f > 1.0f) f = 1.0f;
-    screen2d_rect(x - 2.0f, 58.0f, bw + 4.0f, 14.0f, 0, 0, 0, 170);
-    screen2d_rect(x + bw * (1.0f - f), 60.0f, bw * f, 10.0f, 90, 200, 40, 255);
     char t[16];
     snprintf(t, sizeof t, "%d", versus_wins(0));
     hud_gl_text(1, t, 40.0f, 96.0f, 60.0f, 30.0f, 0, 1, 0xffffffffu, 1);
     snprintf(t, sizeof t, "%d", versus_wins(1));
-    hud_gl_text(1, t, sw - 100.0f, 78.0f, 60.0f, 30.0f, 2, 1, 0xffffffffu, 1);
+    hud_gl_text(1, t, sw - 100.0f, 96.0f, 60.0f, 30.0f, 2, 1, 0xffffffffu, 1);
     const char *b = versus_banner();
     if (b) hud_gl_text(1, b, 0.0f, 170.0f, sw, 60.0f, 0, 0, 0xff90e8ffu, 1);
     screen2d_end();
@@ -1723,7 +1717,10 @@ int main(int argc, char **argv)
             /* (tests: LOTR_MENU_PRESS, the same counted from the program's start: for the menus) */
             s = getenv("LOTR_MENU_PRESS");
             for (int f, n; s && sscanf(s, "%d:%*x%n", &f, &n) == 1; s = s[n] == ',' ? s + n + 1 : NULL)
-                if (frame >= f && frame < f + 4) pad.held |= (uint32_t)strtoul(strchr(s, ':') + 1, NULL, 16);
+                if (frame >= f && frame < f + 4) {
+                    pad.held |= (uint32_t)strtoul(strchr(s, ':') + 1, NULL, 16);
+                    if (frame == f) plat_log(PLAT_LOG_INFO, "menu press at frame %d: %lx", f, strtoul(strchr(s, ':') + 1, NULL, 16));
+                }
         }
         if (opt.max_frames > 0 && frame >= opt.max_frames) break;
         uint64_t now = plat_ticks_us();
