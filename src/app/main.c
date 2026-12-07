@@ -815,34 +815,41 @@ static void versus_draw(int w, int h)
         snprintf(t, sizeof t, "%d", versus_wins(1));
         hud_gl_text(1, t, sw - 100.0f, 96.0f, 60.0f, 30.0f, 2, 1, 0xffffffffu, 1);
     } else for (int p = 0; p < np; p++) {               /* each for himself: a row of them along the top */
-        snprintf(t, sizeof t, "P%d  %d", p + 1, versus_wins(p));
-        hud_gl_text(1, t, sw * 0.5f - 40.0f * (float)np + 80.0f * (float)p, 60.0f, 80.0f, 30.0f, 0, 1, pc[p], 1);
+        const float px = sw * 0.5f - 40.0f * (float)np + 80.0f * (float)p;     /* (the name and the number apart: a language's own font
+                                                                                   may give a space no width) */
+        snprintf(t, sizeof t, "P%d", p + 1);
+        hud_gl_text(1, t, px, 60.0f, 44.0f, 30.0f, 2, 1, pc[p], 1);
+        snprintf(t, sizeof t, "%d", versus_wins(p));
+        hud_gl_text(1, t, px + 52.0f, 60.0f, 28.0f, 30.0f, 1, 1, pc[p], 1);
     }
-    const char *b = versus_banner();
-    if (b) hud_gl_text(1, b, 0.0f, 170.0f, sw, 60.0f, 0, 0, 0xff90e8ffu, 1);
+    int num[3], nums = 0;
+    const char *b = versus_banner(num, &nums);
+    if (b) hud_gl_text_port(1, b, num, nums, 0.0f, 170.0f, sw, 60.0f, 0, 0, 0xff90e8ffu, 1);
     const VersusResults *r = versus_results();
     if (r) {                                            /* the match's results: a row a number, a column a player */
         const float colw = np > 2 ? 70.0f : 110.0f, x0 = sw * 0.5f - 230.0f;
         float cx[4];
         for (int p = 0; p < 4; p++) cx[p] = sw * 0.5f + 240.0f - colw * (float)(np - p) - 10.0f;
         screen2d_rect(x0 - 20.0f, 96.0f, 500.0f, 290.0f, 0, 0, 0, 190);
-        snprintf(t, sizeof t, "%s WINS", versus_side_name(r->winner));
-        hud_gl_text(1, t, x0 - 20.0f, 104.0f, 500.0f, 36.0f, 0, 0, 0xff90e8ffu, 1);
-        static const char *const row[4] = { "Rounds won", "Damage dealt", "Blows landed", "Hardest blow" };
+        b = versus_won_line(num, &nums);
+        hud_gl_text_port(1, b, num, nums, x0 - 20.0f, 104.0f, 500.0f, 36.0f, 0, 0, 0xff90e8ffu, 1);
+        static const char *const row[4] = { "ROUNDS WON", "DAMAGE DEALT", "HITS LANDED", "BIGGEST HIT" };      /* (as the language packs have them) */
         const int *val[4] = { r->rounds, r->damage, r->blows, r->hardest };
         for (int p = 0; p < np; p++) { snprintf(t, sizeof t, "P%d", p + 1); hud_gl_text(1, t, cx[p], 150.0f, colw, 30.0f, 2, 0, r->teams ? (p & 1 ? 0xff5050f0u : 0xff40a0f0u) : pc[p], 1); }
         for (int k = 0; k < 4; k++) {
             float y = 184.0f + 32.0f * (float)k;
-            hud_gl_text(1, row[k], x0, y, 240.0f, 30.0f, 1, 0, 0xffd0d0d0u, 1);
+            hud_gl_text_port(1, row[k], NULL, 0, x0, y, 240.0f, 30.0f, 1, 0, 0xffd0d0d0u, 1);
             for (int p = 0; p < np; p++) {
                 snprintf(t, sizeof t, "%d", val[k][p]);
                 hud_gl_text(1, t, cx[p], y, colw, 30.0f, 2, 0, 0xffffffffu, 1);
             }
         }
         snprintf(t, sizeof t, "%d:%02d", (int)r->time / 60, (int)r->time % 60);
-        hud_gl_text(1, "Time fought", x0, 312.0f, 240.0f, 30.0f, 1, 0, 0xffd0d0d0u, 1);
-        hud_gl_text(1, t, cx[np - 1], 312.0f, colw, 30.0f, 2, 0, 0xffffffffu, 1);
-        hud_gl_text(1, "Press a button", x0 - 20.0f, 350.0f, 500.0f, 30.0f, 0, 0, 0xffa0a0a0u, 1);
+        if (!lang_chosen()) {                           /* (no language pack has these two lines: there the time alone, in the middle) */
+            hud_gl_text(1, "Time fought", x0, 312.0f, 240.0f, 30.0f, 1, 0, 0xffd0d0d0u, 1);
+            hud_gl_text(1, t, cx[np - 1], 312.0f, colw, 30.0f, 2, 0, 0xffffffffu, 1);
+            hud_gl_text(1, "Press a button", x0 - 20.0f, 350.0f, 500.0f, 30.0f, 0, 0, 0xffa0a0a0u, 1);
+        } else hud_gl_text(1, t, x0 - 20.0f, 330.0f, 500.0f, 30.0f, 0, 0, 0xffffffffu, 1);
         static uint32_t before;
         if (pad.held & ~before & 0xf00fu) versus_results_done();
         before = pad.held;

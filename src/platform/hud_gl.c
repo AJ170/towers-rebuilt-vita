@@ -1,6 +1,7 @@
 /* The game's HUD: see hud_gl.h. */
 #include "hud_gl.h"
 #include "lang.h"
+#include <stdio.h>
 #include "game_tables.h"
 #include "screen2d_gl.h"
 #include "gfx_gl.h"
@@ -737,6 +738,29 @@ void hud_gl_text(int font, const char *text, float x, float y, float w, float h,
     to_u16(text, t, 256);
     if (shadow)   /* the HUD's text records: black at the colour's alpha, 1 unit right and down */
         hud_gl_text_box(font, t, x + 1, y + 1, w, h, halign, valign, 1, argb & 0xff000000u);
+    hud_gl_text_box(font, t, x, y, w, h, halign, valign, 1, argb);
+}
+
+/* One of the port's own lines in the language chosen: `english` as a language pack has it among its "P:" words, {1} to {9}
+   standing for the numbers given (a line no pack has stays English). */
+void hud_gl_text_port(int font, const char *english, const int *num, int count, float x, float y, float w, float h, int halign,
+                      int valign, uint32_t argb, int shadow)
+{
+    uint16_t e[128], t[256];
+    const char *word = lang_word(english);
+    to_u16(word, e, 128);
+    const uint16_t *s = word == english ? lang_text(e) : e;
+    int n = 0;
+    for (; *s && n < 240; s++) {
+        if (s[0] == '{' && s[1] >= '1' && s[1] <= '9' && s[2] == '}' && s[1] - '1' < count) {
+            char d[16];
+            snprintf(d, sizeof d, "%d", num[s[1] - '1']);
+            for (const char *c = d; *c; c++) t[n++] = (uint16_t)(unsigned char)*c;
+            s += 2;
+        } else t[n++] = *s;
+    }
+    t[n] = 0;
+    if (shadow) hud_gl_text_box(font, t, x + 1, y + 1, w, h, halign, valign, 1, argb & 0xff000000u);
     hud_gl_text_box(font, t, x, y, w, h, halign, valign, 1, argb);
 }
 

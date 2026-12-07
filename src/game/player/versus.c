@@ -182,25 +182,38 @@ const char *versus_side_name(int side)
     return text;
 }
 
-const char *versus_banner(void)
+/* who won the match, as a pack's line: the two sides' rounds, or with more sides the winner's */
+const char *versus_won_line(int num[3], int *count)
 {
-    static char text[48];
+    const int w = vs.winner < 0 ? 0 : vs.winner;
+    num[0] = w + 1; num[1] = vs.wins[w];
+    if (versus_teams() > 2) { *count = 2; return "PLAYER {1} WINS  {2}"; }
+    num[2] = vs.wins[w ^ 1];
+    *count = 3;
+    return versus_kind == VERSUS_TEAMS ? "TEAM {1} WINS  {2} - {3}" : "PLAYER {1} WINS  {2} - {3}";
+}
+
+/* the banner: a line as the language packs have it (TooTawersRecomp's words) and its numbers; NULL none */
+const char *versus_banner(int num[3], int *count)
+{
+    const int teams = versus_kind == VERSUS_TEAMS, w = vs.winner;
+    *count = 0;
     switch (vs.state) {
     case VS_COUNT:
-        if (vs.t < 1.2f) snprintf(text, sizeof text, "ROUND %d", vs.round);
-        else if (vs.t < 4.2f) snprintf(text, sizeof text, "%d", 3 - (int)((vs.t - 1.2f)));
-        else return NULL;
-        return text;
+        if (vs.t >= 4.2f) return NULL;
+        *count = 1;
+        if (vs.t < 1.2f) { num[0] = vs.round; return "ROUND {1}"; }
+        num[0] = 3 - (int)(vs.t - 1.2f);
+        return "{1}";
     case VS_FIGHT: return vs.t < 1.0f ? "FIGHT!" : NULL;
     case VS_ROUND_END:
         if (vs.t < 0.8f) return NULL;
-        if (vs.winner < 0) return "DRAW";
-        snprintf(text, sizeof text, "%s %s THE ROUND", versus_side_name(vs.winner), versus_kind == VERSUS_TEAMS ? "WINS" : "WINS");
-        return text;
+        if (w < 0) { *count = 1; num[0] = vs.round; return "ROUND {1}: A DRAW"; }
+        *count = 2; num[0] = w + 1; num[1] = vs.round;
+        return teams ? "TEAM {1} WINS ROUND {2}" : "PLAYER {1} WINS ROUND {2}";
     case VS_MATCH_END:
-        if (vs.t < 0.8f || vs.t >= 2.5f) return NULL;       /* (then the results) */
-        snprintf(text, sizeof text, "%s WINS", versus_side_name(vs.winner));
-        return text;
+        if (vs.t < 0.8f || vs.t >= 2.5f || w < 0) return NULL;       /* (then the results) */
+        return versus_won_line(num, count);
     }
     return NULL;
 }
@@ -431,6 +444,7 @@ void versus_frame(float dt)
         }
         vs.health = versus_health_most();
         vs.need = versus_rounds > 0 ? versus_rounds : 3;
+        if (getenv("LOTR_VS_ROUNDS")) vs.need = atoi(getenv("LOTR_VS_ROUNDS"));         /* (tests: a shorter match) */
         vs.round = 1;
         round_begin();
     }

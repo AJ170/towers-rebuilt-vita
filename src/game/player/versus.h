@@ -34,7 +34,8 @@ int versus_teams(void);
 int versus_mates(const Obj *from, const Obj *to);      /* a blow from one to the other does not land: team-mates */
 const char *versus_side_name(int side);         /* "PLAYER 2", "RED TEAM" */
 /* for the screen: the words in the middle (NULL none), a player's rounds won, his health and its most */
-const char *versus_banner(void);
+const char *versus_banner(int num[3], int *count);      /* a language pack's line and its numbers */
+const char *versus_won_line(int num[3], int *count);
 int versus_wins(int player);
 int versus_health(int player, int *most);
 /* the match's numbers, for its results (NULL until its last words have been up a while): the winner, and each player's rounds

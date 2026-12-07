@@ -134,6 +134,9 @@ void hud_gl_text_box(int font, const uint16_t *text, float x, float y, float w, 
 void hud_gl_text(int font, const char *text, float x, float y, float w, float h, int halign, int valign,
                  uint32_t argb, int shadow);
 /* Width of a text in a font (640 x 480 units). */
+/* one of the port's own lines in the language chosen (a pack's "P:" words), {1}..{9} the numbers given */
+void hud_gl_text_port(int font, const char *english, const int *num, int count, float x, float y, float w, float h, int halign,
+                      int valign, uint32_t argb, int shadow);
 float hud_gl_text_width(int font, const char *text);
 float hud_gl_text_width_w(int font, const uint16_t *text);
 

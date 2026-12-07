@@ -429,7 +429,7 @@ static void mm_languages(const FeMainMenu *m)
    between arrows */
 static void mm_versus(const FeMainMenu *m)
 {
-    static const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Player 3:", "Player 4:", "Arena:", "Rounds to win:", "Player 2 is:" };
+    const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Player 3:", "Player 4:", "Arena:", "Rounds to win:", lang_chosen() ? "P2 Device:" : "Player 2 is:" };   /* (the packs' word for the row) */
     uint16_t t[48], first[16], who[16], p1n[32], p2n[32], p3n[32], p4n[32];
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
     const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0 - 4));
@@ -444,8 +444,13 @@ static void mm_versus(const FeMainMenu *m)
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
                                         ascii16(who, 16, p2[fe_versus.p2 % 3]) };
     uint16_t mode[24];
-    static const char *const modes[FE_VS_MODES] = { "Deathmatch", "Troll Battle", "Team Deathmatch", "Free-for-all (3)", "Free-for-all (4)" };
+    static const char *const modes[FE_VS_MODES] = { "Deathmatch", "Troll Battle", "Team Deathmatch", "Free-for-all", "Free-for-all" };
     choice[VS_ROW_MODE] = ascii16(mode, 24, modes[fe_versus.mode % FE_VS_MODES]);
+    if (fe_versus.mode >= 3) {                          /* (how many: after the word) */
+        int k = 0;
+        while (mode[k] && k < 19) k++;
+        mode[k++] = ' '; mode[k++] = '('; mode[k++] = (uint16_t)(fe_versus.mode == 3 ? '3' : '4'); mode[k++] = ')'; mode[k] = 0;
+    }
     const int big = mm[8].font, small = mm[3].font;
     const float mid = 320.0f;
     hud_gl_text_box(big, ascii16(t, 48, "Versus"), mid - 200, 34, 400, 30, 0, 0, 0, 0xffb9c6d8u);
@@ -465,7 +470,7 @@ static void mm_versus(const FeMainMenu *m)
    between arrows */
 static void mm_coop(const FeMainMenu *m)
 {
-    static const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player 2:", "Player Icons:", "Camera Zoom:", "Player 2 is:" };
+    const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player 2:", "Player Icons:", "Camera Zoom:", lang_chosen() ? "P2 Device:" : "Player 2 is:" };
     static const char *const diff[4] = { "Easy", "Normal", "Hard", "Impossible" }, *const zoom[3] = { "Off", "Normal", "Wide" };
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     const char *choice[CO_ROWS] = { NULL, NULL, "2", diff[fe_coop.difficulty & 3], fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : "As player 1", fe_coop.icons ? "On" : "Off",
