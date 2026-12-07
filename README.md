@@ -122,7 +122,9 @@ run `cmake --build build/vita` again:
 - **The manual** (46 pages for the Vita's screen behind the LiveArea's Manual button, laid out
   after the game's printed manual; its pictures are stills from your disc and the game's own
   screens): `bash tools/vita_manual_shots.sh` (needs the PC build), then
-  `python tools/vita_manual.py build/vita/sce_sys`.
+  `python tools/vita_manual.py build/vita/sce_sys`. The control pages draw a plain Vita; with a
+  picture of your own at `build/vita/manual_shots/vita.png` they show that instead
+  (`python tools/vita_manual_device.py GUIDE.png` cuts one from a labelled controller guide picture).
 - **The port's own pictures instead** (as in the download, nothing from the game):
   `python tools/release_art.py build/release_art`, copy `build/release_art/sce_sys` into
   `build/vita/`, then `python tools/vita_trophies.py build/vita/sce_sys --plain build/release_art/trophy`.

@@ -301,35 +301,82 @@ def page(number, p):
 
 
 # ---- the Vita, drawn, with its parts named ----
+def device_photo(im, d, at):
+    """the user's own picture of the Vita (tools/vita_manual_device.py), with the game on its screen; fills at with the places the
+    labels point to and returns True, or returns False when there is no such picture"""
+    p = os.path.join(SHOTS or "", "vita.png")
+    if not (SHOTS and os.path.exists(p)):
+        return False
+    pic = Image.open(p).convert("RGBA")
+    w = 452
+    k = w / pic.width
+    pic = pic.resize((w, round(pic.height * k)), Image.LANCZOS)
+    x0, y0 = (W - w) // 2, 170
+    shade = Image.new("RGBA", pic.size, (120, 96, 60, 0))
+    shade.putalpha(pic.getchannel("A").point(lambda v: v * 0.55))
+    im.paste(shade, (x0 + 5, y0 + 7), shade.filter(ImageFilter.GaussianBlur(4)))
+    im.paste(pic, (x0, y0), pic)
+
+    def at_(x, y):
+        return (x0 + x * k, y0 + y * k)
+
+    s = shot("play")
+    if s:
+        (sx0, sy0), (sx1, sy1) = at_(148, 31), at_(587, 281)
+        im.paste(s.resize((round(sx1 - sx0), round(sy1 - sy0)), Image.LANCZOS), (round(sx0), round(sy0)))
+    spots = {"T": at_(661, 86), "O": at_(693, 117), "X": at_(661, 148), "S": at_(629, 117)}
+    for key, (cx, cy) in spots.items():
+        c = BUTTON[key]
+        d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), fill=(22, 22, 26))
+        if key == "X":
+            d.line((cx - 4, cy - 4, cx + 4, cy + 4), fill=c, width=2)
+            d.line((cx - 4, cy + 4, cx + 4, cy - 4), fill=c, width=2)
+        elif key == "O":
+            d.ellipse((cx - 5, cy - 5, cx + 5, cy + 5), outline=c, width=2)
+        elif key == "S":
+            d.rectangle((cx - 4, cy - 4, cx + 4, cy + 4), outline=c, width=2)
+        else:
+            d.polygon(((cx, cy - 6), (cx + 6, cy + 4), (cx - 6, cy + 4)), outline=c, width=2)
+    pad = at_(62, 112)
+    at.update({"L": at_(70, 12), "R": at_(663, 12), "DPAD": pad, "DOWN": (pad[0], pad[1] + 14), "LS": at_(84, 197), "RS": at_(645, 197),
+               "T": (spots["T"][0] + 7, spots["T"][1] - 8), "O": (spots["O"][0] + 11, spots["O"][1]),
+               "X": (spots["X"][0] + 8, spots["X"][1] + 8), "S": (spots["S"][0] - 2, spots["S"][1] + 11), "PS": at_(77, 268), "SELECT": at_(628, 270),
+               "START": at_(668, 270), "SCREEN": at_(366, 60), "BACK": at_(440, 325)})
+    return True
+
+
 def vita(labels_left, labels_right, note):
     def draw(im, d):
-        bx0, by0, bx1, by1 = 262, 170, 698, 384
-        d.rounded_rectangle((bx0 + 4, by0 + 6, bx1 + 4, by1 + 6), 100, fill=(150, 124, 84))
-        d.rounded_rectangle((bx0, by0, bx1, by1), 100, fill=(28, 28, 34), outline=(90, 90, 98), width=3)
-        d.rounded_rectangle((bx0 + 104, by0 + 24, bx1 - 104, by1 - 24), 6, fill=(14, 34, 30), outline=(70, 70, 76), width=2)
-        s = shot("play")
-        if s:
-            im.paste(s.resize((bx1 - bx0 - 212, by1 - by0 - 52), Image.LANCZOS), (bx0 + 106, by0 + 26))
-        d.rounded_rectangle((bx0 + 20, by0 - 12, bx0 + 108, by0 + 4), 6, fill=(62, 62, 70))
-        d.rounded_rectangle((bx1 - 108, by0 - 12, bx1 - 20, by0 + 4), 6, fill=(62, 62, 70))
-        px, py = bx0 + 54, by0 + 76
-        d.rectangle((px - 9, py - 26, px + 9, py + 26), fill=(78, 78, 86))
-        d.rectangle((px - 26, py - 9, px + 26, py + 9), fill=(78, 78, 86))
-        lsx, lsy, rsx, rsy = bx0 + 66, by0 + 150, bx1 - 66, by0 + 150
-        for sx, sy in ((lsx, lsy), (rsx, rsy)):
-            d.ellipse((sx - 19, sy - 19, sx + 19, sy + 19), fill=(54, 54, 60), outline=(120, 120, 128), width=2)
-        fx, fy = bx1 - 54, by0 + 76
-        spots = {"T": (fx, fy - 24), "O": (fx + 24, fy), "X": (fx, fy + 24), "S": (fx - 24, fy)}
-        for k, (sx, sy) in spots.items():
-            draw_glyph(d, sx - 14, sy - 13, k)
-        psx, psy = bx0 + 44, by1 - 36
-        d.ellipse((psx - 7, psy - 7, psx + 7, psy + 7), fill=(60, 80, 130))
-        selx, stx, sy2 = bx1 - 62, bx1 - 40, by1 - 36
-        d.ellipse((selx - 6, sy2 - 6, selx + 6, sy2 + 6), fill=(110, 110, 118))
-        d.ellipse((stx - 6, sy2 - 6, stx + 6, sy2 + 6), fill=(110, 110, 118))
-        at = {"L": (bx0 + 60, by0 - 5), "R": (bx1 - 60, by0 - 5), "DPAD": (px, py), "DOWN": (px, py + 20), "LS": (lsx - 12, lsy), "RS": (rsx + 12, rsy),
-              "T": (fx + 6, fy - 28), "O": (fx + 32, fy), "X": (fx + 8, fy + 30), "S": (fx - 24, fy + 10), "PS": (psx, psy), "SELECT": (selx, sy2),
-              "START": (stx, sy2), "SCREEN": ((bx0 + bx1) / 2, by0 + 40), "BACK": ((bx0 + bx1) / 2 + 60, by1 - 8)}
+        if device_photo(im, d, at := {}):
+            pass
+        else:
+            bx0, by0, bx1, by1 = 262, 170, 698, 384
+            d.rounded_rectangle((bx0 + 4, by0 + 6, bx1 + 4, by1 + 6), 100, fill=(150, 124, 84))
+            d.rounded_rectangle((bx0, by0, bx1, by1), 100, fill=(28, 28, 34), outline=(90, 90, 98), width=3)
+            d.rounded_rectangle((bx0 + 104, by0 + 24, bx1 - 104, by1 - 24), 6, fill=(14, 34, 30), outline=(70, 70, 76), width=2)
+            s = shot("play")
+            if s:
+                im.paste(s.resize((bx1 - bx0 - 212, by1 - by0 - 52), Image.LANCZOS), (bx0 + 106, by0 + 26))
+            d.rounded_rectangle((bx0 + 20, by0 - 12, bx0 + 108, by0 + 4), 6, fill=(62, 62, 70))
+            d.rounded_rectangle((bx1 - 108, by0 - 12, bx1 - 20, by0 + 4), 6, fill=(62, 62, 70))
+            px, py = bx0 + 54, by0 + 76
+            d.rectangle((px - 9, py - 26, px + 9, py + 26), fill=(78, 78, 86))
+            d.rectangle((px - 26, py - 9, px + 26, py + 9), fill=(78, 78, 86))
+            lsx, lsy, rsx, rsy = bx0 + 66, by0 + 150, bx1 - 66, by0 + 150
+            for sx, sy in ((lsx, lsy), (rsx, rsy)):
+                d.ellipse((sx - 19, sy - 19, sx + 19, sy + 19), fill=(54, 54, 60), outline=(120, 120, 128), width=2)
+            fx, fy = bx1 - 54, by0 + 76
+            spots = {"T": (fx, fy - 24), "O": (fx + 24, fy), "X": (fx, fy + 24), "S": (fx - 24, fy)}
+            for k, (sx, sy) in spots.items():
+                draw_glyph(d, sx - 14, sy - 13, k)
+            psx, psy = bx0 + 44, by1 - 36
+            d.ellipse((psx - 7, psy - 7, psx + 7, psy + 7), fill=(60, 80, 130))
+            selx, stx, sy2 = bx1 - 62, bx1 - 40, by1 - 36
+            d.ellipse((selx - 6, sy2 - 6, selx + 6, sy2 + 6), fill=(110, 110, 118))
+            d.ellipse((stx - 6, sy2 - 6, stx + 6, sy2 + 6), fill=(110, 110, 118))
+            at.update({"L": (bx0 + 60, by0 - 5), "R": (bx1 - 60, by0 - 5), "DPAD": (px, py), "DOWN": (px, py + 20), "LS": (lsx - 12, lsy), "RS": (rsx + 12, rsy),
+                  "T": (fx + 6, fy - 28), "O": (fx + 32, fy), "X": (fx + 8, fy + 30), "S": (fx - 24, fy + 10), "PS": (psx, psy), "SELECT": (selx, sy2),
+                  "START": (stx, sy2), "SCREEN": ((bx0 + bx1) / 2, by0 + 40), "BACK": ((bx0 + bx1) / 2 + 60, by1 - 8)})
         colour = SECTION["start"]
         for right, ls in ((False, labels_left), (True, labels_right)):
             step = min(62, 400 / max(1, len(ls)))
@@ -342,7 +389,8 @@ def vita(labels_left, labels_right, note):
                 d.text((x0, y + 25), sub, font=F_SMALL, fill=INK)
                 ax, ay = at[key]
                 ex = tx - 6 if right else tx + 6
-                d.line((ex, y + 14, ax, ay), fill=EDGE, width=2)
+                d.line((ex, y + 14, ax, ay), fill=EDGE, width=4)
+                d.line((ex, y + 14, ax, ay), fill=(250, 236, 190), width=2)
                 d.ellipse((ax - 4, ay - 4, ax + 4, ay + 4), fill=(250, 236, 190), outline=EDGE)
                 y += step
         d.text(((W - F_ITAL.getlength(note)) / 2, 492), note, font=F_ITAL, fill=DIM)
