@@ -11,6 +11,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <vitaGL.h>
 #include <vitashark.h>
 
@@ -27,6 +28,7 @@ SceGxmProgram *__wrap_shark_compile_shader_extended(const char *src, uint32_t *s
     return __real_shark_compile_shader_extended(src, size, type, opt, math, precision, ints);
 }
 
+int             plat_msaa = 0;      /* samples a pixel wanted when the video starts (0: plain) */
 static int      g_ready;
 static uint32_t g_prev_buttons;
 
@@ -39,9 +41,13 @@ int plat_video_init(const char *title, int w, int h)
        so the result is logged, not treated as failure. */
     /* the physically contiguous memory (26 MB) is left alone: vitaGL never used it, and the films' decoder needs it
        (movie_vita.c). The last size is the system dialogs' (as vglInitExtended). */
+    /* smoothed edges: the screen's own samples (the last argument; the graphics chip keeps them in its tile memory and stores the
+       mixed picture: no more colour memory, 4 or 2 times the depth's). game.txt: LOTR_MSAA=4 / 2 / 0 */
+    const char *ms = getenv("LOTR_MSAA");
+    int samples = ms ? atoi(ms) : plat_msaa;
     GLboolean full = vglInitWithCustomThreshold(0x800000, SCREEN_W, SCREEN_H, 0x1000000, 0, 0x10000000, 0x8C6000,
-                                                SCE_GXM_MULTISAMPLE_NONE);
-    plat_log(PLAT_LOG_INFO, "vitaGL started%s", full ? "" : " (with smaller memory pools)");
+                                                samples >= 4 ? SCE_GXM_MULTISAMPLE_4X : samples >= 2 ? SCE_GXM_MULTISAMPLE_2X : SCE_GXM_MULTISAMPLE_NONE);
+    plat_log(PLAT_LOG_INFO, "vitaGL started%s, %d samples a pixel", full ? "" : " (with smaller memory pools)", samples >= 4 ? 4 : samples >= 2 ? 2 : 1);
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE);   /* the sticks too (plat_poll_pad) */
     sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START);
     g_ready = 1;
