@@ -981,6 +981,9 @@ static void play_film(const char *name)
     uint8_t *lines = fe_settings.subtitles ? film_subtitles(name, &subs) : NULL;
     float at = 0;
     uint32_t prev = 0xffffffffu;
+#ifdef __vita__
+    { extern int plat_keep_awake; plat_keep_awake = 1; }      /* (a film: nobody touches the buttons) */
+#endif
     for (int f = 0;; f++) {
         plat_poll_pad(&pad);
         uint32_t pressed = pad.held & ~prev;
@@ -1757,6 +1760,13 @@ int main(int argc, char **argv)
     uint64_t tlast = plat_ticks_us();
     int last_screen = fe_game.screen, frame = 0, logged_first_level = 0;
     for (;; frame++) {
+#ifdef __vita__
+        {   /* (a level, a film, the tests' own play: the system is not to dim and suspend; the menus: its own timer) */
+            extern int plat_keep_awake;
+            plat_keep_awake = fe_game.screen == FE_PLAY || auto_now() || getenv("LOTR_MENU_PRESS") || getenv("LOTR_AWAKE");
+            if (getenv("LOTR_NO_AWAKE")) plat_keep_awake = 0;       /* (tests: as it was) */
+        }
+#endif
         plat_crumb("the pad");
         plat_poll_pad(&pad);
         plat_crumb("the pad read");

@@ -25,7 +25,9 @@
 void gfx_gl_begin_frame(int fb_w, int fb_h, float r, float g, float b)
 {
     glViewport(0, 0, fb_w, fb_h);
-    glDisable(GL_SCISSOR_TEST);
+#ifndef __vita__
+    glDisable(GL_SCISSOR_TEST);     /* (never on in this program; vitaGL draws a mask over the whole screen after every switch of it, also one that changes nothing) */
+#endif
     glClearColor(r, g, b, 1.0f);
     glClearDepth(1.0);
     glDepthMask(GL_TRUE);

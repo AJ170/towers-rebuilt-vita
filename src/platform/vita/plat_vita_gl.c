@@ -5,6 +5,7 @@
 #include "platform.h"
 
 #include <psp2/kernel/sysmem.h>
+#include <psp2/kernel/processmgr.h>
 #include <psp2/ctrl.h>
 #include <psp2/touch.h>
 #include <malloc.h>
@@ -28,6 +29,7 @@ SceGxmProgram *__wrap_shark_compile_shader_extended(const char *src, uint32_t *s
     return __real_shark_compile_shader_extended(src, size, type, opt, math, precision, ints);
 }
 
+int             plat_keep_awake = 1;    /* tell the system each frame that the game is in use (main.c: off in the menus) */
 int             plat_msaa = 0;      /* samples a pixel wanted when the video starts (0: plain) */
 static int      g_ready;
 static uint32_t g_prev_buttons;
@@ -84,6 +86,9 @@ void plat_video_present(void)
 {
     extern void plat_vita_events(void);
     plat_vita_events();
+    /* the system's idle timer counts the buttons only: without this a film, or a level nobody touches, ends in the system
+       dimming the screen and suspending the game (the "freeze" of the tests' own play: the picture stays, the game's clock stops) */
+    if (plat_keep_awake) sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
     plat_crumb(vita_common_dialog_on ? "the swap (a system dialog up)" : "the swap");
     vglSwapBuffers(vita_common_dialog_on ? GL_TRUE : GL_FALSE);    /* (GL_TRUE: the system draws its dialog) */
     plat_crumb("the swap done");
