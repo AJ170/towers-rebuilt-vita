@@ -61,7 +61,7 @@ typedef struct { uint32_t off, len; int ch, rate; } StreamWave;
 typedef struct { char name[40]; int wave, again; } StreamName;
 
 static Wave *waves;
-static int nwaves;
+static int nwaves, nown;   /* nown: the bank's own, before the borrowed ones */
 static StreamWave *swaves;
 static int nswaves;
 static StreamName *snames;
@@ -143,43 +143,96 @@ static void free_banks(void)
     nwaves = nswaves = nsnames = 0;
 }
 
-static int load_effects(const char *lv)
+/* an effects bank's file, checked: its wave count and where its data begins (the data offsets count from the data block at the
+   end of the file); NULL = not one */
+static uint8_t *bank_file(const char *lv, size_t *size, int *n, size_t *base)
 {
     char p[96];
     snprintf(p, sizeof p, "xbox/SOUND/WB_%s.xwb", lv);
-    size_t size = 0;
-    uint8_t *d = (uint8_t *)plat_file_load(p, &size);
-    if (!d) return -1;
-    if (size < 0x50 || memcmp(d, "WBND", 4) != 0 || rd32(d + 4) != 1) { plat_free(d); return -1; }
-    int n = (int)rd32(d + 12);
-    if (n <= 0 || 0x50 + (size_t)n * 20 > size) { plat_free(d); return -1; }
-    /* the data offsets count from the data block at the end of the file */
+    uint8_t *d = (uint8_t *)plat_file_load(p, size);
+    if (!d) return NULL;
+    if (*size < 0x50 || memcmp(d, "WBND", 4) != 0 || rd32(d + 4) != 1) { plat_free(d); return NULL; }
+    *n = (int)rd32(d + 12);
+    if (*n <= 0 || 0x50 + (size_t)*n * 20 > *size) { plat_free(d); return NULL; }
     uint32_t end = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < *n; i++) {
         const uint8_t *e = d + 0x50 + 20 * i;
         if (rd32(e + 4) + rd32(e + 8) > end) end = rd32(e + 4) + rd32(e + 8);
     }
-    size_t base = size - end;
-    waves = (Wave *)calloc((size_t)n, sizeof *waves);
-    nwaves = n;
-    for (int i = 0; waves && i < n; i++) {
-        const uint8_t *e = d + 0x50 + 20 * i;
-        uint32_t fmt = rd32(e), off = rd32(e + 4), len = rd32(e + 8);
-        int ch = (fmt >> 1) & 7, rate = (int)(fmt >> 4);
-        if (!(fmt & 1) || ch < 1 || ch > 2 || base + off + len > size) continue;
-        int blocks = (int)(len / (36u * ch));
-        Wave *w = &waves[i];
-        w->pcm = (int16_t *)malloc((size_t)blocks * 65 * ch * sizeof(int16_t));
-        if (!w->pcm) continue;
-        for (int b = 0; b < blocks; b++) adpcm_block(d + base + off + (size_t)b * 36 * ch, ch, w->pcm + (size_t)b * 65 * ch);
-        w->frames = blocks * 65; w->ch = ch; w->rate = rate;
-        /* the loop region, in bytes of ADPCM data (e.g. 0 / 17424 of 17460: all but the last block) */
-        w->loop0 = (int)(rd32(e + 12) / (36u * ch)) * 65;
-        w->loopn = (int)(rd32(e + 16) / (36u * ch)) * 65;
-        if (w->loopn <= 0 || w->loop0 + w->loopn > w->frames) { w->loop0 = 0; w->loopn = w->frames; }
-    }
+    *base = *size - end;
+    return d;
+}
+
+/* wave i of a bank's file, decoded */
+static void bank_wave(const uint8_t *d, size_t size, size_t base, int i, Wave *w)
+{
+    const uint8_t *e = d + 0x50 + 20 * i;
+    uint32_t fmt = rd32(e), off = rd32(e + 4), len = rd32(e + 8);
+    int ch = (fmt >> 1) & 7, rate = (int)(fmt >> 4);
+    if (!(fmt & 1) || ch < 1 || ch > 2 || base + off + len > size) return;
+    int blocks = (int)(len / (36u * ch));
+    w->pcm = (int16_t *)malloc((size_t)blocks * 65 * ch * sizeof(int16_t));
+    if (!w->pcm) return;
+    for (int b = 0; b < blocks; b++) adpcm_block(d + base + off + (size_t)b * 36 * ch, ch, w->pcm + (size_t)b * 65 * ch);
+    w->frames = blocks * 65; w->ch = ch; w->rate = rate;
+    /* the loop region, in bytes of ADPCM data (e.g. 0 / 17424 of 17460: all but the last block) */
+    w->loop0 = (int)(rd32(e + 12) / (36u * ch)) * 65;
+    w->loopn = (int)(rd32(e + 16) / (36u * ch)) * 65;
+    if (w->loopn <= 0 || w->loop0 + w->loopn > w->frames) { w->loop0 = 0; w->loopn = w->frames; }
+}
+
+#define SND_BORROW 24   /* room after a bank's own waves for those taken from other banks (plat_sfx_borrow) */
+static int load_effects(const char *lv)
+{
+    size_t size = 0, base = 0;
+    int n = 0;
+    uint8_t *d = bank_file(lv, &size, &n, &base);
+    if (!d) return -1;
+    waves = (Wave *)calloc((size_t)n + SND_BORROW, sizeof *waves);
+    nwaves = waves ? n : 0;
+    nown = nwaves;
+    for (int i = 0; i < nwaves; i++) bank_wave(d, size, base, i, &waves[i]);
     plat_free(d);
     return 0;
+}
+
+/* Waves of another level's bank, added after the loaded bank's own (the extra heroes' voices): `index` their places in that bank,
+   `longest` seconds kept of each (the rest faded out; 0 = all). wave[i] = the number plat_sfx_play takes, -1 = not there. The
+   added waves go with the bank at the next plat_sound_level. Returns how many were added. */
+int plat_sfx_borrow(const char *bank, const int *index, const float *longest, int count, int *wave)
+{
+    size_t size = 0, base = 0;
+    int n = 0, got = 0;
+    for (int i = 0; i < count; i++) wave[i] = -1;
+    if (!waves) return 0;
+    uint8_t *d = bank_file(bank, &size, &n, &base);
+    if (!d) return 0;
+    for (int i = 0; i < count; i++) {
+        if (index[i] < 0 || index[i] >= n || nwaves >= nown + SND_BORROW) continue;
+        Wave w;
+        memset(&w, 0, sizeof w);
+        bank_wave(d, size, base, index[i], &w);
+        if (!w.pcm) continue;
+        int keep = longest && longest[i] > 0.0f ? (int)(longest[i] * (float)w.rate) : w.frames;
+        if (keep < w.frames) {
+            int fade = w.rate / 10;                       /* a tenth of a second */
+            if (fade > keep) fade = keep;
+            for (int f = 0; f < fade; f++)
+                for (int c = 0; c < w.ch; c++) {
+                    int16_t *s = &w.pcm[(size_t)(keep - fade + f) * w.ch + c];
+                    *s = (int16_t)((int)*s * (fade - f) / fade);
+                }
+            w.frames = keep;
+        }
+        w.loop0 = 0; w.loopn = w.frames;
+        lock();                                           /* (the mixer reads nothing past nwaves; the place is free) */
+        waves[nwaves] = w;
+        wave[i] = nwaves++;
+        unlock();
+        got++;
+    }
+    plat_free(d);
+    return got;
 }
 
 static int load_streams(const char *lv)

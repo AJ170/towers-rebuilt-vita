@@ -335,12 +335,14 @@ int sound_bank_set(const uint8_t *tbl, uint32_t len, int waves)
 
 /* 0xec620: start the wave on the voice. Not in the bank: the voice goes back to the pool.
  * The levels go to the platform clamped to -10000..0 as DirectSound wants them. */
+int (*sound_swap)(int id, float *pitch);
 static void hw_start(int id, int voice, const int32_t lv[4], float pitch, int loop)
 {
     Sound *s = &sound;
     SndHw *h = hw_of(voice);
     if (!h) return;                       /* (the Xbox would read the entry before the pool) */
-    int wave = sound_bank_find(id);
+    int wave = sound_swap ? sound_swap(id, &pitch) : -1;   /* (the port's: an extra hero's voice) */
+    if (wave < 0) wave = sound_bank_find(id);
     if (wave < 0) {
         s->voice[h->index].uid = 0;
         pool_release(h);

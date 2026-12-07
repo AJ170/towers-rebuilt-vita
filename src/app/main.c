@@ -55,6 +55,7 @@
  * The log: PC stdout; Vita ux0:data/lotr/game-log.txt (and sceClibPrintf). It ends with a frame
  * rate line per level ("FPS ...") and "ALL DONE".
  */
+#include "hero_voice.h"
 #include "platform.h"
 #include "gfx_gl.h"
 #include "sound_mix.h"
@@ -710,6 +711,7 @@ static int load_sound(const char *level)
     }
     plat_free(snd_tbl);
     snd_tbl = t;
+    hero_voice_bank(strcmp(level, "INTRFACE") != 0);
     return r;
 }
 
@@ -756,6 +758,12 @@ static void fe_music_resume(void) { if (sound.pausing) sound_fade_to_resume(); }
 static int fe_sfx(int id, float pan) { return (int)sound_play_2d(id, 1.0f, 0.0f, pan, 0.0f, 0); }
 static int fe_sfx_playing(int h) { return !getenv("LOTR_NO_SOUND") && sound_is_playing((uint32_t)h); }   /* (tests without a device: nothing ever ends) */
 static void fe_sfx_stop(int h) { sound_stop((uint32_t)h); }
+static int fe_hero_line(int k, int chosen)
+{
+    float pitch = 0.0f;
+    int id = hero_voice_line(k, chosen, &pitch);
+    return id < 0 ? 0 : (int)sound_play_2d(id, 1.0f, pitch, 0.0f, 0.0f, 0);
+}
 
 /* a level's file: worlds\\... and the hero -> xbox/Worlds/... */
 static int level_file_name(char *out, size_t size, int mf)
@@ -1529,6 +1537,7 @@ int main(int argc, char **argv)
     fe_hooks.sfx = fe_sfx;
     fe_hooks.sfx_playing = fe_sfx_playing;
     fe_hooks.sfx_stop = fe_sfx_stop;
+    fe_hooks.hero_line = fe_hero_line;
     fe_hooks.music_pause = sound_fade_to_pause;
     fe_hooks.music_resume = fe_music_resume;
     fe_hooks.pad_of = pad_of;

@@ -121,6 +121,10 @@ int  plat_stream_playing(int handle);
    plat_stream_play names. Voices and streams of the level before are stopped. 0 = ok. On the
    Vita the sound output starts with the first call (sound_mix.c). */
 int  plat_sound_level(const char *level);
+/* Waves of another level's effects bank added after the loaded one's (the extra heroes' voices): index[i] = the wave's place in
+   that bank, longest[i] = seconds kept of it (0 = all); wave[i] = its number for plat_sfx_play, -1 = not there. They go with the
+   loaded bank. Returns how many were added. */
+int  plat_sfx_borrow(const char *bank, const int *index, const float *longest, int count, int *wave);
 /* The echo of the place (DirectSound's I3DL2 listener, the Xbox's SetI3DL2Listener): what the
    voices send to it comes back as reflections and a fading reverberation. Levels in 1/100 dB
    (room -10000: none), times in seconds, diffusion / density in per cent. */

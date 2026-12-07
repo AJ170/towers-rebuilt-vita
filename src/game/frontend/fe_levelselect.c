@@ -256,6 +256,7 @@ static void greet(FeLevelSelect *s)                                         /* 0
     if (s->character < 0 || s->character > 3) return;
     anim(s->character, 0x25, 0, 100);
     sfx_stop(s->sfx);
+    if (s->character == 3 && heroes_extra() >= 0) { s->sfx = fe_hooks.hero_line ? fe_hooks.hero_line(heroes_extra(), 0) : 0; return; }
     s->sfx = sfx(voice[s->character], 0.0f);
 }
 
@@ -391,10 +392,13 @@ static void input(FeLevelSelect *s, const FeInput *in)
                Continue glow again from its start; not 39 (the first place's marker, which then burned on over the hero choice) */
             if (fe_hooks.particle) fe_hooks.particle(0x27 + 39, -1, -1);
             s->step = LS_CONFIRM_YES;
-            if (s->character >= 0 && s->character <= 3 && heroes_playing() < 0) {   /* (an extra hero has no line of his own yet) */
+            if (s->character >= 0 && s->character <= 3 && heroes_playing() < 0) {
                 anim(s->character, 0x28, 0, 100);
                 sfx_stop(s->sfx);
                 s->sfx = sfx(voice[s->character], 0.0f);
+            } else if (heroes_playing() >= 0) {         /* an extra hero: his line (the figure is the port's own, guest_gl) */
+                sfx_stop(s->sfx);
+                s->sfx = fe_hooks.hero_line ? fe_hooks.hero_line(heroes_playing(), 1) : 0;
             }
         }
         return;

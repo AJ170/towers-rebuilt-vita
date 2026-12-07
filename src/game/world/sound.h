@@ -138,6 +138,9 @@ void sound_init(void);             /* ClSound's start-up values, all voices free
 /* the level's .tbl (0xdeadbeef, n, n x {id, wave}); waves = how many the bank holds. The
  * table is used in place (keep it loaded). Returns 0 if it is not a .tbl. */
 int sound_bank_set(const uint8_t *tbl, uint32_t len, int waves);
+/* (the port's) asked as a sound starts: another wave for it (a number of the platform's, >= 0) and / or another pitch; -1 = the
+ * bank's own wave. NULL: nothing is changed. */
+extern int (*sound_swap)(int id, float *pitch);
 int sound_bank_find(int id);       /* 0xeaa30: the wave of a sound id, -1 none */
 
 /* ClSound::setListener 0xea620: the camera's place and facing, and the player's place */

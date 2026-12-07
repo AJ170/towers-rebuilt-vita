@@ -348,7 +348,7 @@ if(LOTR_PLATFORM STREQUAL "pc")
 endif()
 
 # ---- the game program: PC build/pc/lotr.exe, Vita build/vita/LOTR.vpk (title id LOTR00002) ----
-set(LOTR_GAME_SOURCES src/app/main.c src/app/level_view.c src/app/autoplay.c src/app/pacer.c src/app/trophies.c)
+set(LOTR_GAME_SOURCES src/app/main.c src/app/level_view.c src/app/autoplay.c src/app/pacer.c src/app/trophies.c src/app/hero_voice.c)
 if(LOTR_PLATFORM STREQUAL "pc")
   add_executable(lotr ${LOTR_GAME_SOURCES})
   target_include_directories(lotr PRIVATE src/app src/game)

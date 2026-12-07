@@ -246,6 +246,12 @@ void plat_sfx_play(int voice, int wave, const int32_t level[5], float pitch, int
     (void)voice; (void)wave; (void)level; (void)pitch; (void)loop;
 }
 void plat_sfx_set_level(int voice, const int32_t level[5]) { (void)voice; (void)level; }
+int plat_sfx_borrow(const char *bank, const int *index, const float *longest, int count, int *wave)
+{
+    (void)bank; (void)index; (void)longest;
+    for (int i = 0; i < count; i++) wave[i] = -1;
+    return 0;
+}
 void plat_sfx_stop(int voice) { (void)voice; }
 int plat_sfx_status(int voice) { (void)voice; return 0; }
 void plat_sfx_pause(int voice, int paused) { (void)voice; (void)paused; }

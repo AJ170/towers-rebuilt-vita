@@ -73,6 +73,8 @@ typedef struct {
     /* playSfx 0xc3640 / forceSfx 0xc3680: returns a handle; pan -1 left .. 1 right */
     int (*sfx)(int id, float pan);
     int (*sfx_playing)(int handle);         /* 0xea390 */
+    /* (the port's) an extra hero's line on the character select: as he is shown (0) or chosen (1); a handle, 0 none */
+    int (*hero_line)(int extra, int chosen);
     void (*sfx_stop)(int handle);           /* 0xed6a0 */
     void (*music_pause)(void);              /* fadeToPause 0xc35e0 */
     void (*music_resume)(void);             /* fadeToResume 0xc3610 */
