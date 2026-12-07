@@ -530,12 +530,18 @@ static void versus_camera(float dt)
         float step = 1.1f * dt;
         vcam.a += d > step ? step : d < -step ? -step : d;
     }
-    float dist = 12.0f + sep * 0.8f;
+    const int big = versus_health_each > 0;                     /* (a Troll Battle: farther off, and not drawn in as near) */
+    float dist = (big ? 19.0f : 12.0f) + sep * 0.8f;
     if (dist > 48.0f) dist = 48.0f;
     float eye[3] = { mid[0] + cosf(vcam.a) * dist, mid[1] + sinf(vcam.a) * dist, mid[2] + 2.0f + dist * 0.25f };
     float t = level_look_reach ? level_look_reach(mid, eye) : 1.0f;
-    if (t < 0.4f) t = 0.4f;
-    if (t < 1.0f) for (int i = 0; i < 3; i++) eye[i] = mid[i] + (eye[i] - mid[i]) * t;
+    if (t < 1.0f) {                                             /* a wall between: first from higher up, then nearer */
+        float high[3] = { mid[0] + cosf(vcam.a) * dist * 0.7f, mid[1] + sinf(vcam.a) * dist * 0.7f, mid[2] + dist * 0.75f };
+        float th = level_look_reach(mid, high);
+        if (th > t + 0.1f) { memcpy(eye, high, sizeof eye); t = th; }
+        if (t < 0.45f) t = 0.45f;
+        if (t < 1.0f) for (int i = 0; i < 3; i++) eye[i] = mid[i] + (eye[i] - mid[i]) * t;
+    }
     float k = vcam.on ? 1.0f - expf(-5.0f * dt) : 1.0f;
     for (int i = 0; i < 3; i++) {
         vcam.eye[i] += (eye[i] - vcam.eye[i]) * k;

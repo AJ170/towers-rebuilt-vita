@@ -77,7 +77,8 @@ static struct {
     float good[2][GOOD][3], good_t;     /* where each stood, half a second apart (the newest first) */
     PlayerHooks real;                   /* the first player's pad, behind ours */
 } vs;
-int versus_frozen, versus_over, versus_rounds;
+int versus_frozen, versus_over, versus_rounds, versus_health_each;
+int versus_health_most(void) { return versus_health_each > 0 ? versus_health_each : VERSUS_HEALTH; }
 
 /* (tests: LOTR_VS_P1BOT=1, the bot plays the first hero too) */
 static struct { int on; SecondPad pad; uint32_t was; Bot b; } p1;
@@ -206,7 +207,7 @@ void versus_frame(float dt)
             vs.face[i] = o->rot.z;
             vs.flags[i] = o->flags100;
         }
-        vs.health = VERSUS_HEALTH;
+        vs.health = versus_health_most();
         vs.need = versus_rounds > 0 ? versus_rounds : 3;
         vs.round = 1;
         round_begin();

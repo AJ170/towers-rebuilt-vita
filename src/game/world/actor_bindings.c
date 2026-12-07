@@ -265,7 +265,7 @@ int max_health_of(const Obj *o)
     return level * 200 + o->max_health;
 }
 
-int actor_get_max_health(const Obj *o) { return versus_hero(o) ? VERSUS_HEALTH : max_health_of(o); }   /* (Versus: the same for both) */
+int actor_get_max_health(const Obj *o) { return versus_hero(o) ? versus_health_most() : max_health_of(o); }   /* (Versus: the same for both) */
 
 static int b_get_water_height(vaddr L, int idx)                              /* 0xaff10 */
 {

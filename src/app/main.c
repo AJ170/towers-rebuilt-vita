@@ -235,6 +235,12 @@ static void fe_versus_start(void)
     fe_versus.hero = FE_VS_BASE(w0);
     guest_forced[0] = w0 >= 4 ? guest_name(w0 - 4) : "";
     guest_forced[1] = w1 && FE_VS_P2_FREE(w0) ? guest_name(w1 - 1) : w0 >= 4 ? guest_forced[0] : NULL;
+    versus_health_each = 0;
+    if (fe_versus.mode) {                               /* a Troll Battle: both the cave troll, with more to take */
+        fe_versus.hero = 1;
+        guest_forced[0] = guest_forced[1] = "Cave troll";
+        versus_health_each = 4000;
+    }
     gcfg_set_hero(fe_versus.hero);
     gcfg_set_mission_file(fe_versus.arena);
     second_wanted = versus_on = 1;
@@ -255,6 +261,7 @@ static void versus_leave(void)
     second_think = NULL;
     trophies_off = versus_trophies_were;
     guest_forced[0] = guest_forced[1] = NULL;
+    versus_health_each = 0;
     gcfg_put_back();
     plat_log(PLAT_LOG_INFO, "VERSUS: left, the game in progress is back");
 }

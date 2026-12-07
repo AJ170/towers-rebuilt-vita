@@ -429,6 +429,7 @@ static void mm_versus(const FeMainMenu *m)
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
     const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0 - 4));
     const uint16_t *n2 = w1 ? ascii16(p2n, 32, guest_name(w1 - 1)) : n1;
+    if (fe_versus.mode) n1 = n2 = ascii16(p1n, 32, "Cave Troll");
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     char n[16];
     snprintf(n, sizeof n, "First to %d", fe_versus.rounds);
@@ -436,7 +437,7 @@ static void mm_versus(const FeMainMenu *m)
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
                                         ascii16(who, 16, p2[fe_versus.p2 % 3]) };
     uint16_t mode[16];
-    choice[VS_ROW_MODE] = ascii16(mode, 16, "Deathmatch");
+    choice[VS_ROW_MODE] = ascii16(mode, 16, fe_versus.mode ? "Troll Battle" : "Deathmatch");
     const int big = mm[8].font, small = mm[3].font;
     const float mid = 320.0f;
     hud_gl_text_box(big, ascii16(t, 48, "Versus"), mid - 200, 34, 400, 30, 0, 0, 0, 0xffb9c6d8u);

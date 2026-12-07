@@ -13,6 +13,8 @@ void versus_bot(SecondPad *pad, float dt);
 /* The match: rounds to a number of wins (three). A round begins with a countdown, nobody moving, and ends when a hero's health
    is gone; he stays down until the next one, where both stand at their starts again with the same health. */
 #define VERSUS_HEALTH 1500                      /* each hero's health in a round */
+extern int versus_health_each;                   /* another health for the match (0: VERSUS_HEALTH; Troll Battle's 4000) */
+int versus_health_most(void);
 extern int versus_rounds;                       /* rounds to win the match (0: three) */
 extern int versus_frozen;                       /* nobody moves, nobody is hurt (the countdown, a round's end) */
 extern int versus_over;                         /* the match is over and its last words were shown: 1 + the winner */
