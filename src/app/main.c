@@ -201,12 +201,18 @@ static void twin_log(void)
     }
 }
 static int pad_map[32];
+static int versus_match, versus_trophies_were;
 /* player 2's pad for a frame: a second controller when there is one (its buttons through the configuration, as the first
    player's), else the bot. LOTR_P2_HOLD=<hex> (tests): a controller with these pad buttons held */
 static void second_pad_think(SecondPad *out, float dt)
 {
     PlatPad p2;
-    int have = plat_poll_pad2(&p2);
+    int have = versus_match && fe_versus.p2 == 1 ? 0 : plat_poll_pad2(&p2);
+    if (!have && versus_match && fe_versus.p2 == 2 && !plat_pad2_port) {   /* (asked for, none found as the second: the first port's) */
+        plat_pad2_port = 1;
+        have = plat_poll_pad2(&p2);
+        plat_pad2_port = 0;
+    }
     const char *e = getenv("LOTR_P2_HOLD");
     if (e) { memset(&p2, 0, sizeof p2); p2.held = (uint32_t)strtoul(e, NULL, 16); have = 1; }
     static int had = -1;
@@ -220,7 +226,6 @@ static void second_pad_think(SecondPad *out, float dt)
 static void versus_test_think(SecondPad *pad, float dt) { second_pad_think(pad, dt); twin_log(); }
 /* Start on the main menu's Versus set-up: the match has game data of its own (everything bought, nothing of it kept); the game
    in progress is put aside until the match is left (versus_leave) */
-static int versus_match, versus_trophies_were;
 static void fe_versus_start(void)
 {
     gcfg_keep();
@@ -234,7 +239,8 @@ static void fe_versus_start(void)
     if (!versus_match) versus_trophies_were = trophies_off;
     trophies_off = 1;
     versus_match = 1;
-    plat_log(PLAT_LOG_INFO, "VERSUS: hero %d, arena %d (%s), %d rounds to win", fe_versus.hero, fe_versus.arena, fe_level_names[fe_versus.arena], fe_versus.rounds);
+    plat_log(PLAT_LOG_INFO, "VERSUS: hero %d, arena %d (%s), %d rounds to win, player 2: %s", fe_versus.hero, fe_versus.arena, fe_level_names[fe_versus.arena], fe_versus.rounds,
+             fe_versus.p2 == 1 ? "the bot" : fe_versus.p2 == 2 ? "a controller" : "a controller if there is one");
 }
 static void versus_leave(void)
 {

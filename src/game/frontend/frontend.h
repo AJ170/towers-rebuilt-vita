@@ -150,8 +150,12 @@ enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3, MM_VERSU
 extern const int fe_mm_difficulty_x[4];     /* the difficulties' middles on the new game's row */
 enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VERSUS_ITEM = 4 };   /* (4: the port's) */
 /* the port's Versus set-up, on the main menu: its rows, and what was chosen (kept while the program runs) */
-enum { VS_ROW_HERO = 0, VS_ROW_ARENA = 1, VS_ROW_ROUNDS = 2, VS_ROW_START = 3, VS_ROWS = 4 };
-typedef struct { int hero, arena, rounds; } FeVersus;     /* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7) */
+enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_ARENA = 4, VS_ROW_ROUNDS = 5, VS_ROW_P2 = 6, VS_ROWS = 7 };
+/* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7), who plays player 2 (0 a second controller when there is one,
+   else the bot; 1 the bot; 2 a controller) */
+typedef struct { int hero, arena, rounds, p2; } FeVersus;
+/* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
+#define FE_VS_ROW_Y(r) ((r) == VS_ROW_START ? 74 : 150 + ((r) - 1) * 30)
 extern FeVersus fe_versus;
 #define FE_MM_ROW 23        /* the main menu's rows this far apart (the Xbox's four: 28) */
 extern const int fe_versus_arenas[], fe_versus_arena_count;
