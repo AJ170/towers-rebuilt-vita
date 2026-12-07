@@ -12,6 +12,9 @@
 int  guest_can(const char *name);               /* may he (a name of the cast) be one? */
 /* hero 4's moves and upgrades by the extra hero's names (hud_string_rename): the text for string id, or NULL (as it is) */
 const uint16_t *guest_rename(uint32_t id, const uint16_t *english);
+/* (guest_shop.c) The picture that names hero 4 in a front-end file's bytes (UI/upgbigi.BFF, UI/upgradei.BFF: picture 0; UI/endlvl.BFF:
+   picture 3) made the extra hero's, before its textures are made: his picture at the left and his name. 1: done. */
+int guest_shop_picture(uint8_t *bundle, size_t size, uint32_t key);
 const char *guest_chosen(void);                 /* the extra hero being played, by the cast's name; "" nobody */
 
 /* the one chosen, for a level: read with the level's light */

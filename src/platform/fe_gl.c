@@ -813,9 +813,9 @@ static void extra_drop(void)
     if (sel_cast >= 0) viewer_gl_free();
     sel_cast = -1;
 }
-static void extra_figure(const FeLevelSelect *s)
+/* extra hero k (-1: none) standing in a part of the screen (GL's: y from below) */
+static void extra_stand(int k, int x, int y, int w, int h, float turn)
 {
-    const int k = s->character == 3 ? heroes_extra() : -1;
     int want = -1;
     for (int i = 0; k >= 0 && i < viewer_gl_count(); i++) if (!strcmp(viewer_gl_name(i), heroes_cast(k))) want = i;
     if (want != sel_cast) {
@@ -826,7 +826,6 @@ static void extra_figure(const FeLevelSelect *s)
         sel_t = 0;
     }
     if (want < 0) return;
-    fe3d_show(3, 0);
     if (sel_wait > 0) {
         if (--sel_wait == 0) sel_moves = viewer_gl_load(want);
         return;
@@ -836,11 +835,17 @@ static void extra_figure(const FeLevelSelect *s)
     sel_t += scr_dt;
     if (len > 0.0f) sel_t = fmodf(sel_t, len);
     screen2d_end();
-    const int h = (int)((float)scr_h * 0.55f), w = h * 13 / 10, x = (scr_w - w) / 2, y = (int)((float)scr_h * 0.27f);   /* (where the fourth hero stands) */
     viewer_gl_port(x, y, w, h);
-    viewer_gl_draw(scr_w, scr_h, 0, sel_t, -1, 0, 1.0f, 0.0f, 1.4f, 0.5f);
+    viewer_gl_draw(scr_w, scr_h, 0, sel_t, -1, 0, 1.0f, turn, 1.4f, 0.5f);
     glViewport(0, 0, scr_w, scr_h);
     view_2d();
+}
+static void extra_figure(const FeLevelSelect *s)
+{
+    const int k = s->character == 3 ? heroes_extra() : -1;
+    if (k >= 0) fe3d_show(3, 0);
+    const int h = (int)((float)scr_h * 0.55f), w = h * 13 / 10;
+    extra_stand(k, (scr_w - w) / 2, (int)((float)scr_h * 0.27f), w, h, 0.0f);   /* (where the fourth hero stands) */
 }
 
 static void ls_draw(const FeLevelSelect *s)                        /* 0x76EF0 */
@@ -896,6 +901,7 @@ static void buy_load(int hero, int in_play)
     hud_gl_free_shop();
     size_t n = 0;
     uint8_t *d = plat_file_load(path, &n);
+    if (d && hero == 4) guest_shop_picture(d, n, 0);     /* (an extra hero in his place: his picture and name) */
     int got = d ? hud_gl_load_shop(d, n) : 0;
     plat_free(d);
     plat_log(PLAT_LOG_INFO, "front end: shop textures %s: %d", path, got);
@@ -996,7 +1002,11 @@ static void buy_draw(const FeBuy *b)                               /* 0x6E1E0 */
     if (hero != buy_hero || (b->in_play != 0) != buy_play) { buy_load(hero, b->in_play != 0); buy_setup(b); }
     buy_update(b);
     hud_gl_draw(buy, 29);
-    if (!b->in_play) {   /* between levels the hero (0xCA430: only the current hero shown) */
+    if (!b->in_play && heroes_playing() >= 0) {      /* an extra hero: himself, standing, where the hero shows the moves */
+        const int h = (int)((float)scr_h * 0.5f), w = h * 13 / 10;
+        const float mid = (514.0f + page_shift()) * (float)scr_h / 448.0f;      /* (the page's point 514, as the hero's) */
+        extra_stand(heroes_playing(), (int)mid - w / 2, (int)((float)scr_h * 0.19f), w, h, 0.0f);
+    } else if (!b->in_play) {   /* between levels the hero (0xCA430: only the current hero shown) */
         char rel[48];
         static const char code[5] = { 'a', 'a', 'l', 'g', 'i' };
         snprintf(rel, sizeof rel, "xbox/UI/upgbig%c.BFF", code[hero >= 1 && hero <= 4 ? hero : 1]);
@@ -1569,7 +1579,18 @@ static void num_text(uint16_t *o, int v, const uint16_t *after)
 
 static void res_setup(void)                                        /* 0x71232 + 0x71A05 / 0x71970 */
 {
-    if (!res_loaded) { table_load(HUD_T_RS, "xbox/UI/endlvl.BFF"); res_loaded = 1; }
+    static int res_for = -1;                /* (whose picture hero 4's is: an extra hero's, or -1 Isildur's) */
+    if (res_loaded && res_for != heroes_playing()) { hud_gl_free_table(HUD_T_RS); res_loaded = 0; }
+    if (!res_loaded) {
+        size_t n = 0;
+        uint8_t *d = plat_file_load("xbox/UI/endlvl.BFF", &n);
+        res_for = heroes_playing();
+        if (d) guest_shop_picture(d, n, 3);
+        int got = d ? hud_gl_load_table(HUD_T_RS, d, n) : 0;
+        plat_free(d);
+        plat_log(PLAT_LOG_INFO, "front end: xbox/UI/endlvl.BFF: %d textures", got);
+        res_loaded = 1;
+    }
     tpl_into(res, gt_template(GT_RESULTS), 44, HUD_T_RS);
     int hero = gcfg_hero();
     res[0].tex = gcfg_mission_file == 1 ? 3 : (hero >= 1 && hero <= 4 ? hero - 1 : 0);   /* the hero's picture */
