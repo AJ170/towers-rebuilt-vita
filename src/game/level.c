@@ -1,5 +1,6 @@
 /* Playing a level (see level.h). */
 #include <stdlib.h>
+#include "player/second.h"
 #include "fx/pfx.h"
 #include "level.h"
 #include "survival.h"
@@ -396,6 +397,7 @@ int level_start(const Bundle *b)
     actor_breathing = 0;
     music_bank_ready(0);            /* 0xc3880: the streams wait for their bank */
     bard_initialize(world_bard_mode);
+    second_level_reset();
     player_initialize();
     memset(&level_camera, 0, sizeof level_camera);
     game_camera_construct(&level_camera);

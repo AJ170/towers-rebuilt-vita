@@ -10,6 +10,7 @@
  * Quirk kept: event 4 (OnRecoil) falls into CallEventHandler's "unknown script msg" case,
  * which prints an error and leaves two values on the Lua stack.
  */
+#include "player/second.h"
 #include "world/level_heap.h"
 #include "object.h"
 
@@ -87,7 +88,15 @@ uint32_t script_register_handlers(Obj *o)
 
 static void push_name(vaddr L, Obj *o) { lua_pushstring(L, o ? o->name : ""); }
 
+static void call_event(Obj *o, int event, Msg *m);
 void script_call_event(Obj *o, int event, Msg *m)
+{
+    int token = second_script_begin(o, m ? m->sender : NULL);   /* (the port's second hero: player/second.h) */
+    call_event(o, event, m);
+    second_script_end(token);
+}
+
+static void call_event(Obj *o, int event, Msg *m)
 {
     vaddr L = script_state;
     int n = 0;

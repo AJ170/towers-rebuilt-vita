@@ -5,6 +5,7 @@
  * target->HandleMessage(type, msg); messages queued while it runs wait on a pending list
  * that is fed back in, up to 16 passes per call.
  */
+#include "player/second.h"
 #include "object.h"
 
 #include <string.h>
@@ -98,7 +99,9 @@ void msg_trigger(Obj *target, int32_t n)
 static void deliver(Msg *m)
 {
     Obj *t = m->target;
+    if (t && t == second_hero) second_enter();   /* (a message to the second hero: the player's statics his) */
     if (t && t->cls && t->cls->handle_message) t->cls->handle_message(t, m->type, m);
+    if (t && t == second_hero) second_leave();
     m->type = 0;   /* (cleared: the slot is free again) */
     m->in_use = 0;
 }

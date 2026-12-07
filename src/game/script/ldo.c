@@ -29,6 +29,7 @@
 vaddr lua_nilobject;
 LuaErr lua_err;
 LuaLibFn lua_lib[512];
+int lua_call_index = -1;
 LuaLibFn lua_lib_default;
 uint32_t lua_num_operations;
 uint32_t lua_budget;
@@ -140,7 +141,27 @@ void lua_libcall(vaddr L, vaddr func, int nresults)
     lua_checkstack(L, 20);
     LuaLibFn fn = (index >= 0 && index < 512 && lua_lib[index]) ? lua_lib[index]
                   : (lua_lib_default ? lua_lib_default : libcall_default);
+    extern int world_player_asked;
+    extern int second_repeat(int index);
+    int asked = world_player_asked;
+    int index_was = lua_call_index;
+    lua_call_index = index;
     int n = fn(L, index);
+    if (world_player_asked != asked && second_repeat(index)) {     /* the hero's set-up once more, for the second hero */
+        vm_w32(L + LS_TOP, vm_u32(L + LS_TOP) - (uint32_t)n * TOBJ_BYTES);
+        n = fn(L, index);
+        second_repeat(-1);
+    }
+    lua_call_index = index_was;
+    {   /* (tests, LOTR_P2_TRACE: the commands a level's script gives its hero) */
+        static int trace = -1;
+        static uint8_t seen[512];
+        if (trace < 0) trace = getenv("LOTR_P2_TRACE") != NULL;
+        if (trace && world_player_asked != asked && index >= 0 && index < 512 && seen[index] < 3) {
+            seen[index]++;
+            plat_log(PLAT_LOG_INFO, "P2TRACE command %d on the hero", index);
+        }
+    }
     vm_w32(L + LS_CBASE, old_cbase);
     vaddr res = vm_u32(L + LS_TOP) - (uint32_t)n * TOBJ_BYTES;
     call_depth--;

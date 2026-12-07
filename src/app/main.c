@@ -56,6 +56,7 @@
  * rate line per level ("FPS ...") and "ALL DONE".
  */
 #include "../game/world/blast.h"
+#include "../game/player/second.h"
 #include "hero_voice.h"
 #include "platform.h"
 #include "gfx_gl.h"
@@ -168,6 +169,28 @@ static struct {
 } opt = { 0, 0, 60.0f, 0, 0, 0, 0, 0, -1, "", "", "", 0, 0 };
 static int select_wanted;              /* game.txt "select": straight to the map with everything open and the extra heroes on offer (tests;
                                           nothing of it is for saving, and no trophies) */
+/* (tests, game.txt "twin") the second hero's pad: he walks a circle and swings now and then; his place in the log every 2 s */
+static void twin_test_think(SecondPad *pad, float dt)
+{
+    static float t;
+    static int n;
+    t += dt;
+    pad->axis[0] = sinf(t * 0.8f);
+    pad->axis[1] = cosf(t * 0.8f);
+    if (fmodf(t, 1.5f) < 0.1f) pad->held |= 1u << PBTN_SPEED;
+    if (++n % 20 == 0 && second_hero)
+    {
+        char more[160];
+        second_debug(more, sizeof more);
+        plat_log(PLAT_LOG_INFO, "TWIN at %.1f %.1f %.1f, health %d, anim state %d anim %d, scripted %d, flags %02x %02x %08x; %s; inputs %llx wait %d time %.2f limit %.2f lock %.2f", (double)second_hero->pos.x,
+                 (double)second_hero->pos.y, (double)second_hero->pos.z, (int)second_hero->health,
+                 second_hero->anim_state ? (int)second_hero->anim_state->state : -1,
+                 (second_hero->anim_ctl && second_hero->anim_ctl->fig) ? (int)second_hero->anim_ctl->fig->st[0].anim : -1,
+                 (int)second_hero->script_controlled, second_hero->flags100, second_hero->flags101, (unsigned)second_hero->flags49c, more,
+                 (unsigned long long)second_hero->anim_state->inputs, (int)second_hero->anim_state->wait, (double)second_hero->anim_state->time,
+                 (double)second_hero->anim_state->limit, (double)second_hero->anim_state->lock_time);
+    }
+}
 static int shop_wanted;                /* game.txt "shop" (with "extra N"): straight to the shop between levels (tests, as "select") */
 static int extra_wanted = -1;          /* game.txt "extra N" with "level": straight into it as that extra hero (0 - 6; tests) */
 static int stick_forced;              /* game.txt "stick-attack" */
@@ -189,6 +212,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "heroes")) heroes_forced = 1;
         else if (!strcmp(t, "select")) select_wanted = 1;
         else if (!strcmp(t, "shop")) select_wanted = shop_wanted = 1;
+        else if (!strcmp(t, "twin")) { second_wanted = 1; second_think = twin_test_think; }   /* (tests) a second hero beside the first */
         else if (!strcmp(t, "extra") && i + 1 < n) extra_wanted = atoi(tok[++i]);
         else if (!strcmp(t, "loading-screen")) loading_screen_wanted = 1;
         else if (!strcmp(t, "keep-sound")) opt.keep_sound = 1;
