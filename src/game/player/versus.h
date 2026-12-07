@@ -6,7 +6,17 @@
 #include "second.h"
 
 void versus_pad_rules(int k, SecondPad *pad);       /* the k-th other hero's pad for the frame, by the match's rules (a shot a second) */
-void versus_targets(void);              /* after the game's targeting pass: the heroes' targets among each other */
+void versus_targets(void);
+/* what happens in a match, for whoever keeps count (the trophies): `who` a player (a side for the two wins) */
+enum {
+    VSE_BEGIN,          /* a match begins */
+    VSE_ROUND,          /* a round won by side who: a his health left, b the damage he took in it, c its length (ms) */
+    VSE_HIT,            /* who hurt another: a the damage, b 1 a shot, c 1 after his knock-back button */
+    VSE_PICKUP,         /* who took a pickup */
+    VSE_MATCH           /* the match won by side who */
+};
+extern void (*versus_event)(int kind, int who, int a, int b, int c);
+void versus_shot_landed(const Obj *by, const Obj *on);      /* projectile.c: a hero's shot struck another */              /* after the game's targeting pass: the heroes' targets among each other */
 extern int versus_on;                           /* a Versus match: the heroes' blows land on each other */
 /* the arena is the level without its story: 1 = this level record (an object's) is not made */
 int versus_arena_leaves_out(const uint8_t *record, uint32_t size);

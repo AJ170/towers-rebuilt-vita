@@ -123,7 +123,7 @@ player 1's hero does, with their own figure and weapons. Players 3 and 4 have a 
 controller when one is connected, else the bot), Bot, Controller. LEFT and RIGHT change a row, CROSS on "Start Match" or START begins. A round
 begins with a countdown and ends when one's health is gone; "P1" and "P2" stand over the heroes, player 2's health sword is at the top right.
 After the match its results stay until a button is pressed; then the main menu and the game in progress are back as they were. Nothing of a
-match is saved and it gives no trophies. `p2pad=N` in game.txt takes controller port N for player 2.
+match is saved and its level gives no story trophies (a match has its own: rounds and matches won, as whom, in which mode). `p2pad=N` in game.txt takes controller port N for player 2.
 
 Co-op (work in progress): on the main menu, "Co-op", CROSS; then "New Game" or "Load Game" with CROSS. "Players" is 2, 3 or 4 (with 3 or 4 a
 "Player 3" / "Player 4" row for each one's figure; they are the third and fourth controller when connected, else the bot). A second hero plays the levels beside

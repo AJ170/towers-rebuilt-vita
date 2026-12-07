@@ -115,6 +115,10 @@ static struct {
     VersusResults res;
     int was[MOST], done;                /* each one's health a frame ago; the results were answered */
     float shot_wait[MOST];              /* until each one may shoot again */
+    float shot_t[MOST]; int shot_by[MOST];      /* a shot struck him a moment ago: whose (1 + the player) */
+    float kick_t[MOST];                 /* he pressed his knock-back button a moment ago */
+    int took[MOST];                     /* the damage each took this round */
+    uint32_t kick_held;                 /* the others' knock-back buttons this frame (bit: the player) */
     int arrows_was[MOST];               /* each one's arrows a frame ago */
     PickupObj *pk[8];                   /* the round's pickups */
     int npk;
@@ -176,8 +180,11 @@ static struct { int on; SecondPad pad; uint32_t was; Bot b; } p1;
 #define SHOT_EVERY 1.0f
 static int p1_bow(int p) { return p1.on ? (int)(p1.pad.held >> PBTN_SHOOT & 1) : vs.real.held(p, PBTN_SHOOT); }
 static int p1_waits(int p, int b) { return vs.shot_wait[0] > 0.0f && (b == PBTN_SPEED || b == PBTN_FIERCE) && p1_bow(p); }
+void (*versus_event)(int kind, int who, int a, int b, int c);
+static void tell(int kind, int who, int a, int b, int c) { if (versus_event) versus_event(kind, who, a, b, c); }
 void versus_pad_rules(int k, SecondPad *pad)
 {
+    if (versus_on && k > 0 && k < MOST) vs.kick_held = (vs.kick_held & ~(1u << k)) | ((pad->held >> PBTN_KNOCKBACK & 1u) << k);
     if (!versus_on || k < 0 || k >= MOST || !(vs.shot_wait[k] > 0.0f) || !(pad->held >> PBTN_SHOOT & 1)) return;
     pad->held &= ~(1u << PBTN_SPEED | 1u << PBTN_FIERCE);
     pad->axis[2] = pad->axis[3] = 0.0f;
@@ -373,6 +380,7 @@ static void pk_touch(void)
             p->flags |= 1;
             if (pickup_hooks.play_sfx) pickup_hooks.play_sfx(heals ? 0x9c5 : 0x9d1);
             pickup_despawn(p);
+            tell(VSE_PICKUP, i, 0, 0, 0);
             plat_log(PLAT_LOG_INFO, "versus: player %d takes %s: health %d, arrows %d", i + 1, heals ? "health" : "arrows", (int)o->health, (int)o->arrow_count);
             break;
         }
@@ -389,6 +397,7 @@ static void round_begin(void)
         if (o->max_arrows > 0) { o->max_arrows = VS_ARROWS; o->arrow_count = VS_ARROWS; }     /* (a level without the bow: none) */
         vs.arrows_was[i] = o->arrow_count;
         vs.shot_wait[i] = 0.0f;
+        vs.took[i] = 0; vs.shot_t[i] = vs.kick_t[i] = 0.0f; vs.shot_by[i] = 0;
         o->targeted_by |= 1u << (o->type & 31);          /* (a hero may be another hero's target: the bow's lock, a swing's turn) */
         if (i) second_enter_as(i);
         put(o, vs.start[i]);
@@ -401,6 +410,7 @@ static void round_begin(void)
     vs.state = VS_COUNT;
     vs.t = 0.0f;
     vs.tick = 0;
+    if (vs.round == 1) tell(VSE_BEGIN, 0, 0, 0, 0);
     if (!(sound.default_dropoff > 0.0f)) sound_set_default_dropoff(12.0f);       /* (how far sounds carry: a level's script sets it, and a match runs none - without it all but a hero's own are silent) */
 }
 
@@ -408,6 +418,15 @@ static void round_begin(void)
    hero another hero: in a round each hero without one gets the nearest standing opponent within the bow's reach and a sixth of
    a turn of his heading - what his shot is aimed at when it leaves (it flies straight: a step aside dodges it) and what his
    swings turn to. (TooTawersRecomp's rule.) */
+void versus_shot_landed(const Obj *by, const Obj *on)
+{
+    int a = -1, b = -1;
+    for (int i = 0; versus_on && i < versus_players(); i++) { if (hero(i) == by) a = i; if (hero(i) == on) b = i; }
+    if (a < 0 || b < 0) return;
+    vs.shot_by[b] = a + 1;
+    vs.shot_t[b] = 0.4f;
+}
+
 void versus_targets(void)
 {
     if (!versus_on || vs.state != VS_FIGHT) return;
@@ -524,12 +543,22 @@ void versus_frame(float dt)
         }
         for (int i = 0; i < n; i++) {                   /* what one lost, a foe dealt (with more than one: the nearest of them) */
             int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now, by = foe_of(i);
+            const int shot = vs.shot_t[i] > 0.0f && vs.shot_by[i];
+            if (shot) by = vs.shot_by[i] - 1;
+            if (vs.shot_t[i] > 0.0f) vs.shot_t[i] -= dt;
+            if (lost > 0) vs.took[i] += lost;
             if (lost > 0 && by >= 0) {
+                tell(VSE_HIT, by, lost, shot, !shot && vs.kick_t[by] > 0.0f);
+                if (shot) vs.shot_t[i] = 0.0f; else vs.kick_t[by] = 0.0f;
                 vs.res.damage[by] += lost;
                 vs.res.blows[by]++;
                 if (lost > vs.res.hardest[by]) vs.res.hardest[by] = lost;
             }
             vs.was[i] = now;
+        }
+        for (int i = 0; i < n; i++) {                   /* the knock-back button, for a moment after it */
+            const int held = i ? (int)(vs.kick_held >> i & 1) : p1.on ? (int)(p1.pad.held >> PBTN_KNOCKBACK & 1) : vs.real.held ? vs.real.held(0, PBTN_KNOCKBACK) : 0;
+            if (held) vs.kick_t[i] = 0.8f; else if (vs.kick_t[i] > 0.0f) vs.kick_t[i] -= dt;
         }
         int up = 0, side = -1;                          /* the teams with somebody standing */
         for (int i = 0; i < n; i++) {
@@ -542,6 +571,12 @@ void versus_frame(float dt)
             vs.winner = up ? side : -1;
             if (vs.winner >= 0) vs.wins[vs.winner]++;
             vs.state = vs.winner >= 0 && vs.wins[vs.winner] >= vs.need ? VS_MATCH_END : VS_ROUND_END;
+            if (vs.winner >= 0) {
+                int who = vs.winner;                    /* (a team: the one of it who stands) */
+                for (int i = 0; i < n; i++) if (versus_team(i) == vs.winner && hero(i)->health >= 1) { who = i; break; }
+                tell(VSE_ROUND, vs.winner, hero(who)->health, vs.took[who], (int)(vs.t * 1000.0f));
+                if (vs.state == VS_MATCH_END) tell(VSE_MATCH, vs.winner, 0, 0, 0);
+            }
             if (vs.winner >= 0) vs_sfx(0xaaf, 0.0f);         /* (the level-up's; the match: the elf stone's with it) */
             if (vs.state == VS_MATCH_END) vs_sfx(0x9cd, 0.0f);
             plat_log(PLAT_LOG_INFO, "versus: round %d to %s after %.1f s (%d : %d : %d : %d)%s", vs.round, vs.winner < 0 ? "nobody" : versus_side_name(vs.winner),

@@ -60,6 +60,74 @@ TROPHIES = [
     ("B", 0, "Defiance", "Win a level on Impossible.", "1.6", 0.6),
     ("S", 0, "Hardened", "Win 5 different levels of the story on Impossible.", "3.6", 0.5),
     ("G", 0, "The Unbreakable", "Win every level of the story on Impossible. Very few ever will.", "3.0", 0.5),
+    # The rest of TooTawersRecomp's ninety (co-op, Versus, Troll Battle, Free-for-all, Team Deathmatch, the extra heroes), in its
+    # order, after the ones this port had first (their ids stay); none is needed for the platinum
+    ("B", 0, "An Unexpected Ally", "Win a level as one of the extra heroes.", "3.0", 0.35),      # extra_hero
+    ("S", 0, "A Fellowship Remade", "Unlock every extra hero.", "2.3", 0.5),      # extra_all
+    ("B", 0, "Side by Side", "Win a level in co-op.", "1.6", 0.65),      # coop_level
+    ("B", 0, "Shoulder to Shoulder", "Hold the Deeping Wall in co-op.", "4.9", 0.35),      # coop_wall
+    ("B", 0, "First Blood", "Win a round of Versus.", "3.3", 0.5),      # vs_round
+    ("B", 0, "Champion of the Arena", "Win a Deathmatch.", "2.6", 0.65),      # vs_match
+    ("S", 0, "Untouched", "Win a round of Versus without taking a blow.", "1.9", 0.35),      # vs_flawless
+    ("B", 0, "Last Breath", "Win a round of Versus with less than a tenth of your health left.", "4.2", 0.5),      # vs_close
+    ("B", 0, "Bearer of the Shield", "Win a match of Find the Shield.", "3.6", 0.65),      # vs_shield
+    ("B", 0, "The Black Breath", "Win a Versus match as the Nazgul.", "2.9", 0.35),      # vs_nazgul
+    ("B", 0, "Iron and Leather", "Win a Versus match as the Shield Orc.", "1.2", 0.5),      # vs_orc
+    ("B", 0, "Third Marshal of the Riddermark", "Win a Versus match as Eomer.", "4.5", 0.65),      # vs_eomer
+    ("B", 0, "Shield-breaker", "Break the Shield Orc's shield.", "3.9", 0.35),      # vs_shieldbreak
+    ("S", 0, "Unbroken Line", "As player 1, win 5 Versus rounds in a row.", "2.2", 0.5),      # vs_streak_p1
+    ("S", 0, "The Challenger Rises", "As player 2, win 5 Versus rounds in a row.", "1.5", 0.65),      # vs_streak_p2
+    ("B", 0, "Get Back!", "Knock your opponent back 50 times in Versus.", "4.8", 0.35),      # vs_kicks
+    ("B", 0, "Eagle Eye", "Land 40 locked-on arrows on your opponent in Versus.", "3.2", 0.5),      # vs_arrows
+    ("B", 0, "Scavenger", "Take 30 pickups in Versus.", "2.5", 0.65),      # vs_pickups
+    ("S", 0, "None Shall Pass", "Win a Versus match without losing a round.", "1.8", 0.35),      # vs_perfect
+    ("S", 0, "Against All Hope", "Win a Versus match after trailing by 3 rounds.", "4.1", 0.5),      # vs_comeback
+    ("G", 0, "Veteran of the Arena", "Win 100 Versus rounds in all.", "3.5", 0.65),      # vs_rounds100
+    ("S", 0, "Wanderer", "Win a Versus match on 8 different arenas.", "2.8", 0.35),      # vs_arenas
+    ("S", 0, "Many Faces", "Win a Versus match as 10 different heroes.", "1.1", 0.5),      # vs_heroes
+    ("B", 0, "Troll Brawler", "Win a Troll Battle match.", "4.4", 0.65),      # troll_win1
+    ("S", 0, "Terror of Moria", "Win 3 Troll Battle matches.", "3.8", 0.35),      # troll_win3
+    ("G", 0, "Lord of the Deep", "Win 10 Troll Battle matches.", "2.1", 0.5),      # troll_win10
+    ("S", 0, "Thick Hide", "Win a Troll Battle match without losing a round.", "1.4", 0.65),      # troll_flawless
+    ("B", 0, "Bone Crusher", "Land a single smash of 400 damage or more in Troll Battle.", "4.7", 0.35),      # troll_smash
+    ("S", 0, "Troll Rampage", "Deal 25,000 damage in Troll Battle, across all your matches.", "3.1", 0.5),      # troll_damage
+    ("B", 0, "Swift Bludgeon", "Win a Troll Battle round in under 20 seconds.", "2.4", 0.65),      # troll_fast
+    ("B", 0, "Rock and Log", "Land 25 thrown rocks or logs on the other troll in Troll Battle.", "1.7", 0.35),      # troll_logs
+    ("B", 0, "Orc-Slayer", "Slay 25 orcs and Uruk-hai during Versus matches.", "4.0", 0.5),      # vs_foes25
+    ("S", 0, "Scourge of Isengard", "Slay 150 orcs and Uruk-hai during Versus matches.", "3.4", 0.65),      # vs_foes150
+    ("S", 0, "War on Two Fronts", "Win a Deathmatch on all five arenas with enemies (Amon Hen, Fangorn, Plains of Rohan, Breached Wall, Hornburg).", "2.7", 0.35),      # vs_foe_arenas
+    ("B", 0, "The White Hand", "Win 3 Versus matches as Saruman.", "1.0", 0.5),      # vs3_saruman
+    ("B", 0, "Shepherd of the Trees", "Win 3 Versus matches as the Ent.", "4.3", 0.65),      # vs3_ent
+    ("B", 0, "Captain of Isengard", "Win 3 Versus matches as the Uruk Captain.", "3.7", 0.35),      # vs3_urukcap
+    ("B", 0, "The Last Alliance Returns", "Win 3 Versus matches as the Elven Warrior.", "2.0", 0.5),      # vs3_elvenwarrior
+    ("B", 0, "Hunt Them Down", "Win 3 Versus matches as Lurtz.", "1.3", 0.65),      # vs3_lurtz
+    ("B", 0, "The Dark Lord", "Win 3 Versus matches as Sauron.", "4.6", 0.35),      # vs3_sauron
+    ("B", 0, "Servant of the Secret Fire", "Win 3 Versus matches as Gandalf.", "3.0", 0.5),      # vs3_gandalf
+    ("B", 0, "Lord of Rivendell", "Win 3 Versus matches as Elrond.", "2.3", 0.65),      # vs3_elrond
+    ("B", 0, "Captain of Gondor", "Win 3 Versus matches as Boromir.", "1.6", 0.35),      # vs3_boromir
+    ("B", 0, "Ring-bearer", "Win 3 Versus matches as Frodo.", "4.9", 0.5),      # vs3_frodo
+    ("B", 0, "Blood Frenzy", "Win 3 Versus matches as the Berserker.", "3.3", 0.65),      # vs3_uruk
+    ("B", 0, "Hurl the Stones", "As the Ent, land 20 thrown rocks on your opponent in Versus.", "2.6", 0.35),      # vs_ent_rocks
+    ("B", 0, "Mirror Image", "Win a match of first to 5 or more where both players are the same hero.", "1.9", 0.5),      # vs_mirror
+    ("B", 0, "Last One Standing", "Win a Free-for-all match.", "4.2", 0.65),      # ffa_win
+    ("S", 0, "King of the Arena", "Win 5 Free-for-all matches.", "3.6", 0.35),      # ffa_win5
+    ("B", 0, "Brothers in Arms", "Win a Team Deathmatch match.", "2.9", 0.5),      # tdm_win
+    ("S", 0, "Shield Brothers", "Win 5 Team Deathmatch matches.", "1.2", 0.65),      # tdm_win5
+    ("B", 0, "Last One Standing - Player 1", "Win a Free-for-all match as player 1.", "4.5", 0.35),      # ffa_p1
+    ("B", 0, "Last One Standing - Player 2", "Win a Free-for-all match as player 2.", "3.9", 0.5),      # ffa_p2
+    ("B", 0, "Last One Standing - Player 3", "Win a Free-for-all match as player 3.", "2.2", 0.65),      # ffa_p3
+    ("B", 0, "Last One Standing - Player 4", "Win a Free-for-all match as player 4.", "1.5", 0.35),      # ffa_p4
+    ("B", 0, "The Orange Banner", "Win a Team Deathmatch match as the orange team.", "4.8", 0.5),      # tdm_orange
+    ("B", 0, "The Red Banner", "Win a Team Deathmatch match as the red team.", "3.2", 0.65),      # tdm_red
+    ("B", 0, "Brothers in Arms - Player 1", "Win a Team Deathmatch match as player 1.", "2.5", 0.35),      # tdm_p1
+    ("B", 0, "Brothers in Arms - Player 2", "Win a Team Deathmatch match as player 2.", "1.8", 0.5),      # tdm_p2
+    ("B", 0, "Brothers in Arms - Player 3", "Win a Team Deathmatch match as player 3.", "4.1", 0.65),      # tdm_p3
+    ("B", 0, "Brothers in Arms - Player 4", "Win a Team Deathmatch match as player 4.", "3.5", 0.35),      # tdm_p4
+    ("B", 0, "Four Trolls Enter", "Win a Troll Battle with four trolls.", "2.8", 0.5),      # troll_four
+    ("S", 0, "A Company of Three", "Win a level in co-op with three players.", "1.1", 0.65),      # coop3_level
+    ("S", 0, "The Fellowship of Four", "Win a level in co-op with four players.", "4.4", 0.35),      # coop4_level
+    ("G", 0, "Many Hands", "Win 5 different levels in co-op with three or four players.", "3.8", 0.5),      # coop4_five
+    ("G", 0, "Storming Orthanc", "Win the secret mission at Orthanc in co-op with four players.", "2.1", 0.65),      # coop4_secret
 ]
 NO_PLATINUM = 22        # from this one on
 
@@ -108,7 +176,7 @@ SIGNATURE = "<!--Sce-Np-Trophy-Signature: " + "x" * 320 + "-->\n"
 
 def sfm(with_text):
     L = [SIGNATURE, '<trophyconf version="1.1" platform="psp2" policy="large">\n',
-         "  <npcommid>%s_00</npcommid>\n" % COMM_ID, "  <trophyset-version>01.00</trophyset-version>\n",
+         "  <npcommid>%s_00</npcommid>\n" % COMM_ID, "  <trophyset-version>01.10</trophyset-version>\n",
          '  <parental-level license-area="default">0</parental-level>\n']
     if with_text:
         L += ["  <title-name>%s</title-name>\n" % escape(TITLE), "  <title-detail>%s</title-detail>\n" % escape(DETAIL)]

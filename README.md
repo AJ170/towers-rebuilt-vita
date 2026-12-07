@@ -203,7 +203,11 @@ Everything the original game has is kept. On top of it, this port adds:
   options (Select toggles the counter in a level).
 - **The cheats in the options**: a Cheats page with all 13 of the game's codes as switches.
 - **The films** and the trailer can be watched again from the extras.
-- **Trophies**: 22 Vita trophies (levels, heroes, hero levels), with the NoTrpDrm plugin.
+- **Trophies**: 91 Vita trophies with the NoTrpDrm plugin, TooTawersRecomp's ninety achievements and a
+  platinum: the levels, heroes and hero levels (the platinum's 21), Impossible, the extra heroes,
+  co-op, Versus, Troll Battle, Free-for-all and Team Deathmatch. Five cannot be earned yet, for want
+  of what they ask: Bearer of the Shield, Shield-breaker, Four Trolls Enter, Orc-Slayer, Scourge of
+  Isengard.
 - **A Vita bubble and LiveArea** made from your own discs.
 - **Wide-screen menus**: the map, hero choice, codes, load and save pages fill the Vita's
   screen.

@@ -270,6 +270,7 @@ static void fe_versus_start(void)
     versus_rounds = fe_versus.rounds;
     second_think = second_pad_think;
     if (!versus_match) versus_trophies_were = trophies_off;
+    trophies_versus_off = versus_trophies_were;
     trophies_off = 1;
     versus_match = 1;
     plat_log(PLAT_LOG_INFO, "VERSUS: player 1 %s, player 2 %s", guest_forced[0], guest_forced[1] ? guest_forced[1] : "the same");
@@ -1763,7 +1764,9 @@ int main(int argc, char **argv)
     fe_load();
     fe_start(FE_STARTUP);
     plat_log(PLAT_LOG_INFO, "START: the start-up screens");
-    trophies_off = (opt.autoplay || opt.start_level >= 0) && !getenv("LOTR_TROPHIES");   /* (the tests mark levels won; LOTR_TROPHIES: on all the same) */
+    versus_event = trophies_versus;
+    if (getenv("LOTR_TROPHY_SETUP")) plat_trophy_unlock(-1);       /* (tests: the system takes the pack, nothing is earned) */
+    trophies_versus_off = trophies_off = (opt.autoplay || opt.start_level >= 0) && !getenv("LOTR_TROPHIES");   /* (the tests mark levels won; LOTR_TROPHIES: on all the same) */
     if (opt.start_level >= 0 && opt.start_level < FE_MISSION_FILES) {   /* tests: straight into a level */
         gcfg_init_curr_game_data();
         for (int m = 0; m < opt.start_level; m++) gcfg_set_mission_complete((uint8_t)m, 1, 1);

@@ -70,9 +70,9 @@ static int setup_dialog(SceNpTrophyContext ctx)
 }
 
 #define COMM_ID "NPWR97462"     /* (tools/vita_trophies.py's) */
-#define TROPHIES 64
+#define TROPHIES 128
 
-static volatile unsigned long long pending;
+static volatile unsigned long long pending[TROPHIES / 64];
 static SceUID wake = -1;
 static int started;
 
@@ -108,9 +108,10 @@ static int trophy_main(SceSize args, void *argp)
         plat_crumb_of(me, "waiting for a trophy to give");
         sceKernelWaitSema(wake, 1, NULL);
         plat_crumb_of(me, "giving a trophy");
-        unsigned long long p = __atomic_exchange_n(&pending, 0ull, __ATOMIC_ACQ_REL);
+        unsigned long long p[TROPHIES / 64];
+        for (int w = 0; w < TROPHIES / 64; w++) p[w] = __atomic_exchange_n(&pending[w], 0ull, __ATOMIC_ACQ_REL);
         for (int i = 0; i < TROPHIES; i++) {
-            if (!(p >> i & 1)) continue;
+            if (!(p[i / 64] >> (i % 64) & 1)) continue;
             SceNpTrophyHandle h = -1;
             SceNpTrophyId plat = -1;
             r = sceNpTrophyCreateHandle(&h);
@@ -124,7 +125,7 @@ static int trophy_main(SceSize args, void *argp)
 
 void plat_trophy_unlock(int id)
 {
-    if (id < 0 || id >= TROPHIES) return;
+    if (id >= TROPHIES) return;                 /* (below 0: only the set-up, for a test of the pack) */
     if (!started) {
         started = 1;
         wake = sceKernelCreateSema("lotr_trophy", 0, 0, 64, NULL);
@@ -135,6 +136,7 @@ void plat_trophy_unlock(int id)
             return;
         }
     }
-    __atomic_or_fetch(&pending, 1ull << id, __ATOMIC_ACQ_REL);
+    if (id < 0) return;
+    __atomic_or_fetch(&pending[id / 64], 1ull << (id % 64), __ATOMIC_ACQ_REL);
     if (wake >= 0) sceKernelSignalSema(wake, 1);
 }
