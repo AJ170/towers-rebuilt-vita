@@ -8,6 +8,7 @@
 #include "pathmap.h"
 #include "service.h"
 #include "../anim/animstate.h"
+#include "../player/versus.h"
 #include "inputs.h"
 
 GameObjHooks gameobj_hooks;
@@ -152,6 +153,7 @@ void gameobj_handle_message(Obj *o, int type, Msg *m)
         }
         break;
     case MSG_SINGLE_DAMAGE:   /* SingleDamage */
+        if (versus_mates(m->sender, o)) break;      /* (the port's Team Deathmatch) */
         obj_apply_damage(o, m->w14.i, 0);
         break;
     }

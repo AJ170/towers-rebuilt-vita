@@ -489,6 +489,7 @@ void weapon2world_handle(Service *s, Request *r)                          /* 0xb
             memcpy(swing, arg.dir, 16);
         }
         if (was >= 0) continue;
+        if (versus_mates(a, t)) continue;       /* (the port's Team Deathmatch: not on a team-mate) */
         float at[4];
         memcpy(at, pos, sizeof at);
         if ((a->flags114 & OBJ_IS_GAME) && a->enemy_id == 0x61) {

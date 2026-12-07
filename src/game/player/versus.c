@@ -104,6 +104,18 @@ static int foe_of(int i)
     return best;
 }
 
+/* a blow sent by `from` (a hero, or something of his) at hero `to`: 1 = they are on one team, it does not land */
+int versus_mates(const Obj *from, const Obj *to)
+{
+    if (!versus_on || versus_kind != VERSUS_TEAMS || !from || !to) return 0;
+    int a = index_of(from), b = index_of(to);
+    if (a < 0 && from->parent) a = index_of(from->parent);
+    if (a < 0 || b < 0 || a == b || versus_team(a) != versus_team(b)) return 0;
+    static int said;
+    if (!said++) plat_log(PLAT_LOG_INFO, "versus: a blow of player %d's on his team-mate, player %d, does not land (said once)", a + 1, b + 1);
+    return 1;
+}
+
 void versus_bot(SecondPad *pad, float dt)
 {
     static Bot b[MOST];

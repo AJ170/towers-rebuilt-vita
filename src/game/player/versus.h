@@ -30,6 +30,7 @@ extern int versus_kind;
 int versus_players(void);
 int versus_team(int player);
 int versus_teams(void);
+int versus_mates(const Obj *from, const Obj *to);      /* a blow from one to the other does not land: team-mates */
 const char *versus_side_name(int side);         /* "PLAYER 2", "RED TEAM" */
 /* for the screen: the words in the middle (NULL none), a player's rounds won, his health and its most */
 const char *versus_banner(void);
