@@ -33,12 +33,11 @@ int versus_arena_leaves_out(const uint8_t *record, uint32_t size)
 
 /* The bot: the second hero's pad when nobody holds a controller for him. It runs at the first hero, and beside him swings (a
    fast blow, now and then a fierce one) and holds its guard for a while after one of his swings begins. */
-void versus_bot(SecondPad *pad, float dt)
+typedef struct { float t, swing_in, guard; } Bot;
+static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
 {
-    static float t, swing_in, guard;
-    Obj *me = second_hero, *him = world.player;
     if (!me || !him || me == him) return;
-    t += dt;
+    B->t += dt;
     float dx = him->pos.x - me->pos.x, dy = him->pos.y - me->pos.y;
     float dist = sqrtf(dx * dx + dy * dy);
     if (versus_frozen || me->health <= 0 || him->health <= 0) return;
@@ -48,17 +47,22 @@ void versus_bot(SecondPad *pad, float dt)
     float push = dist > 7.0f ? 1.0f : dist > 3.5f ? 0.6f : 0.0f;
     pad->axis[0] = -sinf(local) * push;
     pad->axis[1] = cosf(local) * push;
-    if (dist > 5.0f) { swing_in = 0.2f; return; }
-    if (guard > 0.0f) { guard -= dt; pad->held |= 1u << PBTN_BLOCK; return; }
-    swing_in -= dt;
-    if (swing_in <= 0.0f) {
-        int n = (int)(t * 7.0f);
+    if (dist > 5.0f) { B->swing_in = 0.2f; return; }
+    if (B->guard > 0.0f) { B->guard -= dt; pad->held |= 1u << PBTN_BLOCK; return; }
+    B->swing_in -= dt;
+    if (B->swing_in <= 0.0f) {
+        int n = (int)(B->t * 7.0f);
         pad->held |= 1u << (n % 4 == 3 ? PBTN_FIERCE : PBTN_SPEED);
-        if (swing_in < -0.05f) {                    /* (held three frames: a press) */
-            swing_in = 0.45f + 0.1f * (float)(n % 3);
-            if (n % 5 == 0) guard = 0.7f;
+        if (B->swing_in < -0.05f) {                    /* (held three frames: a press) */
+            B->swing_in = 0.45f + 0.1f * (float)(n % 3);
+            if (n % 5 == 0) B->guard = 0.7f;
         }
     }
+}
+void versus_bot(SecondPad *pad, float dt)
+{
+    static Bot b;
+    bot(&b, pad, dt, second_hero, world.player);
 }
 
 /* ---- the match ---------------------------------------------------------------------------------------------------------- */
@@ -75,10 +79,12 @@ static struct {
 } vs;
 int versus_frozen, versus_over, versus_rounds;
 
-static int f_held(int p, int b) { return versus_frozen ? 0 : vs.real.held(p, b); }
-static int f_pressed(int p, int b) { return versus_frozen ? 0 : vs.real.pressed(p, b); }
-static int f_released(int p, int b) { return versus_frozen ? 0 : vs.real.released(p, b); }
-static float f_axis(int p, int a) { return versus_frozen ? 0.0f : vs.real.axis(p, a); }
+/* (tests: LOTR_VS_P1BOT=1, the bot plays the first hero too) */
+static struct { int on; SecondPad pad; uint32_t was; Bot b; } p1;
+static int f_held(int p, int b) { return versus_frozen ? 0 : p1.on ? (int)(p1.pad.held >> b & 1) : vs.real.held(p, b); }
+static int f_pressed(int p, int b) { return versus_frozen ? 0 : p1.on ? (int)((p1.pad.held & ~p1.was) >> b & 1) : vs.real.pressed(p, b); }
+static int f_released(int p, int b) { return versus_frozen ? 0 : p1.on ? (int)((~p1.pad.held & p1.was) >> b & 1) : vs.real.released(p, b); }
+static float f_axis(int p, int a) { return versus_frozen ? 0.0f : p1.on ? (a >= 0 && a < 4 ? p1.pad.axis[a] : 0.0f) : vs.real.axis(p, a); }
 
 void versus_level_reset(void)
 {
@@ -204,6 +210,12 @@ void versus_frame(float dt)
         vs.need = versus_rounds > 0 ? versus_rounds : 3;
         vs.round = 1;
         round_begin();
+    }
+    if (!p1.on && getenv("LOTR_VS_P1BOT")) p1.on = 1;
+    if (p1.on) {
+        p1.was = p1.pad.held;
+        memset(&p1.pad, 0, sizeof p1.pad);
+        bot(&p1.b, &p1.pad, dt, a, b);
     }
     vs.t += dt;
     keep_in(dt);
