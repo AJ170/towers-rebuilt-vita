@@ -58,6 +58,7 @@
 #include "../game/world/blast.h"
 #include "../game/player/second.h"
 #include "../game/player/versus.h"
+#include "../game/player/coop.h"
 #include "hero_voice.h"
 #include "platform.h"
 #include "gfx_gl.h"
@@ -218,7 +219,7 @@ static void second_pad_think(SecondPad *out, float dt)
     static int had = -1;
     if (have != had) plat_log(PLAT_LOG_INFO, "player 2: %s", have ? "a second controller" : "the bot");
     had = have;
-    if (!have) { if (versus_on) versus_bot(out, dt); return; }
+    if (!have) { if (versus_on) versus_bot(out, dt); else if (coop_on) coop_bot(out, dt); return; }
     uint32_t game = p2.held & (1u << PAD_DOWN) ? p2.held | 1u << PAD_BLACK : p2.held;
     for (int g = 0; g < 32; g++) if (pad_map[g] >= 0 && pad_map[g] < 32 && (game >> pad_map[g] & 1)) out->held |= 1u << g;
     memcpy(out->axis, p2.axis, sizeof out->axis);
@@ -287,6 +288,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "select")) select_wanted = 1;
         else if (!strcmp(t, "shop")) select_wanted = shop_wanted = 1;
         else if (!strcmp(t, "versus")) { second_wanted = versus_on = 1; second_think = versus_test_think; }   /* (tests) the bot against the first hero */
+        else if (!strcmp(t, "coop")) { second_wanted = coop_on = 1; second_think = versus_test_think; }   /* (tests) co-op: the second hero beside the first, the bot or a controller */
         else if (!strcmp(t, "twin")) { second_wanted = 1; second_think = twin_test_think; }   /* (tests) a second hero beside the first */
         else if (!strcmp(t, "extra") && i + 1 < n) extra_wanted = atoi(tok[++i]);
         else if (!strcmp(t, "loading-screen")) loading_screen_wanted = 1;

@@ -8,6 +8,7 @@
 #include "platform.h"
 #include "player.h"
 #include "versus.h"
+#include "coop.h"
 #include "script/lua.h"
 #include "anim/animstate.h"
 #include "world/brain.h"
@@ -110,6 +111,7 @@ void second_level_reset(void)
     memset(&pad, 0, sizeof pad);
     was = 0;
     versus_level_reset();
+    coop_level_reset();
 }
 
 Obj *second_build(const uint8_t *record, uint32_t size, Obj *hero)

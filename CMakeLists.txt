@@ -125,6 +125,7 @@ add_library(lotr_core STATIC
   src/game/fx/pfx_draw.c
   src/game/player/player.c
   src/game/player/second.c
+  src/game/player/coop.c
   src/game/player/versus.c
   src/game/player/input.c
   src/game/player/combat.c

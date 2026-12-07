@@ -1,6 +1,7 @@
 /* Object registry and level object loading - see object.h. */
 #include "player/second.h"
 #include "player/versus.h"
+#include "player/coop.h"
 #include "world/level_heap.h"
 #include "../camera/camera.h"
 #include "object.h"
@@ -508,6 +509,7 @@ int world_update(float delta_ms)
     if (!world_bard_mode) {
         if (world.player) {                /* (a level always has its hero; tests may not) */
             versus_frame(dt);
+            coop_frame(dt);
             player_update(dt);             /* ClPlayer::update (it updates the camera) */
             world_player_position[0] = world.player->pos.x;
             world_player_position[1] = world.player->pos.y;

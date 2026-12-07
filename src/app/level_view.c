@@ -1414,7 +1414,7 @@ static void cine_connect(void)
 /* Versus: the second player's health sword, the first's mirrored at the right edge with his health, as TooTawersRecomp's */
 static void versus_sword(const HudSprite *s, int n)
 {
-    int most = 1, hp = versus_health(1, &most), up = hud_num_hp_upgrades();
+    int most = actor_get_max_health(second_hero), hp = second_hero->health, up = hud_num_hp_upgrades();
     int len = 181 + (up ? 0x1c + (up - 1) * 0x1b : 0), w = most > 0 ? (int)((float)len * (float)hp / (float)most) : 0;
     if (w < 0) w = 0;
     if (w > len) w = len;
@@ -1488,10 +1488,10 @@ static void hud_records(void *ctx)
         hud_gl_shift_all(mid < 640.0f / 3 ? 0 : mid > 1280.0f / 3 ? extra : extra * 0.5f);
         hud_gl_draw(s, e == HUD_PLAYER ? n - 3 : n);
         if (e == HUD_PLAYER) { hud_gl_shift_all(extra); hud_gl_draw(s + n - 3, 3); }
-        if (e == HUD_PLAYER && versus_on && second_hero) versus_sword(s, n - 3);
+        if (e == HUD_PLAYER && second_hero) versus_sword(s, n - 3);
         hud_gl_shift_all(-10000.0f);
     }
-    if (versus_on && second_hero && !versus_results()) hero_marks();
+    if (second_hero && !(versus_on && versus_results())) hero_marks();
 }
 
 /* the pause and death menus: the game's dialog (0xC9B60), over the darkened picture (0x7C340: black, half) or over the
