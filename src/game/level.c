@@ -523,6 +523,18 @@ static struct { int on; float a, eye[3], at[3]; } vcam;
 static void versus_camera(float dt)
 {
     const Obj *p = second_first(), *q = second_hero;
+    if (second_count > 1) {                                     /* more than two: the two farthest apart of those who stand */
+        const Obj *h[1 + SECOND_MAX] = { p };
+        int n = 1;
+        for (int i = 0; i < second_count; i++) h[n++] = second_heroes[i];
+        float far = -1.0f;
+        for (int pass = 0; pass < 2 && far < 0.0f; pass++)       /* (nobody two standing: all of them) */
+            for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) {
+                if (!pass && (h[i]->health < 1 || h[j]->health < 1)) continue;
+                float dx = h[i]->pos.x - h[j]->pos.x, dy = h[i]->pos.y - h[j]->pos.y, d = dx * dx + dy * dy;
+                if (d > far) { far = d; p = h[i]; q = h[j]; }
+            }
+    }
     float mid[3] = { (p->pos.x + q->pos.x) * 0.5f, (p->pos.y + q->pos.y) * 0.5f, (p->pos.z + q->pos.z) * 0.5f + 4.0f };
     float lx = q->pos.x - p->pos.x, ly = q->pos.y - p->pos.y, sep = sqrtf(lx * lx + ly * ly);
     if (!vcam.on) vcam.a = atan2f(level_camera.pos[1] - level_camera.target[1], level_camera.pos[0] - level_camera.target[0]);

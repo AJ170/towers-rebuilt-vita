@@ -82,14 +82,14 @@ static struct {
     int have_chars;
     Look look[VIEW_LOOKS];
     int nlook;
-    Guest gst[2];                   /* who is drawn in the hero's place, and in the second hero's (Versus, co-op) */
-    int guest_shot[2];              /* what each shoots (heroes_shot's numbers) */
+    Guest gst[4];                   /* who is drawn in the hero's place, and in the second hero's (Versus, co-op) */
+    int guest_shot[4];              /* what each shoots (heroes_shot's numbers) */
     const Look *hero_look;          /* whoever looks like the hero is drawn as the guest */
     int hero_hand[2];               /* the hero's bones that hold things */
     uint32_t hero_sword;            /* his own sword's model (what else he holds stays his: an arrow, a torch) */
-    float guest_hold[2][2][4][4];   /* [guest]: his hands in the world, as last drawn; the hero's things are drawn there (guest_at) */
-    int guest_at[2];
-    int guest_left[2];              /* something of the hero's is in the left hand this frame */
+    float guest_hold[4][2][4][4];   /* [guest]: his hands in the world, as last drawn; the hero's things are drawn there (guest_at) */
+    int guest_at[4];
+    int guest_left[4];              /* something of the hero's is in the left hand this frame */
     ShadowGL sh;
     int have_sh;
     PfxDrawGL pd;
@@ -215,6 +215,9 @@ static Look *look_get(uint32_t mh, uint32_t sh, uint32_t th, const char *name);
 static Look *look_for(const Obj *o);
 static int is_guest(const Look *L);
 static int guest_idx(const Obj *o, const Look *L);
+/* the players' heroes: the first, the second ... (NULL: none), and which of them an object is (-1: none) */
+static Obj *hero_n(int gi) { return gi ? (gi <= second_count ? second_heroes[gi - 1] : NULL) : world.player; }
+static int hero_gi(const Obj *o) { return !o ? -1 : o == world.player ? 0 : second_slot(o) ? second_slot(o) : -1; }
 static void prepare_char(Obj *o, void *ctx);
 static void prepare_weapon(Obj *o, void *ctx);
 static void prepare_cinematic(Obj *o, void *ctx);
@@ -305,15 +308,15 @@ int level_view_load(const uint8_t *bundle, size_t size, const char *file)
     if (crowd_manager.count)
         plat_log(PLAT_LOG_INFO, "level view: %d crowd groups, %d instanced characters", crowd_manager.count, crowd_n);
     float grown = 1.0f;
-    for (int gi = 0; gi < 2; gi++) {
-        Obj *h = gi ? second_hero : world.player;
-        const char *name = gi ? (guest_forced[1] ? guest_forced[1] : getenv("LOTR_GUEST2") ? getenv("LOTR_GUEST2") : guest_chosen()) : guest_chosen();   /* (the second: his own, or as the first; LOTR_GUEST2: tests) */
+    for (int gi = 0; gi < 4; gi++) {
+        Obj *h = hero_n(gi);
+        const char *name = gi ? (guest_forced[gi] ? guest_forced[gi] : gi >= 2 && guest_forced[gi - 2] ? guest_forced[gi - 2] : getenv("LOTR_GUEST2") ? getenv("LOTR_GUEST2") : guest_chosen()) : guest_chosen();   /* (the second: his own, or as the first; LOTR_GUEST2: tests) */
         if (!h || !h->anim_ctl || !h->anim_ctl->fig) continue;
         Look *L = look_for(h);
         Guest *G = &V.gst[gi];
         if (L && guest_load_as(G, name, &V.world, L->cg.set, h->anim_ctl->fig->set) == 0) {
             V.guest_shot[gi] = guest_forced[gi] || (gi && getenv("LOTR_GUEST2")) || guest_forced[0] ? guest_shot(name) : heroes_shot(heroes_playing());
-            if (gi) plat_log(PLAT_LOG_INFO, "level view: the second hero is drawn as %s", name);
+            if (gi) plat_log(PLAT_LOG_INFO, "level view: hero %d is drawn as %s", gi + 1, name);
             V.hero_look = L;
             weapon_trail_drawn = guest_held;
             for (int i = 0; i < 2; i++) V.hero_hand[i] = cast_point_bone(h->anim_ctl->fig->set, i);
@@ -350,8 +353,7 @@ void level_view_free(void)
     if (!V.live) return;
     nchar_slot = 0;
     for (int k = 0; k < V.nlook; k++) if (V.look[k].ok) char_gl_free(&V.look[k].cg);
-    guest_free(&V.gst[0]);
-    guest_free(&V.gst[1]);
+    for (int gi = 0; gi < 4; gi++) guest_free(&V.gst[gi]);
     V.hero_look = NULL;
     if (V.have_sh) shadow_gl_free(&V.sh);
     if (V.have_chars) xbchars_free(&V.chars);
@@ -670,7 +672,7 @@ static uint8_t bolt_known[PROJ_POOL];
 static int hero_shot(const ProjectileObj *p)
 {
     const Obj *by = p->obj.parent;
-    const int gi = by && by == second_hero ? 1 : by && by == world.player ? 0 : -1;
+    const int gi = hero_gi(by);
     return gi >= 0 && V.gst[gi].on ? V.guest_shot[gi] : 0;
 }
 /* Sauron's is red: his glows get emitter settings of their own, the effect's with red and blue changed over (the colours a
@@ -827,14 +829,14 @@ static int nchar_slot;
 /* (a cinematic brings the hero as a look of its own: his model and set with the scene's texture) */
 static int is_guest(const Look *L)                  /* the hero's look, with a guest for either hero */
 {
-    return (V.gst[0].on || V.gst[1].on) && L && V.hero_look && L->model_hash == V.hero_look->model_hash && L->set_hash == V.hero_look->set_hash;
+    return (V.gst[0].on || V.gst[1].on || V.gst[2].on || V.gst[3].on) && L && V.hero_look && L->model_hash == V.hero_look->model_hash && L->set_hash == V.hero_look->set_hash;
 }
 /* which guest is drawn for this object with this look: the second hero's for him, the first's for everybody else who looks like
    the hero (himself, a cinematic's copy of him); -1: none, drawn as it is */
 static int guest_idx(const Obj *o, const Look *L)
 {
     if (!is_guest(L)) return -1;
-    const int gi = o && o == second_hero;
+    const int gi = second_slot(o);
     return V.gst[gi].on ? gi : -1;
 }
 static const CharGL *slot_gl(const CharSlot *C) { return C->gi >= 0 ? &V.gst[C->gi].c.g : &C->L->cg; }
@@ -969,8 +971,8 @@ static void guest_hand(const CharSlot *C, int hand, float m[4][4])
 }
 static const float (*guest_held(const Obj *w))[4]
 {
-    for (int gi = 0; gi < 2; gi++) {
-        const Obj *who = gi ? second_hero : world.player;
+    for (int gi = 0; gi < 4; gi++) {
+        const Obj *who = hero_n(gi);
         const struct AnimController *ac = V.gst[gi].on && V.guest_at[gi] && who ? who->anim_ctl : NULL;
         for (int i = 0; ac && i < ac->nattach && i < ANIM_ATTACH_MAX; i++)
             if (ac->attach[i].obj == w)
@@ -981,7 +983,7 @@ static const float (*guest_held(const Obj *w))[4]
 static void guest_attachments(const CharSlot *C)
 {
     const int gi = C->gi;
-    if (C->o == world.player || C->o == second_hero) {
+    if (hero_gi(C->o) >= 0) {
         V.guest_at[gi] = !C->o->script_controlled;
         for (int h = 0; h < 2; h++) if (V.gst[gi].hand[h] >= 0) guest_hand(C, h, V.guest_hold[gi][h]);
         if (V.guest_at[gi]) return;
@@ -1002,7 +1004,7 @@ static int guest_weapon(const Obj *by, const Obj *o, uint32_t mesh, const float 
     for (int i = 0; i < by->anim_ctl->nattach; i++) if (by->anim_ctl->attach[i].obj == o)
         hand = by->anim_ctl->attach[i].bone == V.hero_hand[0] ? 0 : by->anim_ctl->attach[i].bone == V.hero_hand[1] ? 1 : -1;
     if (hand < 0) return 1;                         /* (his sheath: the guest has none) */
-    const int gi = by == second_hero;
+    const int gi = second_slot(by);
     Guest *G = &V.gst[gi];
     const int shot = V.guest_shot[gi];
     if (hand == 1 && (shot == 1 || shot == 2)) return 1;    /* (no bow: he shoots from his staff or throws; what he has there stays) */
@@ -1052,7 +1054,7 @@ static void guest_left_hand(const DrawCtx *c)
             no_ground();
         }
     }
-    V.guest_left[0] = V.guest_left[1] = 0;
+    memset(V.guest_left, 0, sizeof V.guest_left);
 }
 
 static void chars_draw(const DrawCtx *c)
@@ -1121,7 +1123,7 @@ static void draw_weapon(Obj *o, void *ctx)
     float white[4] = { 1, 1, 1, a < 1.0f ? a : 1.0f };
     if (a <= 0.004f) return;            /* (faded with who holds it) */
     float model[16];
-    const float (*gm)[4] = by && (by == world.player || by == second_hero) ? guest_held(o) : NULL;
+    const float (*gm)[4] = hero_gi(by) >= 0 ? guest_held(o) : NULL;
     if (gm) memcpy(model, gm, sizeof model);
     else drawn_matrix(o, model);
     half_size(o, model);
@@ -1437,12 +1439,15 @@ static void versus_sword(const HudSprite *s, int n)
     hud_gl_draw(m, k);
 }
 
-/* Versus (co-op too): "P1" and "P2" over the two heroes' heads */
+/* Versus (co-op too): "P1", "P2" ... over the heroes' heads; with more than two, each one's health under his */
 static void hero_marks(void)
 {
     const float *vp = view_job.vp;
-    for (int i = 0; i < 2; i++) {
-        const Obj *o = i ? second_hero : second_first();
+    static const char *const mark[4] = { "P1", "P2", "P3", "P4" };
+    static const uint32_t colour[4] = { 0xfff0b040u, 0xff5050f0u, 0xff40d0f0u, 0xff60e060u };
+    const int teams = versus_on && versus_kind == VERSUS_TEAMS;
+    for (int i = 0; i <= second_count; i++) {
+        const Obj *o = i ? second_heroes[i - 1] : second_first();
         if (!o) continue;
         const float tall = 6.0f * (V.gst[i].on ? V.gst[i].size * V.gst[i].shrunk : 1.0f);      /* (a man's height, as drawn) */
         const float x = o->pos.x, y = o->pos.y, z = o->pos.z + tall;
@@ -1451,7 +1456,14 @@ static void hero_marks(void)
         if (c[3] < 0.5f) continue;
         float sx = (c[0] / c[3] * 0.5f + 0.5f) * screen2d_width(), sy = (0.5f - c[1] / c[3] * 0.5f) * 480.0f;
         if (sy < 34.0f) sy = 34.0f;
-        hud_gl_text(1, i ? "P2" : "P1", sx - 30.0f, sy - 32.0f, 60.0f, 32.0f, 0, 4, i ? 0xff5050f0u : 0xfff0b040u, 1);
+        const uint32_t col = teams ? (i & 1 ? 0xff5050f0u : 0xff40a0f0u) : colour[i];       /* (teams: orange and red) */
+        hud_gl_text(1, mark[i], sx - 30.0f, sy - 32.0f, 60.0f, 32.0f, 0, 4, col, 1);
+        if (second_count > 1 && versus_on) {
+            int most = 1, hp = versus_health(i, &most);
+            float part = most > 0 && hp > 0 ? (float)hp / (float)most : 0.0f;
+            screen2d_rect(sx - 21.0f, sy + 1.0f, 42.0f, 5.0f, 0, 0, 0, 200);
+            screen2d_rect(sx - 20.0f, sy + 2.0f, 40.0f * (part > 1.0f ? 1.0f : part), 3.0f, 60, 220, 60, 255);
+        }
     }
 }
 

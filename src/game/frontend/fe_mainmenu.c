@@ -221,12 +221,13 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
         m->vs_row = to;
         particle(0x1a, 0x140, VS_ROW_Y(to));
         move_sound();
-    } else if (lr && ((m->vs_row == VS_ROW_MODE && !v->cast) || (v->mode && (m->vs_row == VS_ROW_HERO || m->vs_row == VS_ROW_HERO2)) ||
+    } else if (lr && ((v->mode == 1 && (m->vs_row == VS_ROW_HERO || m->vs_row == VS_ROW_HERO2)) ||
                       (m->vs_row == VS_ROW_HERO2 && (!FE_VS_P2_FREE(v->who[0]) || !v->cast)))) {
         sfx(0xa95, 0.0f);                 /* (a Troll Battle is the trolls'; beside Legolas and Gimli only their like can stand) */
     } else if (lr && m->vs_row == VS_ROW_MODE) {
-        v->mode = !v->mode;
-        if (v->mode && v->arena != 3 && v->arena != 4) v->arena = 3;
+        v->mode = (v->mode + lr + FE_VS_MODES) % FE_VS_MODES;
+        if (v->mode == 1 && !v->cast) v->mode = (v->mode + lr + FE_VS_MODES) % FE_VS_MODES;      /* (no cave troll to draw) */
+        if (v->mode == 1 && v->arena != 3 && v->arena != 4) v->arena = 3;
         move_sound();
     } else if (lr && m->vs_row != VS_ROW_START) {
         if (m->vs_row == VS_ROW_HERO) {
@@ -235,7 +236,7 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
         } else if (m->vs_row == VS_ROW_HERO2) v->who[1] = (v->who[1] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_P2) v->p2 = (v->p2 + lr + 3) % 3;
         else if (m->vs_row == VS_ROW_ROUNDS) v->rounds = v->rounds + 2 * lr < 3 ? 7 : v->rounds + 2 * lr > 7 ? 3 : v->rounds + 2 * lr;
-        else if (v->mode) v->arena = v->arena == 3 ? 4 : 3;
+        else if (v->mode == 1) v->arena = v->arena == 3 ? 4 : 3;
         else {
             int at = 0;
             for (int i = 0; i < fe_versus_arena_count; i++) if (fe_versus_arenas[i] == v->arena) at = i;

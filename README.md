@@ -164,8 +164,10 @@ Everything the original game has is kept. On top of it, this port adds:
   for both, a camera that keeps both in view, each player's health sword, and the match's results.
   *Mode: Troll Battle* is cave troll against cave troll in Balin's Tomb or on Amon Hen. Player 2 is a bot
   on the handheld, or a second controller when one is connected (*Player 2 is: Automatic / Bot /
-  Controller*; untested with a real second controller). Not there yet: three and four players (Team
-  Deathmatch, Free-for-all), pickups, sounds of its own. The modes and their rules follow TooTawersRecomp's.
+  Controller*; untested with a real second controller). *Mode: Team Deathmatch* (players 1 and 3 against
+  2 and 4) and *Free-for-all* (three or four, each for himself): players 3 and 4 are bots for now and look
+  as players 1 and 2; a blow lands on a team-mate too. Not there yet: controllers for players 3 and 4,
+  pickups, sounds of its own. The modes and their rules follow TooTawersRecomp's.
 - **Co-op** (main menu; work in progress): the story's levels with a second hero beside the first: New
   Game or Load Game from the Co-op screen, with Difficulty, Player Icons (P1 / P2 over the heroes),
   Camera Zoom (the camera draws back as the two part) and who plays player 2 (a bot that keeps by player 1

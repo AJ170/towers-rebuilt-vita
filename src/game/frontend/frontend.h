@@ -158,8 +158,11 @@ typedef struct {
     int hero, arena, rounds, p2;
     int who[2];             /* player 1: 0 - 3 the four heroes, 4 + n the cast's nth; player 2: 0 as player 1, 1 + n the cast's nth */
     int cast;               /* how many of the cast can be played (the platform's, guest_gl.h) */
-    int mode;               /* 0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen */
+    int mode;               /* 0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen;
+                               2 Team Deathmatch (players 1 and 3 against 2 and 4), 3 / 4 Free-for-all of three / of four:
+                               players 3 and 4 are the bot's, drawn as players 1 and 2 */
 } FeVersus;
+#define FE_VS_MODES 5
 #define FE_VS_BASE(w) ((w) < 4 ? (w) + 1 : 1)                  /* whose levels and moves player 1's choice plays with (the cast: Aragorn's) */
 #define FE_VS_P2_FREE(w) ((w) == 0 || (w) >= 3)                 /* player 2 can be somebody else: on Aragorn's and Isildur's skeleton */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */

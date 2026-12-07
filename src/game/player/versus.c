@@ -59,28 +59,57 @@ static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
         }
     }
 }
-void versus_bot(SecondPad *pad, float dt)
-{
-    static Bot b;
-    bot(&b, pad, dt, second_hero, world.player);
-}
-
 /* ---- the match ---------------------------------------------------------------------------------------------------------- */
 
 enum { VS_IDLE, VS_COUNT, VS_FIGHT, VS_ROUND_END, VS_MATCH_END };
 #define GOOD 4
+#define MOST VERSUS_PLAYERS
 static struct {
-    int state, round, wins[2], need, winner, health;
+    int state, round, wins[MOST], need, winner, health;     /* (wins, winner: a team's) */
     float t;
-    float start[2][3], face[2];
-    uint8_t flags[2];                   /* a live hero's object flags (+0x110): death takes two of them */
-    float good[2][GOOD][3], good_t;     /* where each stood, half a second apart (the newest first) */
+    float start[MOST][3], face[MOST];
+    uint8_t flags[MOST];                /* a live hero's object flags (+0x110): death takes two of them */
+    float good[MOST][GOOD][3], good_t;  /* where each stood, half a second apart (the newest first) */
     VersusResults res;
-    int was[2], done;                   /* each one's health a frame ago; the results were answered */
+    int was[MOST], done;                /* each one's health a frame ago; the results were answered */
     PlayerHooks real;                   /* the first player's pad, behind ours */
 } vs;
-int versus_frozen, versus_over, versus_rounds, versus_health_each;
+int versus_frozen, versus_over, versus_rounds, versus_health_each, versus_kind;
 int versus_health_most(void) { return versus_health_each > 0 ? versus_health_each : VERSUS_HEALTH; }
+
+static Obj *hero(int i) { return i ? (i <= second_count ? second_heroes[i - 1] : NULL) : second_first(); }
+int versus_players(void) { return versus_on && second_count ? 1 + second_count : 0; }
+/* players 1 and 3 against 2 and 4, or each for himself */
+int versus_team(int p) { return versus_kind == VERSUS_TEAMS ? p & 1 : p; }
+int versus_teams(void) { return versus_kind == VERSUS_TEAMS ? 2 : versus_players(); }
+static int index_of(const Obj *o)
+{
+    if (!o) return -1;
+    if (o == second_first()) return 0;
+    int k = second_slot(o);
+    return k ? k : -1;
+}
+/* the nearest foe of player i who stands (-1: none) */
+static int foe_of(int i)
+{
+    Obj *me = hero(i);
+    int best = -1;
+    float bd = 0.0f;
+    for (int j = 0; me && j < versus_players(); j++) {
+        Obj *o = hero(j);
+        if (!o || versus_team(j) == versus_team(i) || o->health < 1) continue;
+        float dx = o->pos.x - me->pos.x, dy = o->pos.y - me->pos.y, d = dx * dx + dy * dy;
+        if (best < 0 || d < bd) { best = j; bd = d; }
+    }
+    return best;
+}
+
+void versus_bot(SecondPad *pad, float dt)
+{
+    static Bot b[MOST];
+    int i = second_asking >= 1 && second_asking <= second_count ? second_asking : 1, f = foe_of(i);
+    if (f >= 0) bot(&b[i], pad, dt, hero(i), hero(f));
+}
 
 /* (tests: LOTR_VS_P1BOT=1, the bot plays the first hero too) */
 static struct { int on; SecondPad pad; uint32_t was; Bot b; } p1;
@@ -96,10 +125,9 @@ void versus_level_reset(void)
     versus_over = 0;
 }
 
-static Obj *hero(int i) { return i ? second_hero : second_first(); }
-int versus_hero(const Obj *o) { return versus_on && o && second_hero && (o == second_hero || o == second_first()); }
+int versus_hero(const Obj *o) { return versus_on && second_count && index_of(o) >= 0; }
 int versus_spared(const Obj *o) { return versus_frozen && versus_hero(o); }
-int versus_wins(int p) { return vs.wins[p & 1]; }
+int versus_wins(int p) { return p >= 0 && p < MOST ? vs.wins[versus_team(p)] : 0; }
 int versus_health(int p, int *most)
 {
     Obj *o = hero(p);
@@ -111,14 +139,25 @@ const VersusResults *versus_results(void)
 {
     if (vs.state != VS_MATCH_END || vs.t < 2.5f) return NULL;
     vs.res.winner = vs.winner;
-    vs.res.rounds[0] = vs.wins[0]; vs.res.rounds[1] = vs.wins[1];
+    vs.res.players = versus_players();
+    vs.res.teams = versus_kind == VERSUS_TEAMS;
+    for (int p = 0; p < MOST; p++) vs.res.rounds[p] = versus_wins(p);
     return &vs.res;
 }
 void versus_results_done(void) { if (vs.state == VS_MATCH_END && vs.t >= 3.0f) vs.done = 1; }
 
+/* a winner's name: a player, or his team (TooTawersRecomp's: the orange team is players 1 and 3, the red 2 and 4) */
+const char *versus_side_name(int side)
+{
+    static char text[24];
+    if (versus_kind == VERSUS_TEAMS) return side ? "RED TEAM" : "ORANGE TEAM";
+    snprintf(text, sizeof text, "PLAYER %d", side + 1);
+    return text;
+}
+
 const char *versus_banner(void)
 {
-    static char text[40];
+    static char text[48];
     switch (vs.state) {
     case VS_COUNT:
         if (vs.t < 1.2f) snprintf(text, sizeof text, "ROUND %d", vs.round);
@@ -129,11 +168,11 @@ const char *versus_banner(void)
     case VS_ROUND_END:
         if (vs.t < 0.8f) return NULL;
         if (vs.winner < 0) return "DRAW";
-        snprintf(text, sizeof text, "PLAYER %d WINS THE ROUND", vs.winner + 1);
+        snprintf(text, sizeof text, "%s %s THE ROUND", versus_side_name(vs.winner), versus_kind == VERSUS_TEAMS ? "WINS" : "WINS");
         return text;
     case VS_MATCH_END:
         if (vs.t < 0.8f || vs.t >= 2.5f) return NULL;       /* (then the results) */
-        snprintf(text, sizeof text, "PLAYER %d WINS", vs.winner + 1);
+        snprintf(text, sizeof text, "%s WINS", versus_side_name(vs.winner));
         return text;
     }
     return NULL;
@@ -149,8 +188,8 @@ static void put(Obj *o, const float at[3])
 static void stand(int i)
 {
     Obj *o = hero(i);
-    if (o->health >= 1) return;
-    if (i) second_enter();
+    if (!o || o->health >= 1) return;
+    if (i) second_enter_as(i);
     actor_ressurect(o);
     if (o->brain) brain_pause(o->brain);                /* (a hero: his pad, not his brain) */
     o->flags100 |= vs.flags[i] & 0x28;                  /* (a spawner gives an enemy these back; nothing does a hero) */
@@ -158,20 +197,20 @@ static void stand(int i)
     if (i) second_leave();
 }
 
-/* a round begins: both on their feet at their starts, with the same health */
+/* a round begins: all on their feet at their starts, with the same health */
 static void round_begin(void)
 {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < versus_players(); i++) {
         Obj *o = hero(i);
         stand(i);
         o->health = vs.health;
-        if (i) second_enter();
+        if (i) second_enter_as(i);
         put(o, vs.start[i]);
         o->rot.z = vs.face[i];
         if (i) second_leave();
         for (int k = 0; k < GOOD; k++) memcpy(vs.good[i][k], vs.start[i], sizeof vs.start[i]);
+        vs.was[i] = vs.health;
     }
-    vs.was[0] = vs.was[1] = vs.health;
     vs.state = VS_COUNT;
     vs.t = 0.0f;
 }
@@ -182,13 +221,13 @@ static void keep_in(float dt)
     vs.good_t += dt;
     int note = vs.good_t >= 0.5f;
     if (note) vs.good_t = 0.0f;
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < versus_players(); i++) {
         Obj *o = hero(i);
         float (*g)[3] = vs.good[i];
         if (o->pos.z < g[0][2] - 12.0f) {
             plat_log(PLAT_LOG_INFO, "versus: player %d fell out of the arena at %.1f %.1f %.1f: back to %.1f %.1f %.1f", i + 1,
                      (double)o->pos.x, (double)o->pos.y, (double)o->pos.z, (double)g[GOOD - 1][0], (double)g[GOOD - 1][1], (double)g[GOOD - 1][2]);
-            if (i) second_enter();
+            if (i) second_enter_as(i);
             put(o, g[GOOD - 1]);
             if (i) second_leave();
             for (int k = 0; k < GOOD - 1; k++) memcpy(g[k], g[GOOD - 1], sizeof g[0]);
@@ -204,6 +243,7 @@ static void keep_in(float dt)
 void versus_frame(float dt)
 {
     Obj *a = second_first(), *b = second_hero;
+    const int n = versus_players();
     if (!versus_on || !a || !b || a == b) return;
     if (player_hooks.held != f_held && player_hooks.held) {
         vs.real = player_hooks;
@@ -213,11 +253,22 @@ void versus_frame(float dt)
         player_hooks.axis = f_axis;
     }
     if (vs.state == VS_IDLE) {
-        for (int i = 0; i < 2; i++) {
+        if (versus_kind == VERSUS_TEAMS && n < 4) versus_kind = VERSUS_DUEL;
+        for (int i = 0; i < n; i++) {
             Obj *o = hero(i);
             vs.start[i][0] = o->pos.x; vs.start[i][1] = o->pos.y; vs.start[i][2] = o->pos.z;
             vs.face[i] = o->rot.z;
             vs.flags[i] = o->flags100;
+        }
+        /* the third and the fourth: beside the first and the second (the level's load put them in a row past the second, where an
+           arena may have no ground) */
+        float ax = vs.start[1][0] - vs.start[0][0], ay = vs.start[1][1] - vs.start[0][1], al = sqrtf(ax * ax + ay * ay);
+        if (al < 0.01f) { ax = 1.0f; ay = 0.0f; al = 1.0f; }
+        for (int i = 2; i < n; i++) {
+            vs.start[i][0] = vs.start[i - 2][0] - ay / al * 4.0f;
+            vs.start[i][1] = vs.start[i - 2][1] + ax / al * 4.0f;
+            vs.start[i][2] = vs.start[i - 2][2];
+            vs.face[i] = vs.face[i - 2];
         }
         vs.health = versus_health_most();
         vs.need = versus_rounds > 0 ? versus_rounds : 3;
@@ -228,36 +279,45 @@ void versus_frame(float dt)
     if (p1.on) {
         p1.was = p1.pad.held;
         memset(&p1.pad, 0, sizeof p1.pad);
-        bot(&p1.b, &p1.pad, dt, a, b);
+        int f = foe_of(0);
+        if (f >= 0) bot(&p1.b, &p1.pad, dt, a, hero(f));
         player_state.use_last_camera_heading = 0;       /* (its stick goes by the camera as it is now, as the second's) */
     }
     vs.t += dt;
     keep_in(dt);
     switch (vs.state) {
     case VS_COUNT:
-        if (vs.t < 1.0f) { stand(0); stand(1); }
-        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; vs.was[0] = a->health; vs.was[1] = b->health; }
+        if (vs.t < 1.0f) for (int i = 0; i < n; i++) stand(i);
+        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; }
         break;
-    case VS_FIGHT:
+    case VS_FIGHT: {
         vs.res.time += dt;
-        for (int i = 0; i < 2; i++) {                   /* what one lost, the other dealt */
-            int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now;
-            if (lost > 0) {
-                vs.res.damage[!i] += lost;
-                vs.res.blows[!i]++;
-                if (lost > vs.res.hardest[!i]) vs.res.hardest[!i] = lost;
+        for (int i = 0; i < n; i++) {                   /* what one lost, a foe dealt (with more than one: the nearest of them) */
+            int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now, by = foe_of(i);
+            if (lost > 0 && by >= 0) {
+                vs.res.damage[by] += lost;
+                vs.res.blows[by]++;
+                if (lost > vs.res.hardest[by]) vs.res.hardest[by] = lost;
             }
             vs.was[i] = now;
         }
-        if (a->health < 1 || b->health < 1) {
-            vs.winner = a->health < 1 ? (b->health < 1 ? -1 : 1) : 0;
+        int up = 0, side = -1;                          /* the teams with somebody standing */
+        for (int i = 0; i < n; i++) {
+            if (hero(i)->health < 1 || versus_team(i) == side) continue;
+            int seen = 0;
+            for (int j = 0; j < i; j++) seen |= hero(j)->health >= 1 && versus_team(j) == versus_team(i);
+            if (!seen) { up++; side = versus_team(i); }
+        }
+        if (up <= 1) {
+            vs.winner = up ? side : -1;
             if (vs.winner >= 0) vs.wins[vs.winner]++;
             vs.state = vs.winner >= 0 && vs.wins[vs.winner] >= vs.need ? VS_MATCH_END : VS_ROUND_END;
-            plat_log(PLAT_LOG_INFO, "versus: round %d to player %d after %.1f s (%d : %d)%s", vs.round, vs.winner + 1, (double)vs.t,
-                     vs.wins[0], vs.wins[1], vs.state == VS_MATCH_END ? ", the match is his" : "");
+            plat_log(PLAT_LOG_INFO, "versus: round %d to %s after %.1f s (%d : %d : %d : %d)%s", vs.round, vs.winner < 0 ? "nobody" : versus_side_name(vs.winner),
+                     (double)vs.t, vs.wins[0], vs.wins[1], vs.wins[2], vs.wins[3], vs.state == VS_MATCH_END ? ", the match is won" : "");
             vs.t = 0.0f;
         }
         break;
+    }
     case VS_ROUND_END:
         if (vs.t >= 4.0f) { vs.round++; round_begin(); }
         break;

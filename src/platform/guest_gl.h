@@ -42,7 +42,7 @@ int  guest_load(Guest *G, const XbWorld *w, const XbAnimSet *hero, const uint8_t
 int  guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet *hero, const uint8_t *hero_set);
 /* Versus and co-op: who each player is drawn as, by the cast's name (NULL: as the game has it - the hero, or the extra hero
    being played); [0] the first hero's, [1] the second's */
-extern const char *guest_forced[2];
+extern const char *guest_forced[4];        /* (a player each: the first hero, the second ... the fourth) */
 int  guest_count(void);                         /* everybody who can be a guest ... */
 const char *guest_name(int i);                  /* ... by the cast's name */
 int  guest_shot(const char *name);              /* what he shoots (heroes_shot's numbers) */

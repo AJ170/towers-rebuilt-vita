@@ -21,14 +21,23 @@ extern int versus_over;                         /* the match is over and its las
 void versus_level_reset(void);                  /* a level's load begins */
 void versus_frame(float dt);                    /* each frame of play, before the heroes' updates */
 int versus_spared(const Obj *o);                /* a hero while nobody is hurt */
-int versus_hero(const Obj *o);                  /* one of the two */
+int versus_hero(const Obj *o);                  /* one of the players */
+/* the kind of match: two players; four in two teams (players 1 and 3 against 2 and 4); three or four, each for himself.
+   How many play is how many heroes the level has (second_wanted before its load). A round ends when one side is left standing. */
+enum { VERSUS_DUEL, VERSUS_TEAMS, VERSUS_ALL };
+#define VERSUS_PLAYERS 4
+extern int versus_kind;
+int versus_players(void);
+int versus_team(int player);
+int versus_teams(void);
+const char *versus_side_name(int side);         /* "PLAYER 2", "RED TEAM" */
 /* for the screen: the words in the middle (NULL none), a player's rounds won, his health and its most */
 const char *versus_banner(void);
 int versus_wins(int player);
 int versus_health(int player, int *most);
 /* the match's numbers, for its results (NULL until its last words have been up a while): the winner, and each player's rounds
    won, damage dealt, blows landed, the hardest of them; the time fought. versus_results_done: a button was pressed on them */
-typedef struct { int winner, rounds[2], damage[2], blows[2], hardest[2]; float time; } VersusResults;
+typedef struct { int winner, players, teams, rounds[VERSUS_PLAYERS], damage[VERSUS_PLAYERS], blows[VERSUS_PLAYERS], hardest[VERSUS_PLAYERS]; float time; } VersusResults;   /* (winner: a player, or with teams 0 / 1; rounds: his side's) */
 const VersusResults *versus_results(void);
 void versus_results_done(void);      /* player 2 without a controller: walks up to the first hero and fights */
 

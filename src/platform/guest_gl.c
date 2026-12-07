@@ -41,7 +41,7 @@ static int find(const char *name)
 }
 int guest_can(const char *name) { return find(name) >= 0; }
 
-const char *guest_forced[2];
+const char *guest_forced[4];
 int guest_count(void) { return CAN; }
 const char *guest_name(int i) { return i >= 0 && i < CAN ? can[i].name : ""; }
 int guest_shot(const char *name)
