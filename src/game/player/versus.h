@@ -5,6 +5,7 @@
 
 #include "second.h"
 
+void versus_pad_rules(int k, SecondPad *pad);       /* the k-th other hero's pad for the frame, by the match's rules (a shot a second) */
 void versus_targets(void);              /* after the game's targeting pass: the heroes' targets among each other */
 extern int versus_on;                           /* a Versus match: the heroes' blows land on each other */
 /* the arena is the level without its story: 1 = this level record (an object's) is not made */

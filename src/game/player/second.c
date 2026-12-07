@@ -191,6 +191,7 @@ void second_update_player(float dt)
         second_asking = k;
         if (second_think) second_think(&pad[k], dt);
         if (versus_on && versus_frozen) memset(&pad[k], 0, sizeof pad[k]);
+        if (versus_on) versus_pad_rules(k, &pad[k]);
         second_enter_as(k);
         player_state.use_last_camera_heading = 0;   /* (the camera's cuts are the first hero's: his stick always by the camera now) */
         player_state.camera_heading = kept[0].st.camera_heading;      /* (the one camera's, kept in the first hero's statics) */

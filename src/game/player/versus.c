@@ -34,11 +34,14 @@ int versus_arena_leaves_out(const uint8_t *record, uint32_t size)
 }
 
 /* The bot: the second hero's pad when nobody holds a controller for him. It runs at the first hero, and beside him swings (a
-   fast blow, now and then a fierce one) and holds its guard for a while after one of his swings begins. */
-typedef struct { float t, swing_in, guard; } Bot;
+   fast blow, now and then a fierce one) and holds its guard for a while after one of his swings begins. With arrows left it
+   takes to its bow now and then (below). */
+#define BOW_FROM 10.0f                  /* the bot thinks of its bow from this far */
+typedef struct { float t, swing_in, guard, bow, back, rest, wish; } Bot;     /* (bow: into its turn with the bow; back: of that, backing away; rest: no bow for this long; wish: until it next wants the bow) */
 static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
 {
     if (!me || !him || me == him) return;
+    if (B->t == 0.0f) B->wish = 2.0f + (float)(rand() % 600) * 0.01f;      /* (not all at once) */
     B->t += dt;
     float dx = him->pos.x - me->pos.x, dy = him->pos.y - me->pos.y;
     float dist = sqrtf(dx * dx + dy * dy);
@@ -51,10 +54,36 @@ static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
     pad->axis[1] = cosf(local) * push;
     static int shoots = -1;                             /* LOTR_VS_BOT_SHOOT=1 (tests): it stands and shoots, a shot each 1.5 s */
     if (shoots < 0) shoots = getenv("LOTR_VS_BOT_SHOOT") != NULL;
+    /* the bow, with arrows left: when he is far off, and beside him every so often of its own accord. It backs away for a
+       moment if he is near, stands with the bow drawn for 2.6 s and looses two (1.2 s and 2.3 s in), then comes on again;
+       it gives the bow up when he is upon it */
+    if (!shoots && me->arrow_count > 0) {
+        if (B->rest > 0.0f) B->rest -= dt;
+        B->wish -= dt;
+        if (B->bow <= 0.0f && ((dist > BOW_FROM && B->rest <= 0.0f) || (B->wish <= 0.0f && dist > 2.0f))) {
+            B->bow = 0.0001f;
+            B->back = dist < 8.0f ? 1.2f : 0.0f;
+            B->wish = 6.0f + (float)(rand() % 700) * 0.01f;
+        }
+        if (B->bow > 0.0f) {
+            B->bow += dt;
+            B->swing_in = 0.2f;
+            const float t = B->bow - B->back;
+            if (t < 0.0f) { pad->axis[0] = sinf(local); pad->axis[1] = -cosf(local); return; }       /* (away from him) */
+            if (t < 2.6f && dist > 2.5f) {
+                pad->axis[0] = -sinf(local) * 0.3f; pad->axis[1] = cosf(local) * 0.3f;      /* (the stick: its aim) */
+                pad->held |= 1u << PBTN_SHOOT;
+                if ((t > 1.2f && t < 1.3f) || (t > 2.3f && t < 2.4f)) pad->held |= 1u << PBTN_SPEED;
+                return;
+            }
+            B->bow = 0.0f;
+            B->rest = 1.8f;
+        }
+    } else B->bow = 0.0f;
     if (shoots && me->arrow_count > 0) {
         { const float go = dist > 12.0f ? 1.0f : 0.3f; pad->axis[0] = -sinf(local) * go; pad->axis[1] = cosf(local) * go; }
         pad->held |= 1u << PBTN_SHOOT;
-        if (fmodf(B->t, 1.5f) > 1.0f && fmodf(B->t, 1.5f) < 1.1f) pad->held |= 1u << PBTN_SPEED;
+        if (fmodf(B->t, 0.5f) < 0.1f) pad->held |= 1u << PBTN_SPEED;        /* (as fast as it is let) */
         static int n;
         if (++n % 120 == 0) plat_log(PLAT_LOG_INFO, "versus: shooter has %d arrows, the other %d health, %.1f apart", (int)me->arrow_count, (int)him->health, (double)dist);
         return;
@@ -85,6 +114,8 @@ static struct {
     float good[MOST][GOOD][3], good_t;  /* where each stood, half a second apart (the newest first) */
     VersusResults res;
     int was[MOST], done;                /* each one's health a frame ago; the results were answered */
+    float shot_wait[MOST];              /* until each one may shoot again */
+    int arrows_was[MOST];               /* each one's arrows a frame ago */
     PickupObj *pk[8];                   /* the round's pickups */
     int npk;
     PlayerHooks real;                   /* the first player's pad, behind ours (the last: a level's reset leaves it) */
@@ -140,10 +171,21 @@ void versus_bot(SecondPad *pad, float dt)
 
 /* (tests: LOTR_VS_P1BOT=1, the bot plays the first hero too) */
 static struct { int on; SecondPad pad; uint32_t was; Bot b; } p1;
-static int f_held(int p, int b) { return versus_frozen ? 0 : p1.on ? (int)(p1.pad.held >> b & 1) : vs.real.held(p, b); }
-static int f_pressed(int p, int b) { return versus_frozen ? 0 : p1.on ? (int)((p1.pad.held & ~p1.was) >> b & 1) : vs.real.pressed(p, b); }
+/* A shot a second (TooTawersRecomp's rule): for that long after one's arrow has left, with the bow up, what looses the next -
+   the two attack buttons, the right stick - is not passed on. */
+#define SHOT_EVERY 1.0f
+static int p1_bow(int p) { return p1.on ? (int)(p1.pad.held >> PBTN_SHOOT & 1) : vs.real.held(p, PBTN_SHOOT); }
+static int p1_waits(int p, int b) { return vs.shot_wait[0] > 0.0f && (b == PBTN_SPEED || b == PBTN_FIERCE) && p1_bow(p); }
+void versus_pad_rules(int k, SecondPad *pad)
+{
+    if (!versus_on || k < 0 || k >= MOST || !(vs.shot_wait[k] > 0.0f) || !(pad->held >> PBTN_SHOOT & 1)) return;
+    pad->held &= ~(1u << PBTN_SPEED | 1u << PBTN_FIERCE);
+    pad->axis[2] = pad->axis[3] = 0.0f;
+}
+static int f_held(int p, int b) { return versus_frozen || p1_waits(p, b) ? 0 : p1.on ? (int)(p1.pad.held >> b & 1) : vs.real.held(p, b); }
+static int f_pressed(int p, int b) { return versus_frozen || p1_waits(p, b) ? 0 : p1.on ? (int)((p1.pad.held & ~p1.was) >> b & 1) : vs.real.pressed(p, b); }
 static int f_released(int p, int b) { return versus_frozen ? 0 : p1.on ? (int)((~p1.pad.held & p1.was) >> b & 1) : vs.real.released(p, b); }
-static float f_axis(int p, int a) { return versus_frozen ? 0.0f : p1.on ? (a >= 0 && a < 4 ? p1.pad.axis[a] : 0.0f) : vs.real.axis(p, a); }
+static float f_axis(int p, int a) { return versus_frozen || (a >= 2 && vs.shot_wait[0] > 0.0f && p1_bow(p)) ? 0.0f : p1.on ? (a >= 0 && a < 4 ? p1.pad.axis[a] : 0.0f) : vs.real.axis(p, a); }
 
 void versus_level_reset(void)
 {
@@ -345,6 +387,8 @@ static void round_begin(void)
         stand(i);
         o->health = vs.health;
         if (o->max_arrows > 0) { o->max_arrows = VS_ARROWS; o->arrow_count = VS_ARROWS; }     /* (a level without the bow: none) */
+        vs.arrows_was[i] = o->arrow_count;
+        vs.shot_wait[i] = 0.0f;
         o->targeted_by |= 1u << (o->type & 31);          /* (a hero may be another hero's target: the bow's lock, a swing's turn) */
         if (i) second_enter_as(i);
         put(o, vs.start[i]);
@@ -468,6 +512,15 @@ void versus_frame(float dt)
     case VS_FIGHT: {
         vs.res.time += dt;
         pk_touch();
+        for (int i = 0; i < n; i++) {                   /* an arrow less: his shot has left */
+            const int c = hero(i)->arrow_count;
+            if (vs.shot_wait[i] > 0.0f) vs.shot_wait[i] -= dt;
+            if (c < vs.arrows_was[i]) {
+                vs.shot_wait[i] = SHOT_EVERY;
+                if (getenv("LOTR_VS_BOW_LOG")) plat_log(PLAT_LOG_INFO, "versus: player %d shoots at %.2f s, %d arrows left", i + 1, (double)vs.res.time, c);
+            }
+            vs.arrows_was[i] = c;
+        }
         for (int i = 0; i < n; i++) {                   /* what one lost, a foe dealt (with more than one: the nearest of them) */
             int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now, by = foe_of(i);
             if (lost > 0 && by >= 0) {

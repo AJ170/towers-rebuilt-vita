@@ -168,7 +168,9 @@ Everything the original game has is kept. On top of it, this port adds:
   2 and 4) and *Free-for-all* (three or four, each for himself): players 3 and 4 have rows of their own
   for their figure and take the third and fourth controller when connected (untested with real ones),
   else the bot; a team-mate's blow does not land. Each round a health pickup lies in the middle and
-  arrows to either side, for whoever reaches them first; everybody starts a round with ten arrows.
+  arrows to either side, for whoever reaches them first; everybody starts a round with ten arrows
+  and can loose one a second at most. A bot takes to its bow now and then: it steps back, looses two
+  and comes on again.
   A shot is aimed at the nearest opponent in front of the shooter and flies straight (a step aside
   dodges it); a team-mate's shot does not land. The set-up screens, the round's banners and the results are
   in the language chosen (the language packs' own words for them).
