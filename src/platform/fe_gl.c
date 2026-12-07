@@ -274,6 +274,8 @@ static HudSprite rec(int type, int x, int y, int w, int h, int tu, int tv, uint3
 
 static const uint16_t *ascii16(uint16_t *o, int n, const char *t);
 static HudSprite mm_imp;    /* the fourth difficulty's word: a copy of Expert's */
+static HudSprite mm_vs;     /* the fifth choice, Versus: a copy of Credits' a row lower */
+static HudSprite mm_vsrow[VS_ROWS];      /* the Versus set-up's rows, where the list's are: "name: choice" */
 #define MM_RECORDS 12
 #define MM_LOWER 11         /* the difficulties (and their glow) this much lower than on the Xbox, on a wide screen */
 static HudSprite mm[MM_RECORDS];
@@ -298,6 +300,17 @@ static void mm_setup(void)                                                  /* 0
     mm_imp.wtext = ascii16(imp, 24, "Impossible");
     mm_imp.x += fe_mm_difficulty_x[3] - was[2];
     for (int i = 0; i < 3; i++) mm[5 + i].x += fe_mm_difficulty_x[i] - was[i];
+    static uint16_t vs[8];
+    /* five rows in the room of the Xbox's four (28 apart from the first): 23 apart, from 3 higher */
+    for (int i = 1; i < 4; i++) mm[8 + i].y = mm[8].y - 3 + i * FE_MM_ROW;
+    mm[8].y -= 3;
+    mm_vs = mm[11];
+    mm_vs.y = mm[8].y + 4 * FE_MM_ROW;
+    mm_vs.wtext = ascii16(vs, 8, "Versus");
+    for (int r = 0; r < VS_ROWS; r++) {
+        mm_vsrow[r] = mm[8];
+        mm_vsrow[r].y = mm[8].y + r * FE_MM_ROW;
+    }
     mm_ready = 1;
 }
 
@@ -307,6 +320,25 @@ static void mm_update(const FeMainMenu *m, float dt)                       /* up
     if (!help_y[0]) { help_y[0] = mm[2].y; help_y[1] = mm[3].y; }
     for (int i = 0; i < 2; i++) mm[2 + i].y = help_y[i] + (m->state == MM_DIFFICULTY && wide() ? 20 : 0);
     mm_imp.shown = m->state == MM_DIFFICULTY;
+    mm_vs.argb = m->item == MM_VERSUS_ITEM ? 0xff9fd2f0u : 0xff28364eu;
+    if (m->state == MM_VERSUS) {
+        static uint16_t text[VS_ROWS][64], num[4];
+        static const char *const row_name[VS_ROWS] = { "Hero: ", "Arena: ", "Rounds: ", "Start" };
+        char t[4];
+        snprintf(t, sizeof t, "%d", fe_versus.rounds);
+        const uint16_t *choice[VS_ROWS] = { hud_string((uint32_t)(fe_versus.hero + 0x74)), hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]),
+                                            ascii16(num, 4, t), NULL };
+        for (int r = 0; r < VS_ROWS; r++) {
+            int k = 0;
+            for (const char *c = row_name[r]; *c; c++) text[r][k++] = (uint16_t)*c;
+            for (const uint16_t *c = choice[r]; c && *c && k < 63; c++) text[r][k++] = *c;
+            text[r][k] = 0;
+            mm_vsrow[r].wtext = text[r];
+            mm_vsrow[r].argb = r == m->vs_row ? 0xff9fd2f0u : 0xff28364eu;
+        }
+        mm[0].shown = 1; mm[1].shown = 0; mm[4].shown = 0;
+        mm[5].shown = mm[6].shown = mm[7].shown = 0;
+    }
     mm_imp.argb = m->difficulty == 3 ? 0xff9fd2f0u : 0xff28364eu;
     switch (m->state) {
     case MM_MENU:
@@ -410,12 +442,17 @@ static void mm_languages(const FeMainMenu *m)
 static void mm_draw(const FeMainMenu *m)                                    /* drawScreen 0x78F50 */
 {
     switch (m->state) {
-    case MM_MENU: names_free(); hud_gl_draw(mm, 12); break;     /* 8 + the 4 choices */
+    case MM_MENU: names_free(); hud_gl_draw(mm, 12); hud_gl_draw(&mm_vs, 1); break;     /* 8 + the 4 choices + the port's */
     case MM_PRESS_START:
         hud_gl_draw(&mm[1], 1);
         if (fe_title_languages > 1) mm_languages(m); else hud_gl_draw(&mm[4], 1);
         break;
     case MM_DIFFICULTY: names_free(); hud_gl_draw(mm, 8); hud_gl_draw(&mm_imp, 1); break;
+    case MM_VERSUS:
+        names_free();
+        hud_gl_draw(mm, 8);
+        hud_gl_draw(mm_vsrow, VS_ROWS);
+        break;
     default: break;
     }
 }
@@ -1937,7 +1974,7 @@ void fe_gl_render(int w, int h, float dt)
         mm_update(m, dt);
         /* 1.15 x from line 4 for the list with the heroes' heads; 1.09 x from line 40 for the title (69 to 402), with room between
            it, what stands under it and the help (on request) */
-        if (m->state == MM_MENU) view_begin(417, 4, 0.0f, 0); else view_begin(440, 40, 0.0f, 0);
+        if (m->state == MM_MENU || m->state == MM_VERSUS) view_begin(417, 4, 0.0f, 0); else view_begin(440, 40, 0.0f, 0);
         mm_draw(m);
         pfx_draw();
         view_end();

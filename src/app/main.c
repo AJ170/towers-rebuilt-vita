@@ -218,6 +218,34 @@ static void second_pad_think(SecondPad *out, float dt)
     memcpy(out->axis, p2.axis, sizeof out->axis);
 }
 static void versus_test_think(SecondPad *pad, float dt) { second_pad_think(pad, dt); twin_log(); }
+/* Start on the main menu's Versus set-up: the match has game data of its own (everything bought, nothing of it kept); the game
+   in progress is put aside until the match is left (versus_leave) */
+static int versus_match, versus_trophies_were;
+static void fe_versus_start(void)
+{
+    gcfg_keep();
+    gcfg_max_curr_game_data();
+    gcfg_clear_respawn();
+    gcfg_set_hero(fe_versus.hero);
+    gcfg_set_mission_file(fe_versus.arena);
+    second_wanted = versus_on = 1;
+    versus_rounds = fe_versus.rounds;
+    second_think = second_pad_think;
+    if (!versus_match) versus_trophies_were = trophies_off;
+    trophies_off = 1;
+    versus_match = 1;
+    plat_log(PLAT_LOG_INFO, "VERSUS: hero %d, arena %d (%s), %d rounds to win", fe_versus.hero, fe_versus.arena, fe_level_names[fe_versus.arena], fe_versus.rounds);
+}
+static void versus_leave(void)
+{
+    if (!versus_match) return;
+    versus_match = 0;
+    second_wanted = versus_on = 0;
+    second_think = NULL;
+    trophies_off = versus_trophies_were;
+    gcfg_put_back();
+    plat_log(PLAT_LOG_INFO, "VERSUS: left, the game in progress is back");
+}
 static int shop_wanted;                /* game.txt "shop" (with "extra N"): straight to the shop between levels (tests, as "select") */
 static int extra_wanted = -1;          /* game.txt "extra N" with "level": straight into it as that extra hero (0 - 6; tests) */
 static int stick_forced;              /* game.txt "stick-attack" */
@@ -1371,12 +1399,14 @@ static int play_screen(int screen, int prev, const FeInput *in, int entering)
         }
     }
     int r = skip_cinematic(level_frame(&lp, g_dt * 1000.0f));
+    if (versus_match && versus_over && !r) { r = 1; level_play.next = FE_MAIN_MENU; }   /* (the match's last words were shown) */
     keep_sound();
     static unsigned every;              /* (tests: LOTR_LOG_EVERY=frames) */
     if (!every) { const char *e = getenv("LOTR_LOG_EVERY"); every = e && atoi(e) > 0 ? (unsigned)atoi(e) : 30; }
     if (opt.log_hero && level_frames % every == 0) log_hero();
     if (!r) return 0;
     int next = level_play.next;
+    if (versus_match && next != FE_PLAY && next != FE_BUY && next != FE_OPTIONS) next = FE_MAIN_MENU;   /* (no results, no map) */
     plat_log(PLAT_LOG_INFO, "LEVEL %d over after %u frames (status %d%s), next screen %d", lv_count, level_frames,
              world_status, lv_skipped ? ", SKIP" : level_play.dead ? ", the hero died" : "", next);
     if (fps_cur) fps_line(fps_cur);
@@ -1384,6 +1414,7 @@ static int play_screen(int screen, int prev, const FeInput *in, int entering)
         trophies_level_won(gcfg_mission_file - 1, gcfg_hero(), gcfg_pre_mission_level(gcfg_hero()), gcfg_curr_level(gcfg_hero()));
     if (fps_cur && fps_cur->mf == 13 && !level_play.dead && world_status != PLAY_FAILED && world_status != PLAY_FAILED2) game_over = 1;
     level_end();
+    if (next != FE_PLAY && next != FE_BUY && next != FE_OPTIONS) versus_leave();
     if (next == FE_BUY || next == FE_OPTIONS) {   /* the level stays (the original keeps it for these) */
         lv_kept = 1;
         fps_kept = fps_cur;
@@ -1599,6 +1630,7 @@ int main(int argc, char **argv)
     gcfg_construct();
     cheats_menu = 1;
     cheat_hooks.sfx = cheat_sound;
+    fe_hooks.versus_start = fe_versus_start;
     fe_hooks.viewer_count = viewer_gl_count;
     fe_hooks.viewer_load = viewer_get;
     fe_hooks.viewer_length = viewer_gl_length;
@@ -1675,6 +1707,10 @@ int main(int argc, char **argv)
             for (int f, n; s && sscanf(s, "%d:%*x%n", &f, &n) == 1; s = s[n] == ',' ? s + n + 1 : NULL)
                 if (at >= f && at < f + 4) pad.held |= (uint32_t)strtoul(strchr(s, ':') + 1, NULL, 16);
             at += lv_state == LV_RUN || at;
+            /* (tests: LOTR_MENU_PRESS, the same counted from the program's start: for the menus) */
+            s = getenv("LOTR_MENU_PRESS");
+            for (int f, n; s && sscanf(s, "%d:%*x%n", &f, &n) == 1; s = s[n] == ',' ? s + n + 1 : NULL)
+                if (frame >= f && frame < f + 4) pad.held |= (uint32_t)strtoul(strchr(s, ':') + 1, NULL, 16);
         }
         if (opt.max_frames > 0 && frame >= opt.max_frames) break;
         uint64_t now = plat_ticks_us();
@@ -1760,6 +1796,13 @@ int main(int argc, char **argv)
             if (scr >= 0 && scr < 16 && ++menu_frames[scr] == 100) {
                 char nm[32];
                 snprintf(nm, sizeof nm, "screen%02d", scr);
+                save_bmp(nm);
+            }
+            static int menu_every = -1;                  /* (tests: LOTR_MENU_SHOT_EVERY=<frames>: the menus' pictures) */
+            if (menu_every < 0) menu_every = getenv("LOTR_MENU_SHOT_EVERY") ? atoi(getenv("LOTR_MENU_SHOT_EVERY")) : 0;
+            if (menu_every > 0 && frame % menu_every == 0) {
+                char nm[32];
+                snprintf(nm, sizeof nm, "menu_%05d", frame);
                 save_bmp(nm);
             }
         } else {

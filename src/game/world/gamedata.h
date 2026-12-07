@@ -53,6 +53,9 @@ void gcfg_set_mission_file(int n);                      /* 0xd1c00 */
 void gcfg_construct(void);                              /* 0xd29d0, when the program starts: the skill meters (a loaded game has none) */
 void gcfg_init_curr_game_data(void);                    /* 0xd1c10: a new game */
 void gcfg_max_curr_game_data(void);                     /* 0xd1f30: everything unlocked */
+/* (the port's, for Versus) the game in progress put aside while a match has its own data, and back as it was */
+void gcfg_keep(void);
+void gcfg_put_back(void);
 void gcfg_load_slot(int slot);                          /* setCurrGameData 0xd2000 */
 void gcfg_save_slot(int slot);                          /* setSaveGameData 0xd2130 */
 void gcfg_set_save_game_time(int slot, uint32_t t0, uint32_t t1);   /* 0xd2250 */

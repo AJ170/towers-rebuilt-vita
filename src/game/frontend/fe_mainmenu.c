@@ -20,6 +20,11 @@
 #define MM_FADE_RATE 5.0f       /* 0x173ecc */
 
 int fe_title_languages, fe_title_language;
+FeVersus fe_versus = { 1, 7, 3 };
+/* the arenas: the levels that are a place to fight in without their story (mission files) */
+const int fe_versus_arenas[] = { 1, 2, 3, 4, 7, 8, 9, 10, 11, 12 };   /* (not yet: 5 and 6, where the heroes stop being updated; 0, Isildur's) */
+const int fe_versus_arena_count = (int)(sizeof fe_versus_arenas / sizeof fe_versus_arenas[0]);
+#define VS_ROW_Y(r) (0x101 + (r) * FE_MM_ROW)
 
 static int sfx(int id, float pan) { return fe_hooks.sfx ? fe_hooks.sfx(id, pan) : 0; }
 static void particle(int id, int x, int y) { if (fe_hooks.particle) fe_hooks.particle(id, x, y); }
@@ -27,7 +32,7 @@ static void particle_on(int id, int on) { if (fe_hooks.particle_on) fe_hooks.par
 static void music_pause(void) { if (fe_hooks.music_pause) fe_hooks.music_pause(); }
 static void music_resume(void) { if (fe_hooks.music_resume) fe_hooks.music_resume(); }
 static void help(int page) { if (fe_hooks.help) fe_hooks.help(page); }
-static void swoosh(const FeMainMenu *m) { particle(0x1a, 0x140, m->item * 0x1c + 0x104); }
+static void swoosh(const FeMainMenu *m) { particle(0x1a, 0x140, m->item * FE_MM_ROW + 0x101); }
 static void move_sound(void) { sfx(0xa9d, -1.0f); sfx(0xa9e, 1.0f); }
 
 void fe_mainmenu_up(FeMainMenu *m)                                          /* 0x790f0 */
@@ -43,7 +48,7 @@ void fe_mainmenu_up(FeMainMenu *m)                                          /* 0
 
 void fe_mainmenu_down(FeMainMenu *m)                                        /* 0x79180 */
 {
-    if (m->item < 3) {
+    if (m->item < MM_VERSUS_ITEM) {
         m->item++;
         swoosh(m);
         move_sound();
@@ -116,6 +121,7 @@ static void menu_input(FeMainMenu *m, const FeInput *in)
         case MM_LOAD_GAME: music_pause(); m->next = FE_LOAD; break;
         case MM_OPTIONS: music_pause(); m->next = FE_OPTIONS; break;
         case MM_CREDITS: m->next = FE_CREDITS; music_pause(); break;
+        case MM_VERSUS_ITEM: break;                          /* then its set-up */
         }
         sfx(0xa99, -1.0f);
         sfx(0xa9a, 1.0f);
@@ -202,6 +208,46 @@ static void difficulty_input(FeMainMenu *m, const FeInput *in)
     }
 }
 
+/* the port's Versus set-up: up and down its rows, left and right a row's choice, A on Start (or Start anywhere) begins */
+static void versus_input(FeMainMenu *m, const FeInput *in)
+{
+    FeVersus *v = &fe_versus;
+    int ud = (in->repeat & FE_BIT(FE_BTN_UP)) || in->stick_y > 0.0f ? -1 : (in->repeat & FE_BIT(FE_BTN_DOWN)) || in->stick_y < 0.0f ? 1 : 0;
+    int lr = (in->repeat & FE_BIT(FE_BTN_LEFT)) || in->stick_x < 0.0f ? -1 : (in->repeat & FE_BIT(FE_BTN_RIGHT)) || in->stick_x > 0.0f ? 1 : 0;
+    if (ud) {
+        int to = m->vs_row + ud;
+        if (to < 0 || to >= VS_ROWS) { sfx(0xa95, 0.0f); return; }
+        m->vs_row = to;
+        particle(0x1a, 0x140, VS_ROW_Y(to));
+        move_sound();
+    } else if (lr && m->vs_row != VS_ROW_START) {
+        if (m->vs_row == VS_ROW_HERO) v->hero = (v->hero - 1 + lr + 3) % 3 + 1;
+        else if (m->vs_row == VS_ROW_ROUNDS) v->rounds = v->rounds + 2 * lr < 3 ? 7 : v->rounds + 2 * lr > 7 ? 3 : v->rounds + 2 * lr;
+        else {
+            int at = 0;
+            for (int i = 0; i < fe_versus_arena_count; i++) if (fe_versus_arenas[i] == v->arena) at = i;
+            v->arena = fe_versus_arenas[(at + lr + fe_versus_arena_count) % fe_versus_arena_count];
+        }
+        move_sound();
+    } else if (in->pressed & FE_BIT(FE_BTN_D)) {
+        sfx(0xa94, 0.0f);
+        m->blocked = 1;
+    } else if (in->back) {
+        sfx(0xa91, 0.0f);
+        fe_fader_out(&m->fade);
+        particle_on(0x1b, 0);
+    } else if ((in->accept && m->vs_row == VS_ROW_START) || (in->pressed & FE_BIT(FE_BTN_START))) {
+        sfx(0xa99, -1.0f);
+        m->sfx = sfx(0xa9a, 1.0f);
+        fe_fader_out(&m->fade);
+        music_pause();
+        if (fe_hooks.versus_start) fe_hooks.versus_start();
+        m->next = FE_PLAY;
+    } else if (in->accept) {
+        sfx(0xa95, 0.0f);
+    }
+}
+
 /* 1 = leave for m->next */
 int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0x799a0 */
 {
@@ -228,6 +274,7 @@ int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0
             if (in->accept) fe_fader_out(&m->fade);
             break;
         case MM_DIFFICULTY: difficulty_input(m, in); break;
+        case MM_VERSUS: versus_input(m, in); break;
         }
     } else if (m->fade.state == 0) {
         switch (m->state) {
@@ -250,6 +297,16 @@ int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0
                 particle(0x1b, -1, -1);
                 particle_on(0x1b, 1);
                 fe_fader_in(&m->fade);
+                break;
+            }
+            if (m->item == MM_VERSUS_ITEM) {
+                m->vs_row = 0;
+                m->state = MM_VERSUS;
+                fe_fader_in(&m->fade);
+                particle_on(0x19, 0);
+                move_sound();
+                help(0xb);
+                particle(0x1a, 0x140, VS_ROW_Y(0));
                 break;
             }
             if (m->item != MM_NEW_GAME) {
@@ -283,6 +340,7 @@ int fe_mainmenu_tick(FeMainMenu *m, const FeInput *in)                      /* 0
             fe_fader_in(&m->fade);
             break;
         case MM_DIFFICULTY:
+        case MM_VERSUS:
             if (m->next == FE_PLAY) {
                 if (!(fe_hooks.sfx_playing && fe_hooks.sfx_playing(m->sfx))) {
                     if (fe_hooks.leave_front_end) fe_hooks.leave_front_end();

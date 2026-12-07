@@ -185,6 +185,12 @@ void gcfg_init_curr_game_data(void)                                          /* 
     }
 }
 
+static GameConfig kept_config;
+static int32_t kept_mission;
+static int kept;
+void gcfg_keep(void) { if (!kept) { kept_config = game_config; kept_mission = gcfg_mission_file; kept = 1; } }
+void gcfg_put_back(void) { if (kept) { game_config = kept_config; gcfg_mission_file = kept_mission; kept = 0; } }
+
 void gcfg_max_curr_game_data(void)                                           /* 0xd1f30 */
 {
     GameConfig *g = &game_config;

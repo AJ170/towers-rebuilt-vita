@@ -97,6 +97,7 @@ typedef struct {
     void (*play_fmv)(const char *name);     /* ClFMV::playModal (blocks until it ends) */
     void (*help)(int page);                 /* ClDialog::initHelp 0xc9240 (the hint line) */
     void (*leave_front_end)(void);          /* flush the display, reset memory, textures gone */
+    void (*versus_start)(void);             /* (the port's) Start on the Versus set-up: the match's game data, fe_versus */
     void (*draw)(int screen, const void *state);   /* the picture for this frame */
     /* (the port's: the character viewer; NULL: the options do not offer it) how many there are; get one (-1: let the last one go):
        how many movements it has; one's length in seconds */
@@ -145,9 +146,15 @@ void fe_dialog_yes_no(FeMenu *m, int32_t *title);
 /* ---- the screens ---- */
 
 /* ClGameModeMainMenu (Xbox 0x78dd0-0x7a2bb, PS2 0x160680-0x162590; object ClGame +0x3864) */
-enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3 };
+enum { MM_MENU = 0, MM_PRESS_START = 1, MM_TEST = 2, MM_DIFFICULTY = 3, MM_VERSUS = 4 };   /* (4: the port's Versus set-up) */
 extern const int fe_mm_difficulty_x[4];     /* the difficulties' middles on the new game's row */
-enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3 };
+enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VERSUS_ITEM = 4 };   /* (4: the port's) */
+/* the port's Versus set-up, on the main menu: its rows, and what was chosen (kept while the program runs) */
+enum { VS_ROW_HERO = 0, VS_ROW_ARENA = 1, VS_ROW_ROUNDS = 2, VS_ROW_START = 3, VS_ROWS = 4 };
+typedef struct { int hero, arena, rounds; } FeVersus;     /* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7) */
+extern FeVersus fe_versus;
+#define FE_MM_ROW 23        /* the main menu's rows this far apart (the Xbox's four: 28) */
+extern const int fe_versus_arenas[], fe_versus_arena_count;
 typedef struct {
     int32_t next;           /* +0x04 */
     int32_t state;          /* +0x10 MM_ */
@@ -157,6 +164,7 @@ typedef struct {
     int32_t sfx;            /* +0x1f8 the New Game sound (the screen waits for it) */
     int32_t language;       /* (the port's: the one marked in the title's row) */
     uint8_t to_title;       /* (the port's: back from the list to it) */
+    int32_t vs_row;         /* (the port's: the Versus set-up's row) */
     float idle;             /* +0x1fc the attract timer (30 s without a press -> the film) */
     FeFader fade;           /* +0x204 */
     uint8_t pad_gone;       /* 0x4338b4: the controller was pulled */

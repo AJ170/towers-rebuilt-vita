@@ -73,7 +73,7 @@ static struct {
     float good[2][GOOD][3], good_t;     /* where each stood, half a second apart (the newest first) */
     PlayerHooks real;                   /* the first player's pad, behind ours */
 } vs;
-int versus_frozen, versus_over;
+int versus_frozen, versus_over, versus_rounds;
 
 static int f_held(int p, int b) { return versus_frozen ? 0 : vs.real.held(p, b); }
 static int f_pressed(int p, int b) { return versus_frozen ? 0 : vs.real.pressed(p, b); }
@@ -201,7 +201,7 @@ void versus_frame(float dt)
             vs.flags[i] = o->flags100;
         }
         vs.health = VERSUS_HEALTH;
-        vs.need = 3;
+        vs.need = versus_rounds > 0 ? versus_rounds : 3;
         vs.round = 1;
         round_begin();
     }
