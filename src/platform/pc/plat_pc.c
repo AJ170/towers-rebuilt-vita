@@ -259,3 +259,5 @@ void plat_stream_set_level(int handle, const int32_t level[5]) { (void)handle; (
 int plat_stream_playing(int handle) { (void)handle; return 0; }
 void plat_sound_echo(const PlatEcho *e) { (void)e; }
 #endif
+
+void plat_crumb(const char *what) { (void)what; }

@@ -226,6 +226,9 @@ static void options_file(void)
     }
     plat_log(PLAT_LOG_INFO, "game.txt: %d words", k);
     option(tok, k);
+#ifdef __vita__
+    { extern void plat_vita_watch(void); plat_vita_watch(); }   /* (tests, LOTR_WATCH=1: where a run stops) */
+#endif
     free(txt);
 }
 
@@ -813,6 +816,7 @@ static void play_film(const char *name)
         prev = pad.held;
         if (pad.quit || (pressed & (FE_BIT(FE_BTN_A) | FE_BIT(FE_BTN_B) | FE_BIT(FE_BTN_START)))) break;
         int r = plat_movie_update();
+        plat_crumb("film: a picture");
         if (r == 0 && f > 30) break;
         int w, h, vw, vh;
         plat_video_drawable_size(&w, &h);
@@ -835,10 +839,12 @@ static void play_film(const char *name)
         }
         plat_video_present();
     }
+    plat_crumb("film: closing");
     plat_movie_close();
+    plat_crumb("film: closed");
     free(lines);
     pad_prev = pad.held;
-    for (int k = 0; k < 15; k++) present_black();
+    for (int k = 0; k < 15; k++) { present_black(); plat_crumb("film: a black picture after it"); }
 }
 
 /* a film in the middle of a level (PlayFMV). The Xbox does not let one be skipped the first time; here it always can be (on
@@ -1001,6 +1007,7 @@ static int level_load(void)
 {
     int mf = gcfg_mission_file, hero = gcfg_hero();
     if (level_file_name(lv_name, sizeof lv_name, mf) != 0) { plat_log(PLAT_LOG_ERROR, "level: no bundle name for hero %d", hero); return -1; }
+    plat_crumb("level load: begun");
     lv_load_t0 = plat_ticks_us();
     load_marks_reset();
     hd_textures_choose(fe_settings.textures);     /* (the options' row: from this level on) */
@@ -1012,6 +1019,7 @@ static int level_load(void)
         base[k] = 0;
         hd_textures_prefetch(base);
     }
+    plat_crumb("level load: the file");
     lv_buf = plat_file_load(lv_name, &lv_size);
     load_mark("file");
     if (!lv_buf || bundle_open(&lv_bundle, lv_buf, lv_size) != 0) {
@@ -1115,6 +1123,7 @@ static void log_weapon(Obj *o, void *ctx)
 
 static void log_hero(void)
 {
+    plat_crumb("a frame of the level");
     if (getenv("LOTR_FIND") && level_frames % 300 == 0) for (int t = 0; t < 32; t++) for (Obj *o = world.lists[t]; o; o = o->next)
         if (getenv("LOTR_FIND")[0] == '#' ? t == atoi(getenv("LOTR_FIND") + 1) : (getenv("LOTR_FIND")[0] == '@' ? (fabsf(o->pos.x - (float)atof(getenv("LOTR_FIND") + 1)) < 15 && fabsf(o->pos.y - (float)atof(strchr(getenv("LOTR_FIND"), ',') + 1)) < 15) : o->name[0] && strstr(o->name, getenv("LOTR_FIND")))) plat_log(PLAT_LOG_INFO, "FIND %s type %d at %.1f %.1f %.1f water %d %.1f flags114 %x health %d flags100 %x", o->name, t, o->pos.x, o->pos.y, o->pos.z, o->in_water, o->water_height, (unsigned)o->flags114, o->health, (unsigned)o->flags100);
     if (level_frames == 300) world_foreach(1u << OBJT_PROP2, log_weapon, NULL);

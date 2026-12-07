@@ -48,6 +48,7 @@ void load_marks_reset(void) { nmarks = 0; marks_t0 = plat_ticks_us(); }
 void load_mark(const char *what, ...)
 {
     if (nmarks < 48) { marks[nmarks].what = what; marks[nmarks].us = plat_ticks_us(); nmarks++; }
+    plat_crumb(what);
     if (getenv("LOTR_LOAD_TRACE")) plat_log(PLAT_LOG_INFO, "load step done: %s", what);   /* (tests: where a load stops) */
 }
 void load_marks_log(void)

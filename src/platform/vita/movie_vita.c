@@ -23,6 +23,7 @@
 
 #include <malloc.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define MOVIE_TEX 4
@@ -308,10 +309,15 @@ void plat_movie_close(void)
     glBindTexture(GL_TEXTURE_2D, 0);
     plat_log(PLAT_LOG_INFO, "movie: %d pictures shown, at %u ms, %s; %d player warning(s)", pictures, (unsigned)sceAvPlayerCurrentTime(P),
              sceAvPlayerIsActive(P) ? "skipped" : "ended", warnings);
-    sceAvPlayerStop(P);
+    plat_crumb("film: player stop");
+    if (sceAvPlayerIsActive(P) || !getenv("LOTR_MOVIE_NOSTOP")) sceAvPlayerStop(P);   /* (tests: one that ended by itself is not stopped again) */
+    plat_crumb("film: player close");
     sceAvPlayerClose(P);
+    if (getenv("LOTR_MOVIE_REST")) sceKernelDelayThread((SceUInt)atoi(getenv("LOTR_MOVIE_REST")) * 1000u);   /* (tests) */
+    plat_crumb("film: sound feed reset");
     snd_feed_reset();
+    plat_crumb("film: player closed");
     plat_log(PLAT_LOG_INFO, "movie: closed; player memory %u KB at most, %u KB still taken", arena_peak >> 10, arena_now >> 10);
-    if (arena_now == 0) { free(arena); arena = NULL; }
+    if (arena_now == 0 && !getenv("LOTR_MOVIE_KEEP")) { free(arena); arena = NULL; }   /* (tests: kept) */
     open_ = 0; cur = -1;
 }

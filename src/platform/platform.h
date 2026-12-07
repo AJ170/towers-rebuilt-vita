@@ -82,6 +82,9 @@ void  plat_free(void *p);
 
 /* ---- time ------------------------------------------------------------------------ */
 
+/* Tests: where the calling thread is now (a text that stays). The Vita with LOTR_WATCH=1 logs every thread's when none has moved
+   for five seconds (a load that stops); elsewhere nothing. */
+void plat_crumb(const char *what);
 uint64_t plat_ticks_us(void);      /* monotonic microseconds */
 
 /* ---- sound effects -------------------------------------------------------------- */

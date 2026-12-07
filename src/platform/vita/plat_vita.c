@@ -100,7 +100,9 @@ void plat_vita_write_line(const char *text)
     static int sync = -1;                           /* (tests, LOTR_LOG_SYNC=1: every line on the card at once, for a run that stops) */
     if (sync < 0) sync = getenv("LOTR_LOG_SYNC") != NULL;
     if (sync && g_log_fd >= 0) sceIoSyncByFd(g_log_fd, 0);
-    sceClibPrintf("%s", line);
+    static int quiet = -1;                          /* (tests, LOTR_NO_TTY=1: nothing to the console, only the file) */
+    if (quiet < 0) quiet = getenv("LOTR_NO_TTY") != NULL;
+    if (!quiet) sceClibPrintf("%s", line);
 }
 
 void plat_log(PlatLogLevel level, const char *fmt, ...)
@@ -114,6 +116,55 @@ void plat_log(PlatLogLevel level, const char *fmt, ...)
     snprintf(line, sizeof line, "[%s] %s", names[level], msg);
     plat_vita_write_line(line);
     if (g_log_hook) g_log_hook(line);
+}
+
+/* ---- tests: where a run stops (LOTR_WATCH=1) ----------------------------------------- */
+#include <psp2/kernel/threadmgr.h>
+#define CRUMB_THREADS 8
+static struct { SceUID id; const char *volatile what; volatile unsigned n; } crumb[CRUMB_THREADS];
+static volatile int crumb_on;
+/* (the main thread's only, and no system call in it: a mark must not change what it watches) */
+void plat_crumb(const char *what)
+{
+    if (!crumb_on) return;
+    crumb[0].what = what;
+    crumb[0].n++;
+}
+static int watch_main(SceSize args, void *argp)
+{
+    (void)args; (void)argp;
+    unsigned was = 0, still = 0;
+    plat_vita_write_line("[watch] begun");
+    for (;;) {
+        sceKernelDelayThread(1000000);
+        unsigned sum = crumb[0].n;                  /* (the main thread: the first place is its) */
+        still = sum == was ? still + 1 : 0;
+        was = sum;
+        if (still != 5 && still != 15) continue;
+        for (int i = 0; i < 1; i++) {
+            char line[200];
+            SceKernelThreadInfo ti;
+            memset(&ti, 0, sizeof ti);
+            ti.size = sizeof ti;
+            int r = sceKernelGetThreadInfo(crumb[i].id, &ti);
+            snprintf(line, sizeof line, "[watch] nothing moved for %u s: thread %d (%s) at \"%s\" (step %u), status 0x%x, waits on kind %d id 0x%x",
+                     still, i, r >= 0 ? ti.name : "gone", crumb[i].what ? crumb[i].what : "?", crumb[i].n,
+                     r >= 0 ? (unsigned)ti.status : 0u, r >= 0 ? (int)ti.waitType : -1, r >= 0 ? (unsigned)ti.waitId : 0u);
+            sceClibPrintf("%s (said before the log is written)\n", line);   /* (the console first: the card may be what stopped) */
+            plat_vita_write_line(line);
+        }
+        if (g_log_fd >= 0) sceIoSyncByFd(g_log_fd, 0);
+    }
+    return 0;
+}
+void plat_vita_watch(void)
+{
+    if (!getenv("LOTR_WATCH") || crumb_on) return;
+    crumb[0].id = sceKernelGetThreadId();
+    crumb[0].what = "the watch begun";
+    crumb_on = 1;
+    SceUID t = sceKernelCreateThread("lotr_watch", watch_main, 0x40, 0x4000, 0, 0, NULL);
+    if (t >= 0) sceKernelStartThread(t, 0, NULL);
 }
 
 /* ---- memory ------------------------------------------------------------------------- */
