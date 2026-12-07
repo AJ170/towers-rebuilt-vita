@@ -22,7 +22,7 @@
 int fe_title_languages, fe_title_language;
 FeVersus fe_versus = { 1, 7, 3, 0, { 0, 0 }, 0 };
 /* the arenas: the levels that are a place to fight in without their story (mission files) */
-const int fe_versus_arenas[] = { 1, 2, 3, 4, 7, 8, 9, 10, 11, 12 };   /* (not yet: 5 and 6, where the heroes stop being updated; 0, Isildur's) */
+const int fe_versus_arenas[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };   /* (the mission files; not 0, Isildur's) */
 const int fe_versus_arena_count = (int)(sizeof fe_versus_arenas / sizeof fe_versus_arenas[0]);
 #define VS_ROW_Y(r) (FE_VS_ROW_Y(r) + 12)
 
