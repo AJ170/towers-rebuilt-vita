@@ -1452,6 +1452,37 @@ static void versus_sword(const HudSprite *s, int n, int who)
     hud_gl_draw(m, k);
 }
 
+/* The other players' experience gauges, the first's again (they share what it shows), as TooTawersRecomp's screen has them: the
+   second's mirrored at the bottom right, beside the arrows; the third's and the fourth's small, beside their swords */
+#define GAUGE_SMALL 0.38f
+static void hero_gauge(const HudSprite *s, int n, int who)
+{
+    const int right = who & 1, small = who >= 2;
+    int x0 = 10000, x1 = -10000, y0 = 10000;
+    for (int i = 0; i < n; i++) {
+        if (s[i].type == HUD_TEXT || !s[i].shown || !(s[i].argb >> 24) || s[i].w <= 0) continue;
+        if (s[i].x < x0) x0 = s[i].x;
+        if (s[i].x + s[i].w > x1) x1 = s[i].x + s[i].w;
+        if (s[i].y < y0) y0 = s[i].y;
+    }
+    if (x1 <= x0) return;
+    const float mid = (float)(x0 + x1) * 0.5f, k = small ? GAUGE_SMALL : 1.0f;
+    const float to_x = small ? 262.0f : mid + 52.0f, to_y = small ? 86.0f : (float)y0;      /* (its middle, its top; the big one: clear of the arrows) */
+    HudSprite m[48];
+    int c = 0;
+    for (int i = 0; i < n && c < 48; i++) {
+        if (s[i].type == HUD_TEXT) continue;
+        HudSprite *o = &m[c++];
+        *o = s[i];
+        const float fx = ((float)o->x - mid) * k + to_x, fy = ((float)o->y - (float)y0) * k + to_y;
+        o->x = (int)(fx + (fx < 0.0f ? -0.5f : 0.5f)); o->y = (int)(fy + 0.5f);
+        o->w = (int)((float)o->w * k + 0.5f); o->h = (int)((float)o->h * k + 0.5f);
+        if (right) { o->x = 640 - o->x; o->w = -o->w; }
+    }
+    hud_gl_shift_all(right ? screen2d_width() - 640.0f : 0.0f);
+    hud_gl_draw(m, c);
+}
+
 /* Versus (co-op too): "P1", "P2" ... over the heroes' heads; with more than two, each one's health under his */
 static void hero_marks(void)
 {
@@ -1515,6 +1546,7 @@ static void hud_records(void *ctx)
         hud_gl_draw(s, e == HUD_PLAYER ? n - 3 : n);
         if (e == HUD_PLAYER) { hud_gl_shift_all(extra); hud_gl_draw(s + n - 3, 3); }
         for (int k = 1; e == HUD_PLAYER && k <= second_count; k++) if (second_heroes[k - 1]) versus_sword(s, n - 3, k);
+        for (int k = 1; e == HUD_EXPERIENCE && k <= second_count; k++) if (second_heroes[k - 1]) hero_gauge(s, n, k);
         hud_gl_shift_all(-10000.0f);
     }
     if (second_hero && !(versus_on && versus_results()) && (versus_on || coop_icons)) hero_marks();
