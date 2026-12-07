@@ -147,11 +147,11 @@ void lua_libcall(vaddr L, vaddr func, int nresults)
     int index_was = lua_call_index;
     lua_call_index = index;
     int n = fn(L, index);
-    if (world_player_asked != asked && second_repeat(index)) {     /* the hero's set-up once more, for the second hero */
-        vm_w32(L + LS_TOP, vm_u32(L + LS_TOP) - (uint32_t)n * TOBJ_BYTES);
-        n = fn(L, index);
-        second_repeat(-1);
-    }
+    if (world_player_asked != asked)
+        while (second_repeat(index)) {     /* the hero's set-up once more, for each other hero */
+            vm_w32(L + LS_TOP, vm_u32(L + LS_TOP) - (uint32_t)n * TOBJ_BYTES);
+            n = fn(L, index);
+        }
     lua_call_index = index_was;
     {   /* (tests, LOTR_P2_TRACE: the commands a level's script gives its hero) */
         static int trace = -1;

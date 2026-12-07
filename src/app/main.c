@@ -176,11 +176,12 @@ static void twin_log(void);
 static void twin_test_think(SecondPad *pad, float dt)
 {
     static float t;
-    t += dt;
-    pad->axis[0] = sinf(t * 0.8f);
-    pad->axis[1] = cosf(t * 0.8f);
-    if (fmodf(t, 1.5f) < 0.1f) pad->held |= 1u << PBTN_SPEED;
-    twin_log();
+    if (second_asking <= 1) t += dt;
+    const float ph = t * 0.8f + (float)(second_asking - 1) * 2.1f;      /* (each his own circle) */
+    pad->axis[0] = sinf(ph);
+    pad->axis[1] = cosf(ph);
+    if (fmodf(t + (float)second_asking * 0.4f, 1.5f) < 0.1f) pad->held |= 1u << PBTN_SPEED;
+    if (second_asking <= 1) twin_log();
 }
 static void twin_log(void)
 {
@@ -305,6 +306,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "shop")) select_wanted = shop_wanted = 1;
         else if (!strcmp(t, "versus")) { second_wanted = versus_on = 1; second_think = versus_test_think; }   /* (tests) the bot against the first hero */
         else if (!strcmp(t, "coop")) { second_wanted = coop_on = 1; second_think = versus_test_think; }   /* (tests) co-op: the second hero beside the first, the bot or a controller */
+        else if (!strcmp(t, "twins") && i + 1 < n) { second_wanted = atoi(tok[++i]); second_think = twin_test_think; }   /* (tests) so many heroes beside the first */
         else if (!strcmp(t, "twin")) { second_wanted = 1; second_think = twin_test_think; }   /* (tests) a second hero beside the first */
         else if (!strcmp(t, "extra") && i + 1 < n) extra_wanted = atoi(tok[++i]);
         else if (!strcmp(t, "loading-screen")) loading_screen_wanted = 1;

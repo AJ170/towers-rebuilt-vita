@@ -314,7 +314,7 @@ Obj *world_load_object(const uint8_t *record, uint32_t hash)
 static void init_one(Obj *o, void *ctx)
 {
     int *player_done = ctx;
-    if (!*player_done && o->type == OBJT_ACTOR1 && o != second_hero) {
+    if (!*player_done && o->type == OBJT_ACTOR1 && !second_slot(o)) {
         o->flags49c = (o->flags49c & ~7u) | 1;
         if (o->cls && o->cls->init) o->cls->init(o);
         player_init_after_load(o);
@@ -457,9 +457,9 @@ int world_load_level(const Bundle *b)
 static void update_one(Obj *o, void *ctx)
 {
     float dt = *(const float *)ctx;
-    if (o == second_hero) second_enter();      /* (his update with the player's statics his own) */
+    int his = second_enter_for(o);             /* (another hero's update with the player's statics his own) */
     if (o->cls && o->cls->update) o->cls->update(o, dt);
-    if (o == second_hero) second_leave();
+    if (his) second_leave();
     o->flags101 &= 0x7F;
 }
 

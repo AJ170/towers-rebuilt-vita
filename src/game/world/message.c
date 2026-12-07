@@ -99,9 +99,9 @@ void msg_trigger(Obj *target, int32_t n)
 static void deliver(Msg *m)
 {
     Obj *t = m->target;
-    if (t && t == second_hero) second_enter();   /* (a message to the second hero: the player's statics his) */
+    int his = second_enter_for(t);               /* (a message to another hero: the player's statics his) */
     if (t && t->cls && t->cls->handle_message) t->cls->handle_message(t, m->type, m);
-    if (t && t == second_hero) second_leave();
+    if (his) second_leave();
     m->type = 0;   /* (cleared: the slot is free again) */
     m->in_use = 0;
 }

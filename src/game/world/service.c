@@ -83,8 +83,7 @@ int request_is_dead(Request *r, float dt)
 /* (the port's second hero, player/second.h: his requests - his swings, his moves - with the player's statics his own) */
 static void handle_one(Service *s, Request *r)
 {
-    int his = second_hero && r->master == second_hero;
-    if (his) second_enter();
+    int his = second_enter_for(r->master);
     s->handle(s, r);
     if (his) second_leave();
 }

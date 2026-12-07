@@ -14,8 +14,15 @@
 
 #include "world/object.h"
 
-extern int second_wanted;       /* set before a level loads: build the second hero */
-extern Obj *second_hero;        /* NULL: none in this level */
+#define SECOND_MAX 3            /* heroes beside the first, at the most (four players) */
+extern int second_wanted;       /* set before a level loads: how many heroes to build beside the first (0 - SECOND_MAX) */
+extern Obj *second_hero;        /* the second hero; NULL: none in this level */
+extern Obj *second_heroes[SECOND_MAX];   /* all of them (the second first), second_count built */
+extern int second_count;
+extern int second_asking;       /* while second_think runs: whose pad it fills (1: the second hero's, 2, 3) */
+int second_slot(const Obj *o);  /* 0: not one of them; 1 - 3: which */
+void second_enter_as(int k);    /* as second_enter, for hero k (1 - 3); second_leave ends it */
+int second_enter_for(const Obj *o);      /* the same when o is one of them: which, or 0 (then no second_leave) */
 
 /* the second player's pad for a frame: sticks (0 / 1 left x / y, 2 / 3 right) and the game's buttons held (bit = PBTN_*) */
 typedef struct { float axis[4]; uint32_t held; } SecondPad;
