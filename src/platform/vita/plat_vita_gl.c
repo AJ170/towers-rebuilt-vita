@@ -30,7 +30,7 @@ SceGxmProgram *__wrap_shark_compile_shader_extended(const char *src, uint32_t *s
 }
 
 int             plat_keep_awake = 1;    /* tell the system each frame that the game is in use (main.c: off in the menus) */
-int             plat_msaa = 0;      /* samples a pixel wanted when the video starts (0: plain) */
+int             plat_msaa = 4;      /* samples a pixel when the video starts (4: smoothed edges; game.txt LOTR_MSAA=0: plain) */
 static int      g_ready;
 static uint32_t g_prev_buttons;
 

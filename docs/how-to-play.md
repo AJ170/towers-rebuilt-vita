@@ -77,6 +77,9 @@ films, `mute` keeps it silent, `log-hero` writes the hero's position to the log 
 off the motion blur in cut-scenes (only for comparing).
 `auto` makes it play by itself (for tests: every level for 60 s, then the next).
 
+Smoothed edges (Vita): the picture is drawn with 4 samples a pixel (measured in one level: 58 frames a second against 60 plain).
+`LOTR_MSAA=0` in game.txt draws it plain, `LOTR_MSAA=2` with 2 samples.
+
 Language: the title asks for it (left / right, CROSS or START) when the data folder has `lang/` (`index.txt` and each language's `<code>.txt` and `<code>.glyphs`:
 `python -I tools/lang_files.py out/lang <TooTawersRecomp>`, then to `ux0:data/lotr/lang/`; 38 languages beside English, the row shows
 the one pointed at and its neighbours, a language with letters of its own under its English name until it is chosen); CIRCLE on the main menu comes back to it. All texts and subtitles

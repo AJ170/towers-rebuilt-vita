@@ -365,8 +365,7 @@ static void *load_ps2(const char *rel, size_t *n)
     return d;
 }
 
-#ifndef __vita__
-/* a picture of the screen (PC: glReadPixels works there) */
+/* a picture of the screen (the Vita too: vitaGL reads the screen back; for tests when the test tool has no picture) */
 static void save_bmp(const char *name)
 {
     if (!opt.shots[0]) return;
@@ -398,9 +397,6 @@ static void save_bmp(const char *name)
     free(px);
     plat_log(PLAT_LOG_INFO, "picture %s", path);
 }
-#else
-static void save_bmp(const char *name) { (void)name; }
-#endif
 
 
 /* ---- the pad ------------------------------------------------------------------------------ */
