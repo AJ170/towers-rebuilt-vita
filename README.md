@@ -119,6 +119,8 @@ run `cmake --build build/vita` again:
   of the file; it needs the PC build's `fe_view`).
 - **Trophies**: `python tools/vita_trophies.py build/vita/sce_sys`. They need NoTrpDrm on the
   Vita.
+- **The manual** (30 pages for the Vita's screen, behind the LiveArea's Manual button; its
+  pictures are stills from your disc): `python tools/vita_manual.py build/vita/sce_sys`.
 - **The port's own pictures instead** (as in the download, nothing from the game):
   `python tools/release_art.py build/release_art`, copy `build/release_art/sce_sys` into
   `build/vita/`, then `python tools/vita_trophies.py build/vita/sce_sys --plain build/release_art/trophy`.
