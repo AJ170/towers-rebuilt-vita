@@ -401,6 +401,7 @@ static void round_begin(void)
     vs.state = VS_COUNT;
     vs.t = 0.0f;
     vs.tick = 0;
+    if (!(sound.default_dropoff > 0.0f)) sound_set_default_dropoff(12.0f);       /* (how far sounds carry: a level's script sets it, and a match runs none - without it all but a hero's own are silent) */
 }
 
 /* After the game's targeting pass (encounter.c), which gives the first hero a target among the enemies and the props and no

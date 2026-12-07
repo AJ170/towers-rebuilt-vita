@@ -33,6 +33,19 @@ static const struct { const char *name; const uint8_t *map; int bones; const cha
 };
 #define CAN ((int)(sizeof can / sizeof *can))
 
+/* Beside Legolas and Gimli (Versus' and co-op's other players, who move on the first hero's bones): the bone of theirs that
+   stands where each of Aragorn's does (the port's own tables, from the three skeletons as they are built: the same body, without
+   Aragorn's scabbard, forearm twists and face). A guest's map onto Aragorn goes through one of these. */
+#define LEGOLAS_BONES 36
+static const uint8_t aragorn_on_legolas[HERO_BONES] = {
+    0, 1, 2, 3, 4, 5, 3, 3, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 12, 13, 18, 19, 19, 20, 21, 22, 23, 24, 25,
+    26, 27, 27, 28, 29, 30, 31, 32, 33, 34, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35,
+};
+static const uint8_t aragorn_on_gimli[HERO_BONES] = {
+    0, 1, 2, 3, 4, 5, 6, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 17, 18, 18, 19, 20, 21, 22, 23, 24,
+    25, 26, 26, 27, 30, 29, 28, 32, 31, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33,
+};
+
 
 static int find(const char *name)
 {
@@ -115,6 +128,7 @@ static int under(const XbAnimSet *S, int b, int above)      /* is b below `above
 void guest_free(Guest *G)
 {
     free(G->turn);
+    free(G->made);
     free(G->cloth);
     free(G->skin);
     cast_free(&G->c);
@@ -131,7 +145,8 @@ int guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet 
     memset(G, 0, sizeof *G);
     int k = find(name);
     int gimli = hero && hero->bones == GIMLI_BONES && k >= 0 && !strcmp(can[k].name, "Frodo");
-    if (k < 0 || !hero || (hero->bones != HERO_BONES && !gimli) || cast_load(&G->c, cast_find(can[k].name)) != 0) return -1;
+    const uint8_t *via = hero && !gimli ? (hero->bones == LEGOLAS_BONES ? aragorn_on_legolas : hero->bones == GIMLI_BONES ? aragorn_on_gimli : NULL) : NULL;
+    if (k < 0 || !hero || (hero->bones != HERO_BONES && !gimli && !via) || cast_load(&G->c, cast_find(can[k].name)) != 0) return -1;
     const XbAnimSet *S = &G->c.c.set[0];
     if (S->bones != can[k].bones) {
         plat_log(PLAT_LOG_WARN, "guest: %s has %d bones, not %d", can[k].name, S->bones, can[k].bones);
@@ -139,6 +154,12 @@ int guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet 
         return -1;
     }
     G->map = gimli ? map_frodo_gimli : can[k].map;
+    if (via) {                                  /* (his map onto Aragorn, taken on to this hero's bones) */
+        G->made = malloc((size_t)S->bones);
+        if (!G->made) { guest_free(G); return -1; }
+        for (int b = 0; b < S->bones; b++) G->made[b] = via[can[k].map[b] < HERO_BONES ? can[k].map[b] : 0];
+        G->map = G->made;
+    }
     G->pelvis = gimli ? 3 : 2;
     G->turn = calloc((size_t)S->bones, sizeof *G->turn);
     G->skin = calloc((size_t)S->bones, sizeof *G->skin);

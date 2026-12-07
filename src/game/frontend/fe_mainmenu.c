@@ -224,7 +224,7 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
         move_sound();
     } else if (lr && ((v->mode == 1 && (m->vs_row == VS_ROW_HERO || m->vs_row == VS_ROW_HERO2)) ||
                       ((m->vs_row == VS_ROW_HERO2 || m->vs_row == VS_ROW_HERO3 || m->vs_row == VS_ROW_HERO4) && (!FE_VS_P2_FREE(v->who[0]) || !v->cast)))) {
-        sfx(0xa95, 0.0f);                 /* (a Troll Battle is the trolls'; beside Legolas and Gimli only their like can stand) */
+        sfx(0xa95, 0.0f);                 /* (a Troll Battle is the trolls') */
     } else if (lr && m->vs_row == VS_ROW_MODE) {
         v->mode = (v->mode + lr + FE_VS_MODES) % FE_VS_MODES;
         if (v->mode == 1 && !v->cast) v->mode = (v->mode + lr + FE_VS_MODES) % FE_VS_MODES;      /* (no cave troll to draw) */
@@ -233,7 +233,6 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
     } else if (lr && m->vs_row != VS_ROW_START) {
         if (m->vs_row == VS_ROW_HERO) {
             v->who[0] = (v->who[0] + lr + 4 + v->cast) % (4 + v->cast);
-            if (!FE_VS_P2_FREE(v->who[0])) v->who[1] = v->who[2] = v->who[3] = 0;
         } else if (m->vs_row == VS_ROW_HERO2) v->who[1] = (v->who[1] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_HERO3) v->who[2] = (v->who[2] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_HERO4) v->who[3] = (v->who[3] + lr + 1 + v->cast) % (1 + v->cast);

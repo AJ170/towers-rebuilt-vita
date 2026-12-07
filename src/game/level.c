@@ -726,6 +726,13 @@ int level_frame(const LevelPad *pad, float delta_ms)
         const Obj *h = world.player;
         float at[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
         if (h) { at[0] = h->pos.x; at[1] = h->pos.y; at[2] = h->pos.z; }
+        sound_ears_n = 0;                           /* (port: the other heroes hear too) */
+        for (int k = 0; k < second_count && sound_ears_n < 3; k++) {
+            const Obj *o = second_heroes[k];
+            if (!o) continue;
+            float *e = sound_ears[sound_ears_n++];
+            e[0] = o->pos.x; e[1] = o->pos.y; e[2] = o->pos.z; e[3] = 1.0f;
+        }
         sound_game_tick(dt, h ? at : NULL, level_shown.target, level_shown.pos);
     }
     hud_tick(dt);                   /* ClHud::tick 0xcfc50: every frame, paused or not */

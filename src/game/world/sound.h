@@ -145,6 +145,9 @@ int sound_bank_find(int id);       /* 0xeaa30: the wave of a sound id, -1 none *
 
 /* ClSound::setListener 0xea620: the camera's place and facing, and the player's place */
 void sound_set_listener(const float pos[4], const float dir[4], const float player[4]);
+/* (port) the other heroes' places (x y z 1), set by the level each frame: a sound is as loud as the nearest hero hears it */
+extern float sound_ears[3][4];
+extern int sound_ears_n;
 
 /* ClSound::playSfx 0xed2f0 itself (ClGameSound's game-off check left out: ClSoundPathObj calls it) */
 uint32_t sound_play_3d(int id, float volume, float pitch, const float pos[4], float dropoff,

@@ -51,6 +51,20 @@ static float dist3(const float a[4], const float b[4])
     return sqrtf(sse_dot3(d, d));
 }
 
+/* (port) How far a sound is from the player: with more heroes than one (Versus, co-op) from the nearest of them - the game
+   fades a sound by its distance from the one player, and a match is all over the arena. */
+float sound_ears[3][4];
+int sound_ears_n;
+static float ear_dist(const float pos[4])
+{
+    float d = dist3(pos, sound.player_pos);
+    for (int i = 0; i < sound_ears_n && i < 3; i++) {
+        const float e = dist3(pos, sound_ears[i]);
+        if (e < d) d = e;
+    }
+    return d;
+}
+
 /* ClVector::normalize 0xff0c2 (xyz; left alone when its length is within 1e-5 of 1) */
 static void normalize3(float v[4])
 {
@@ -86,7 +100,7 @@ void sound_calc3d(const float pos[4], float volume, float dropoff, float *gain, 
                   float *pan_y)                                              /* 0xe9660 */
 {
     Sound *s = &sound;
-    float d = dist3(pos, s->player_pos);
+    float d = ear_dist(pos);
     *gain = volume;
     if ((D)d > (D)dropoff) {
         D e = (D)d / (D)dropoff - 1.0;
@@ -290,7 +304,7 @@ int sound_free_voice(const float pos[4])                                 /* 0xec
         SndHw *h = s->pool[s->busy++];
         if (h && h->index >= 0) return h->index;
     }
-    float d = dist3(pos, s->player_pos);
+    float d = ear_dist(pos);
     for (SndVoice *e = s->list.head; e; e = e->next)
         if ((D)d < (D)e->dist) {          /* the farthest voice that is farther than this */
             list_remove(e);
@@ -590,7 +604,7 @@ void sound_tick(void)                                                     /* 0xe
         }
         if ((uint32_t)i != a) { list_push_front(v); continue; }
         if (!v->is3d) continue;
-        v->dist = dist3(v->pos, s->player_pos);
+        v->dist = ear_dist(v->pos);
         float lo[4] = { (float)((D)v->pos[0] - 1.0), (float)((D)v->pos[1] - 1.0),
                         (float)((D)v->pos[2] - 1.0), (float)((D)v->pos[3] + 1.0) };
         float hi[4] = { (float)((D)v->pos[0] + 1.0), (float)((D)v->pos[1] + 1.0),

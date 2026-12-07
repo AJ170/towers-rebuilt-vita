@@ -21,6 +21,7 @@ const char *guest_chosen(void);                 /* the extra hero being played, 
 typedef struct {
     CastChar c;
     const uint8_t *map;             /* the hero's bone each of his follows */
+    uint8_t *made;                  /* that, made for this hero's skeleton (NULL: a table) */
     float (*turn)[9];               /* per bone: his limb turned onto the hero's as both were built */
     uint8_t *cloth;                 /* per bone: 1 right, 2 left, 3 in the middle: a coat's or a robe's skirt, which goes with the legs */
     float size;                     /* the hips' height, his to the hero's */

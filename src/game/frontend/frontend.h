@@ -165,7 +165,7 @@ typedef struct {
 } FeVersus;
 #define FE_VS_MODES 5
 #define FE_VS_BASE(w) ((w) < 4 ? (w) + 1 : 1)                  /* whose levels and moves player 1's choice plays with (the cast: Aragorn's) */
-#define FE_VS_P2_FREE(w) ((w) == 0 || (w) >= 3)                 /* player 2 can be somebody else: on Aragorn's and Isildur's skeleton */
+#define FE_VS_P2_FREE(w) 1                                      /* the other players can be somebody else beside any first hero (guest_gl.c) */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
 /* a row of the set-up is there (players 3 and 4: in Team Deathmatch and the Free-for-alls), and where: the rows that are, 30 apart */
 #define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? fe_versus.mode >= 2 : (r) == VS_ROW_HERO4 ? fe_versus.mode == 2 || fe_versus.mode == 4 : 1)
