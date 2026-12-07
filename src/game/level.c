@@ -587,7 +587,11 @@ static void look_round(float dt)
     if (coop_on && second_hero && world.player && coop_zoom > 0 && !world.player->script_controlled && bard_player_can_trigger()) {
         /* co-op: the one camera draws back as the heroes part (as TooTawersRecomp's Camera Zoom: to 1.3, or 1.5 Wide) */
         static float z = 1.0f;
-        float dx = second_hero->pos.x - world.player->pos.x, dy = second_hero->pos.y - world.player->pos.y, sep = sqrtf(dx * dx + dy * dy);
+        float sep = 0.0f;                               /* (with more than two: the one farthest from the first) */
+        for (int k = 0; k < second_count; k++) {
+            const float dx = second_heroes[k]->pos.x - world.player->pos.x, dy = second_heroes[k]->pos.y - world.player->pos.y, d = sqrtf(dx * dx + dy * dy);
+            if (d > sep) sep = d;
+        }
         float most = coop_zoom > 1 ? 1.5f : 1.3f, want = 1.0f + (most - 1.0f) * (sep < 6.0f ? 0.0f : sep > 30.0f ? 1.0f : (sep - 6.0f) / 24.0f);
         z += (want - z) * (1.0f - expf(-2.5f * dt));
         for (int i = 0; i < 3; i++) level_shown.pos[i] = level_shown.target[i] + (level_shown.pos[i] - level_shown.target[i]) * z;

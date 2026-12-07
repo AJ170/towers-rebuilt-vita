@@ -470,16 +470,20 @@ static void mm_versus(const FeMainMenu *m)
    between arrows */
 static void mm_coop(const FeMainMenu *m)
 {
-    const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player 2:", "Player Icons:", "Camera Zoom:", lang_chosen() ? "P2 Device:" : "Player 2 is:" };
+    const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player 2:", "Player 3:", "Player 4:", "Player Icons:", "Camera Zoom:",
+                                       lang_chosen() ? "P2 Device:" : "Player 2 is:" };
     static const char *const diff[4] = { "Easy", "Normal", "Hard", "Impossible" }, *const zoom[3] = { "Off", "Normal", "Wide" };
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
-    const char *choice[CO_ROWS] = { NULL, NULL, "2", diff[fe_coop.difficulty & 3], fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : "As player 1", fe_coop.icons ? "On" : "Off",
+    static const char *const count[3] = { "2", "3", "4" };
+    const char *choice[CO_ROWS] = { NULL, NULL, count[(fe_coop.players - 2) % 3u], diff[fe_coop.difficulty & 3], fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : "As player 1",
+                                    fe_coop.who3 ? guest_name(fe_coop.who3 - 1) : "As player 1", fe_coop.who4 ? guest_name(fe_coop.who4 - 1) : "As player 1", fe_coop.icons ? "On" : "Off",
                                     zoom[fe_coop.zoom % 3], p2[fe_coop.p2 % 3] };
     uint16_t t[48];
     const int big = mm[8].font, small = mm[3].font;
     const float mid = 320.0f;
     hud_gl_text_box(big, ascii16(t, 48, "Co-op"), mid - 200, 30, 400, 30, 0, 0, 0, 0xffb9c6d8u);
     for (int r = 0; r < CO_ROWS; r++) {
+        if (!FE_CO_ROW_ON(r)) continue;
         uint32_t c = r == m->vs_row ? 0xff9fd2f0u : 0xffb0b0b0u;
         float y = (float)FE_CO_ROW_Y(r);
         if (r < CO_ROW_PLAYERS) { hud_gl_text_box(big, ascii16(t, 48, name[r]), mid - 200, y, 400, 30, 0, 0, 0, r == m->vs_row ? 0xff9fd2f0u : 0xff707880u); continue; }

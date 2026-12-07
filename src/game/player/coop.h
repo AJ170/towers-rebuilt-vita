@@ -14,6 +14,7 @@ void coop_bot(SecondPad *pad, float dt);
    beside the first */
 void coop_frame(float dt);
 void coop_level_reset(void);
+int coop_down_of(int k);                        /* the same of the k-th other hero (1: the second) */
 int coop_down(void);                            /* the second hero is down: the seconds until he stands, rounded up (0: he is up) */
 
 #endif

@@ -21,7 +21,7 @@
 
 int fe_title_languages, fe_title_language;
 FeVersus fe_versus = { 1, 7, 3, 0, { 0, 0 }, 0, 0 };
-FeCoop fe_coop = { 2, 1, 1, 1, 0, 0 };
+FeCoop fe_coop = { 2, 1, 1, 1, 0, 0, 0, 0 };
 /* the arenas: the levels that are a place to fight in without their story (mission files) */
 const int fe_versus_arenas[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };   /* (the mission files; not 0, Isildur's) */
 const int fe_versus_arena_count = (int)(sizeof fe_versus_arenas / sizeof fe_versus_arenas[0]);
@@ -273,15 +273,19 @@ static void coop_input(FeMainMenu *m, const FeInput *in)
     int lr = (in->repeat & FE_BIT(FE_BTN_LEFT)) || in->stick_x < 0.0f ? -1 : (in->repeat & FE_BIT(FE_BTN_RIGHT)) || in->stick_x > 0.0f ? 1 : 0;
     if (ud) {
         int to = m->vs_row + ud;
+        while (to >= 0 && to < CO_ROWS && !FE_CO_ROW_ON(to)) to += ud;      /* (a row that is not there: past it) */
         if (to < 0 || to >= CO_ROWS) { sfx(0xa95, 0.0f); return; }
         m->vs_row = to;
         particle(0x1a, 0x140, FE_CO_ROW_Y(to) + 12);
         move_sound();
-    } else if (lr && (m->vs_row < CO_ROW_DIFF)) {
-        sfx(0xa95, 0.0f);                 /* (two players yet) */
+    } else if (lr && (m->vs_row < CO_ROW_PLAYERS)) {
+        sfx(0xa95, 0.0f);
     } else if (lr) {
-        if (m->vs_row == CO_ROW_DIFF) c->difficulty = (c->difficulty + lr + 4) % 4;
+        if (m->vs_row == CO_ROW_PLAYERS) c->players = 2 + (c->players - 2 + lr + 3) % 3;
+        else if (m->vs_row == CO_ROW_DIFF) c->difficulty = (c->difficulty + lr + 4) % 4;
         else if (m->vs_row == CO_ROW_HERO2) c->who2 = (c->who2 + lr + 1 + fe_versus.cast) % (1 + fe_versus.cast);
+        else if (m->vs_row == CO_ROW_HERO3) c->who3 = (c->who3 + lr + 1 + fe_versus.cast) % (1 + fe_versus.cast);
+        else if (m->vs_row == CO_ROW_HERO4) c->who4 = (c->who4 + lr + 1 + fe_versus.cast) % (1 + fe_versus.cast);
         else if (m->vs_row == CO_ROW_ICONS) c->icons = !c->icons;
         else if (m->vs_row == CO_ROW_ZOOM) c->zoom = (c->zoom + lr + 3) % 3;
         else c->p2 = (c->p2 + lr + 3) % 3;

@@ -217,7 +217,7 @@ static void second_pad_think(SecondPad *out, float dt)
         if (e3) { memset(&p2, 0, sizeof p2); p2.held = (uint32_t)strtoul(e3, NULL, 16); have3 = 1; }
         if (have3 != had3[second_asking]) plat_log(PLAT_LOG_INFO, "player %d: %s", second_asking + 1, have3 ? "a controller" : "the bot");
         had3[second_asking] = have3;
-        if (!have3) { if (versus_on) versus_bot(out, dt); return; }
+        if (!have3) { if (versus_on) versus_bot(out, dt); else if (coop_on) coop_bot(out, dt); return; }
         uint32_t game3 = p2.held & (1u << PAD_DOWN) ? p2.held | 1u << PAD_BLACK : p2.held;
         for (int g = 0; g < 32; g++) if (pad_map[g] >= 0 && pad_map[g] < 32 && (game3 >> pad_map[g] & 1)) out->held |= 1u << g;
         memcpy(out->axis, p2.axis, sizeof out->axis);
@@ -281,12 +281,15 @@ static void fe_versus_start(void)
 static void fe_coop_set(int on)
 {
     coop_game = on;
-    second_wanted = coop_on = on;
+    coop_on = on;
+    second_wanted = on ? (fe_coop.players >= 2 && fe_coop.players <= 1 + SECOND_MAX ? fe_coop.players - 1 : 1) : 0;
     second_think = on ? second_pad_think : NULL;
     coop_zoom = fe_coop.zoom;
     coop_icons = fe_coop.icons;
     guest_forced[1] = on && fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : NULL;
-    plat_log(PLAT_LOG_INFO, "CO-OP: %s", on ? "on" : "off");
+    guest_forced[2] = on && fe_coop.who3 ? guest_name(fe_coop.who3 - 1) : NULL;
+    guest_forced[3] = on && fe_coop.who4 ? guest_name(fe_coop.who4 - 1) : NULL;
+    plat_log(PLAT_LOG_INFO, "CO-OP: %s, %d players", on ? "on" : "off", on ? 1 + second_wanted : 1);
 }
 static void versus_leave(void)
 {
@@ -326,6 +329,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "versus-teams")) { second_wanted = 3; versus_on = 1; versus_kind = VERSUS_TEAMS; second_think = versus_test_think; }   /* (tests) two against two */
         else if (!strcmp(t, "versus-all") && i + 1 < n) { second_wanted = atoi(tok[++i]) - 1; versus_on = 1; versus_kind = VERSUS_ALL; second_think = versus_test_think; }   /* (tests) 3 or 4, each for himself */
         else if (!strcmp(t, "versus")) { second_wanted = versus_on = 1; second_think = versus_test_think; }   /* (tests) the bot against the first hero */
+        else if (!strcmp(t, "coop-of") && i + 1 < n) { second_wanted = atoi(tok[++i]) - 1; coop_on = 1; second_think = versus_test_think; }   /* (tests) co-op of 3 or 4 */
         else if (!strcmp(t, "coop")) { second_wanted = coop_on = 1; second_think = versus_test_think; }   /* (tests) co-op: the second hero beside the first, the bot or a controller */
         else if (!strcmp(t, "twins") && i + 1 < n) { second_wanted = atoi(tok[++i]); second_think = twin_test_think; }   /* (tests) so many heroes beside the first */
         else if (!strcmp(t, "twin")) { second_wanted = 1; second_think = twin_test_think; }   /* (tests) a second hero beside the first */

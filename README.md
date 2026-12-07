@@ -177,8 +177,10 @@ Everything the original game has is kept. On top of it, this port adds:
 - **Co-op** (main menu; work in progress): the story's levels with a second hero beside the first: New
   Game or Load Game from the Co-op screen, with Difficulty, Player Icons (P1 / P2 over the heroes),
   Camera Zoom (the camera draws back as the two part) and who plays player 2 (a bot that keeps by player 1
-  and fights, or a second controller). A fallen second hero stands again after a few seconds. Two
-  players yet; both play the same hero.
+  and fights, or a second controller). A fallen hero stands again after a few seconds. *Players* is
+  2, 3 or 4: players 3 and 4 take the third and fourth controller when connected (untested with real
+  ones), else the bot, and have a row each for their figure. All play the first player's hero (or a
+  figure of the cast in his place).
 - **Survival** (Options → Extras → Survival): endless waves of enemies on the ground floor
   of Orthanc, each wave bigger and tougher; the best result is kept.
 - **A voices volume slider** in the options, next to music and effects. (The original's

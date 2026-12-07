@@ -179,18 +179,29 @@ static inline int fe_vs_row_y(int r)
     return (fe_versus.mode >= 2 ? 140 : 150) + n * (fe_versus.mode >= 2 ? 28 : 30);
 }
 /* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */
-enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_HERO2 = 4, CO_ROW_ICONS = 5, CO_ROW_ZOOM = 6, CO_ROW_P2 = 7, CO_ROWS = 8 };
+enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_HERO2 = 4, CO_ROW_HERO3 = 5, CO_ROW_HERO4 = 6, CO_ROW_ICONS = 7, CO_ROW_ZOOM = 8, CO_ROW_P2 = 9,
+       CO_ROWS = 10 };
 typedef struct {
-    int players;            /* 2 (three and four: not yet) */
+    int players;            /* 2 to 4: players 3 and 4 are their controllers' when connected, else the bot's */
     int difficulty;         /* 0 easy, 1 normal, 2 hard, 3 impossible */
     int icons;              /* P1 / P2 over the heroes */
     int zoom;               /* the camera draws back as they part: 0 off, 1 normal, 2 wide */
     int p2;                 /* player 2 is: 0 automatic (a controller when there is one), 1 the bot, 2 a controller */
     int who2;               /* player 2 looks like: 0 player 1's hero, 1 + n the cast's nth (where the hero's skeleton lets him: beside
                                Aragorn, Isildur and the extra heroes; else as 0) */
+    int who3, who4;         /* players 3 and 4 the same (their rows: with so many players) */
 } FeCoop;
 extern FeCoop fe_coop;
-#define FE_CO_ROW_Y(r) ((r) < 2 ? 66 + (r) * 28 : 136 + ((r) - 2) * 27)
+/* a row is there (players 3 and 4: with so many), and where: the rows that are, 27 apart (25 with all ten) */
+#define FE_CO_ROW_ON(r) ((r) == CO_ROW_HERO3 ? fe_coop.players >= 3 : (r) == CO_ROW_HERO4 ? fe_coop.players >= 4 : 1)
+static inline int fe_co_row_y(int r)
+{
+    if (r < 2) return 66 + r * 28;
+    int n = 0;
+    for (int i = 2; i < r; i++) n += FE_CO_ROW_ON(i);
+    return (fe_coop.players >= 4 ? 132 : 136) + n * (fe_coop.players >= 4 ? 25 : 27);
+}
+#define FE_CO_ROW_Y(r) fe_co_row_y(r)
 #define FE_MM_ROW 21        /* the main menu's rows this far apart (the Xbox's four: 28; the port's six) */
 extern const int fe_versus_arenas[], fe_versus_arena_count;
 typedef struct {

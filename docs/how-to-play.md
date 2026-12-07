@@ -124,7 +124,8 @@ begins with a countdown and ends when one's health is gone; "P1" and "P2" stand 
 After the match its results stay until a button is pressed; then the main menu and the game in progress are back as they were. Nothing of a
 match is saved and it gives no trophies. `p2pad=N` in game.txt takes controller port N for player 2.
 
-Co-op (work in progress): on the main menu, "Co-op", CROSS; then "New Game" or "Load Game" with CROSS. A second hero plays the levels beside
+Co-op (work in progress): on the main menu, "Co-op", CROSS; then "New Game" or "Load Game" with CROSS. "Players" is 2, 3 or 4 (with 3 or 4 a
+"Player 3" / "Player 4" row for each one's figure; they are the third and fourth controller when connected, else the bot). A second hero plays the levels beside
 the first: a bot that keeps by player 1 and fights the enemies near, or a second controller ("Player 2 is"). "Player 2" makes him somebody else
 of the cast where the hero in play allows it (Aragorn, Isildur, the extra heroes); "Player Icons" puts P1 / P2 over the heroes; "Camera Zoom"
 lets the camera draw back as the two part. When he falls he stands again beside player 1 after eight seconds with half his health; left far
