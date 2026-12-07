@@ -250,7 +250,7 @@ static void fe_versus_start(void)
     gcfg_clear_respawn();
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
     fe_versus.hero = FE_VS_BASE(w0);
-    guest_forced[0] = w0 >= 4 ? guest_name(w0 - 4) : "";
+    guest_forced[0] = w0 >= 4 ? guest_name(w0) : "";
     guest_forced[1] = w1 && FE_VS_P2_FREE(w0) ? guest_name(w1 - 1) : w0 >= 4 ? guest_forced[0] : NULL;
     versus_health_each = 0;
     guest_forced[2] = fe_versus.who[2] && FE_VS_P2_FREE(w0) ? guest_name(fe_versus.who[2] - 1) : NULL;      /* (NULL: the third as the first, the fourth as the second) */
@@ -815,9 +815,9 @@ static void versus_draw(int w, int h)
     static const uint32_t pc[4] = { 0xfff0b040u, 0xff5050f0u, 0xff40d0f0u, 0xff60e060u };
     if (sides <= 2) {                                   /* the rounds each side has won: under its sword */
         snprintf(t, sizeof t, "%d", versus_wins(0));
-        hud_gl_text(1, t, 40.0f, 96.0f, 60.0f, 30.0f, 0, 1, 0xffffffffu, 1);
+        hud_gl_text(1, t, 40.0f, np > 2 ? 110.0f : 96.0f, 60.0f, 30.0f, 0, 1, 0xffffffffu, 1);      /* (four: under the lower swords) */
         snprintf(t, sizeof t, "%d", versus_wins(1));
-        hud_gl_text(1, t, sw - 100.0f, 96.0f, 60.0f, 30.0f, 2, 1, 0xffffffffu, 1);
+        hud_gl_text(1, t, sw - 100.0f, np > 2 ? 110.0f : 96.0f, 60.0f, 30.0f, 2, 1, 0xffffffffu, 1);
     } else for (int p = 0; p < np; p++) {               /* each for himself: a row of them along the top */
         const float px = sw * 0.5f - 40.0f * (float)np + 80.0f * (float)p;     /* (the name and the number apart: a language's own font
                                                                                    may give a space no width) */

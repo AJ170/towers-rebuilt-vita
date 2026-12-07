@@ -232,7 +232,7 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
         move_sound();
     } else if (lr && m->vs_row != VS_ROW_START) {
         if (m->vs_row == VS_ROW_HERO) {
-            v->who[0] = (v->who[0] + lr + 4 + v->cast) % (4 + v->cast);
+            { const int n = v->cast > 4 ? v->cast : 4; v->who[0] = (v->who[0] + lr + n) % n; }
         } else if (m->vs_row == VS_ROW_HERO2) v->who[1] = (v->who[1] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_HERO3) v->who[2] = (v->who[2] + lr + 1 + v->cast) % (1 + v->cast);
         else if (m->vs_row == VS_ROW_HERO4) v->who[3] = (v->who[3] + lr + 1 + v->cast) % (1 + v->cast);

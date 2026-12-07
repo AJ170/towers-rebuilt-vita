@@ -312,6 +312,7 @@ int level_view_load(const uint8_t *bundle, size_t size, const char *file)
         Obj *h = hero_n(gi);
         const char *name = gi ? (guest_forced[gi] ? guest_forced[gi] : gi >= 2 && guest_forced[gi - 2] ? guest_forced[gi - 2] : getenv("LOTR_GUEST2") ? getenv("LOTR_GUEST2") : guest_chosen()) : guest_chosen();   /* (the second: his own, or as the first; LOTR_GUEST2: tests) */
         if (!h || !h->anim_ctl || !h->anim_ctl->fig) continue;
+        if (gi && guest_is_hero(name) == gcfg_hero()) name = "";      /* (the level's own hero: as he is) */
         Look *L = look_for(h);
         Guest *G = &V.gst[gi];
         if (L && guest_load_as(G, name, &V.world, L->cg.set, h->anim_ctl->fig->set) == 0) {
@@ -1414,10 +1415,16 @@ static void cine_connect(void)
 
 /* ---- the 2D layer ------------------------------------------------------------------------- */
 
-/* Versus: the second player's health sword, the first's mirrored at the right edge with his health, as TooTawersRecomp's */
-static void versus_sword(const HudSprite *s, int n)
+/* Versus and co-op: the other players' health swords, the first's again with their health, as TooTawersRecomp's: the second's
+   mirrored at the right edge, the third's and the fourth's smaller under the first's and the second's */
+#define SWORD_SMALL 0.72f
+#define SWORD_DOWN 44.0f
+static void versus_sword(const HudSprite *s, int n, int who)
 {
-    int most = actor_get_max_health(second_hero), hp = second_hero->health, up = hud_num_hp_upgrades();
+    const Obj *him = second_heroes[who - 1];
+    const int right = who & 1, small = who >= 2;
+    int most = actor_get_max_health(him), hp = him->health, up = hud_num_hp_upgrades();
+    if (versus_on) hp = versus_health(who, &most);
     int len = 181 + (up ? 0x1c + (up - 1) * 0x1b : 0), w = most > 0 ? (int)((float)len * (float)hp / (float)most) : 0;
     if (w < 0) w = 0;
     if (w > len) w = len;
@@ -1432,10 +1439,16 @@ static void versus_sword(const HudSprite *s, int n)
         if (i == 8) o->argb = 0xff00c747u;
         if (i == 7) o->argb = 0xff00048bu;
         if (i == 9) o->w = w > 181 ? w - 181 : 0;
-        o->x = 640 - o->x;                                      /* (a box of negative width: the picture turned round) */
-        o->w = -o->w;
+        if (small) {
+            o->x = (int)((float)o->x * SWORD_SMALL); o->w = (int)((float)o->w * SWORD_SMALL + 0.5f);
+            o->y = (int)((float)o->y * SWORD_SMALL + SWORD_DOWN); o->h = (int)((float)o->h * SWORD_SMALL + 0.5f);
+        }
+        if (right) {
+            o->x = 640 - o->x;                                  /* (a box of negative width: the picture turned round) */
+            o->w = -o->w;
+        }
     }
-    hud_gl_shift_all(screen2d_width() - 640.0f);
+    hud_gl_shift_all(right ? screen2d_width() - 640.0f : 0.0f);
     hud_gl_draw(m, k);
 }
 
@@ -1501,7 +1514,7 @@ static void hud_records(void *ctx)
         hud_gl_shift_all(mid < 640.0f / 3 ? 0 : mid > 1280.0f / 3 ? extra : extra * 0.5f);
         hud_gl_draw(s, e == HUD_PLAYER ? n - 3 : n);
         if (e == HUD_PLAYER) { hud_gl_shift_all(extra); hud_gl_draw(s + n - 3, 3); }
-        if (e == HUD_PLAYER && second_hero) versus_sword(s, n - 3);
+        for (int k = 1; e == HUD_PLAYER && k <= second_count; k++) if (second_heroes[k - 1]) versus_sword(s, n - 3, k);
         hud_gl_shift_all(-10000.0f);
     }
     if (second_hero && !(versus_on && versus_results()) && (versus_on || coop_icons)) hero_marks();

@@ -10,6 +10,7 @@
 #include "guest_moves.h"
 
 int  guest_can(const char *name);               /* may he (a name of the cast) be one? */
+int  guest_is_hero(const char *name);           /* one of the four heroes as a guest: 1 - 4 (the game's hero numbers), else 0 */
 /* hero 4's moves and upgrades by the extra hero's names (hud_string_rename): the text for string id, or NULL (as it is) */
 const uint16_t *guest_rename(uint32_t id, const uint16_t *english);
 /* (guest_shop.c) The picture that names hero 4 in a front-end file's bytes (UI/upgbigi.BFF, UI/upgradei.BFF: picture 0; UI/endlvl.BFF:
@@ -44,7 +45,7 @@ int  guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet
 /* Versus and co-op: who each player is drawn as, by the cast's name (NULL: as the game has it - the hero, or the extra hero
    being played); [0] the first hero's, [1] the second's */
 extern const char *guest_forced[4];        /* (a player each: the first hero, the second ... the fourth) */
-int  guest_count(void);                         /* everybody who can be a guest ... */
+int  guest_count(void);                         /* everybody who can be a guest (the first four: the heroes themselves) ... */
 const char *guest_name(int i);                  /* ... by the cast's name */
 int  guest_shot(const char *name);              /* what he shoots (heroes_shot's numbers) */
 void guest_free(Guest *G);

@@ -432,7 +432,7 @@ static void mm_versus(const FeMainMenu *m)
     const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Player 3:", "Player 4:", "Arena:", "Rounds to win:", lang_chosen() ? "P2 Device:" : "Player 2 is:" };   /* (the packs' word for the row) */
     uint16_t t[48], first[16], who[16], p1n[32], p2n[32], p3n[32], p4n[32];
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
-    const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0 - 4));
+    const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0));
     const uint16_t *n2 = w1 ? ascii16(p2n, 32, guest_name(w1 - 1)) : n1;
     if (fe_versus.mode == 1) n1 = n2 = ascii16(p1n, 32, "Cave Troll");
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };

@@ -20,19 +20,6 @@
 #define THIGH_L 5
 #define M(m) m, (int)sizeof m
 /* (the last: his own blows, guest_moves.h) */
-static const struct { const char *name; const uint8_t *map; int bones; const char *blows; } can[] = {
-    { "Boromir", M(map_boromir), "41 43|43 41|" },
-    { "Gandalf the Grey", M(map_gandalf), "41 43 55|57 55|27" }, { "Gandalf the White", M(map_gandalf), "41 43 55|57 55|27" },
-    { "Frodo", M(map_frodo), "43 41 41.1|41.1 43|27" },
-    { "Elrond", M(map_elrond), "66 66.1|66.1 66|24" }, { "Elf of the Last Alliance", M(map_elrond), "66|66|24" }, { "Elf of Lorien", M(map_elrond), "66 66.1|66.1 66|24" },
-    { "Captain of Rohan", M(map_eomer), "41 43 43.1|43 41|24" }, { "Treebeard", M(map_ent), NULL },
-    { "Sauron", M(map_sauron), "43 41|41 43|" }, { "Saruman", M(map_saruman), NULL }, { "Ringwraith", M(map_nazgul), "41 43|43 45|" },
-    { "Orc with shield", M(map_orc), "41 45 45.1|43 40|24" }, { "Cave troll", M(map_troll), "45 43|41 113|24" },
-    { "Lurtz", M(map_lurtz), "45 41 41.1|43 69|" }, { "Uruk-hai berserker", M(map_uruk), "69 41 41.1|43 41.2|24" },
-    { "Uruk-hai captain", M(map_urukcap), "41 41.1 172|43 172|24" },
-};
-#define CAN ((int)(sizeof can / sizeof *can))
-
 /* Beside Legolas and Gimli (Versus' and co-op's other players, who move on the first hero's bones): the bone of theirs that
    stands where each of Aragorn's does (the port's own tables, from the three skeletons as they are built: the same body, without
    Aragorn's scabbard, forearm twists and face). A guest's map onto Aragorn goes through one of these. */
@@ -45,6 +32,34 @@ static const uint8_t aragorn_on_gimli[HERO_BONES] = {
     0, 1, 2, 3, 4, 5, 6, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 17, 18, 18, 19, 20, 21, 22, 23, 24,
     25, 26, 26, 27, 30, 29, 28, 32, 31, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33,
 };
+/* The four heroes as guests (the other players of a match or of co-op, each his own figure): the game's own models of them
+   have the heroes' skeletons, so Aragorn and Isildur follow bone for bone, Legolas and Gimli by the tables above turned round. */
+static const uint8_t map_hero[HERO_BONES] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+    30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+};
+static const uint8_t map_legolas[LEGOLAS_BONES] = {
+    0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 15, 15, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 34,
+    35, 36, 37, 38, 39, 40,
+};
+static const uint8_t map_gimli[GIMLI_BONES] = {
+    0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 36, 35,
+    34, 38, 37, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39,
+};
+static const struct { const char *name; const uint8_t *map; int bones; const char *blows; } can[] = {
+    { "Aragorn", M(map_hero), NULL }, { "Legolas", M(map_legolas), NULL }, { "Gimli", M(map_gimli), NULL }, { "Isildur", M(map_hero), NULL },      /* (the first four: guest_is_hero) */
+    { "Boromir", M(map_boromir), "41 43|43 41|" },
+    { "Gandalf the Grey", M(map_gandalf), "41 43 55|57 55|27" }, { "Gandalf the White", M(map_gandalf), "41 43 55|57 55|27" },
+    { "Frodo", M(map_frodo), "43 41 41.1|41.1 43|27" },
+    { "Elrond", M(map_elrond), "66 66.1|66.1 66|24" }, { "Elf of the Last Alliance", M(map_elrond), "66|66|24" }, { "Elf of Lorien", M(map_elrond), "66 66.1|66.1 66|24" },
+    { "Captain of Rohan", M(map_eomer), "41 43 43.1|43 41|24" }, { "Treebeard", M(map_ent), NULL },
+    { "Sauron", M(map_sauron), "43 41|41 43|" }, { "Saruman", M(map_saruman), NULL }, { "Ringwraith", M(map_nazgul), "41 43|43 45|" },
+    { "Orc with shield", M(map_orc), "41 45 45.1|43 40|24" }, { "Cave troll", M(map_troll), "45 43|41 113|24" },
+    { "Lurtz", M(map_lurtz), "45 41 41.1|43 69|" }, { "Uruk-hai berserker", M(map_uruk), "69 41 41.1|43 41.2|24" },
+    { "Uruk-hai captain", M(map_urukcap), "41 41.1 172|43 172|24" },
+};
+#define CAN ((int)(sizeof can / sizeof *can))
+
 
 
 static int find(const char *name)
@@ -53,12 +68,14 @@ static int find(const char *name)
     return -1;
 }
 int guest_can(const char *name) { return find(name) >= 0; }
+int guest_is_hero(const char *name) { const int k = find(name); return k >= 0 && k < 4 ? k + 1 : 0; }
 
 const char *guest_forced[4];
 int guest_count(void) { return CAN; }
 const char *guest_name(int i) { return i >= 0 && i < CAN ? can[i].name : ""; }
 int guest_shot(const char *name)
 {
+    if (guest_is_hero(name)) return 0;              /* (the hero's own) */
     for (int k = 0; name && k < EXTRA_HEROES; k++) if (!strcmp(heroes_cast(k), name)) return heroes_shot(k);
     return name && !strcmp(name, "Saruman") ? 1 : 2;      /* (the others throw stones, as the Uruk-hai do) */
 }
@@ -146,7 +163,7 @@ int guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet 
     int k = find(name);
     int gimli = hero && hero->bones == GIMLI_BONES && k >= 0 && !strcmp(can[k].name, "Frodo");
     const uint8_t *via = hero && !gimli ? (hero->bones == LEGOLAS_BONES ? aragorn_on_legolas : hero->bones == GIMLI_BONES ? aragorn_on_gimli : NULL) : NULL;
-    if (k < 0 || !hero || (hero->bones != HERO_BONES && !gimli && !via) || cast_load(&G->c, cast_find(can[k].name)) != 0) return -1;
+    if (k < 0 || !hero || (hero->bones != HERO_BONES && !gimli && !via) || cast_load(&G->c, cast_find(k ? can[k].name : "Aragorn (Rohan)")) != 0) return -1;
     const XbAnimSet *S = &G->c.c.set[0];
     if (S->bones != can[k].bones) {
         plat_log(PLAT_LOG_WARN, "guest: %s has %d bones, not %d", can[k].name, S->bones, can[k].bones);

@@ -156,7 +156,8 @@ enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_
    else the bot; 1 the bot; 2 a controller) */
 typedef struct {
     int hero, arena, rounds, p2;
-    int who[4];             /* player 1: 0 - 3 the four heroes, 4 + n the cast's nth; player 2: 0 as player 1, 1 + n the cast's nth;
+    int who[4];             /* player 1: 0 - 3 the four heroes, from 4 the cast's of that number (its first four are the heroes again,
+                               for the others); player 2: 0 as player 1, 1 + n the cast's nth;
                                players 3 and 4 (their rows only in the modes that have them): 0 as players 1 and 2, 1 + n the cast's nth */
     int cast;               /* how many of the cast can be played (the platform's, guest_gl.h) */
     int mode;               /* 0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen;
