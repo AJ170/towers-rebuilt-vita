@@ -147,12 +147,16 @@ static void cam_sync(void)
     for (int i = 0; i < n; i++) cam_combat.framed[i] = enc.followers[i];
 }
 
+/* (Versus' own camera, further down: its heading is the one the sticks go by) */
+static float shown_heading;
+static int shown_on;
+
 /* the words of the camera, ClBard and ClGameConfig that the turning / targeting code reads
  * directly on the Xbox (service.c FaceZ, target.c): the camera's heading (+0x60), whether a player
  * cinematic runs (ClBard::playerCanTrigger 0x175f0), the hero */
 static void state_sync(void)
 {
-    player_state.camera_heading = level_camera.heading + look.yaw;
+    player_state.camera_heading = shown_on ? shown_heading : level_camera.heading + look.yaw;
     player_state.bard_blocks = !bard_player_can_trigger();
     player_state.hero = gcfg_hero();
 }
@@ -162,7 +166,7 @@ static void level_bard_tick(float ms) { bard_tick(ms); state_sync(); }
 static void pc_set_mode(int m) { level_camera.hint = m; }
 static int pc_requested(void) { return level_camera.hint; }
 static int pc_mode(void) { return game_camera_module_type(&level_camera); }
-static float pc_heading(void) { return level_camera.heading + look.yaw; }
+static float pc_heading(void) { return shown_on ? shown_heading : level_camera.heading + look.yaw; }
 static void pc_stick(float x, float y) { cam_stick[0] = x; cam_stick[1] = y; }
 static int pc_flag(int off) { return off == 0x8d ? level_camera.dbg8d : off == 0x8e ? level_camera.dbg8e : 0; }
 static float pc_radius(void) { return level_camera.module ? level_camera.module->p.target_lead : 0.0f; }
@@ -550,14 +554,15 @@ static void versus_camera(float dt)
         level_shown.target[i] = vcam.at[i];
     }
     vcam.on = 1;
-    level_shown.heading = level_camera.heading = (float)cam_heading_x87(-(vcam.at[0] - vcam.eye[0]), vcam.at[1] - vcam.eye[1]);
+    level_shown.heading = shown_heading = (float)cam_heading_x87(-(vcam.at[0] - vcam.eye[0]), vcam.at[1] - vcam.eye[1]);
+    shown_on = 1;
 }
 
 static void look_round(float dt)
 {
     level_shown = level_camera;
     if (versus_on && second_hero && second_first() && second_first() != second_hero) { versus_camera(dt); return; }
-    vcam.on = 0;
+    vcam.on = shown_on = 0;
     const Obj *h = world.player;
     if (!level_free_look || !h || h->script_controlled || level_play.dead || !bard_player_can_trigger()) { look.yaw = look.pitch = look.lift = 0.0f; look.reach = 1.0f; return; }
     float x = pad_now.axis[2], y = pad_now.axis[3];

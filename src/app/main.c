@@ -769,13 +769,38 @@ static void versus_draw(int w, int h)
     if (!versus_on || !second_hero) return;
     screen2d_begin(w, h);
     float sw = screen2d_width();
-    char t[16];
+    char t[40];
     snprintf(t, sizeof t, "%d", versus_wins(0));
     hud_gl_text(1, t, 40.0f, 96.0f, 60.0f, 30.0f, 0, 1, 0xffffffffu, 1);
     snprintf(t, sizeof t, "%d", versus_wins(1));
     hud_gl_text(1, t, sw - 100.0f, 96.0f, 60.0f, 30.0f, 2, 1, 0xffffffffu, 1);
     const char *b = versus_banner();
     if (b) hud_gl_text(1, b, 0.0f, 170.0f, sw, 60.0f, 0, 0, 0xff90e8ffu, 1);
+    const VersusResults *r = versus_results();
+    if (r) {                                            /* the match's results: a row a number, a column a player */
+        const float x0 = sw * 0.5f - 230.0f, cx[2] = { sw * 0.5f + 20.0f, sw * 0.5f + 130.0f };
+        screen2d_rect(x0 - 20.0f, 96.0f, 500.0f, 290.0f, 0, 0, 0, 190);
+        snprintf(t, sizeof t, "PLAYER %d WINS", r->winner + 1);
+        hud_gl_text(1, t, x0 - 20.0f, 104.0f, 500.0f, 36.0f, 0, 0, 0xff90e8ffu, 1);
+        static const char *const row[4] = { "Rounds won", "Damage dealt", "Blows landed", "Hardest blow" };
+        const int *val[4] = { r->rounds, r->damage, r->blows, r->hardest };
+        for (int p = 0; p < 2; p++) hud_gl_text(1, p ? "P2" : "P1", cx[p], 150.0f, 100.0f, 30.0f, 2, 0, p ? 0xff5050f0u : 0xfff0b040u, 1);
+        for (int k = 0; k < 4; k++) {
+            float y = 184.0f + 32.0f * (float)k;
+            hud_gl_text(1, row[k], x0, y, 240.0f, 30.0f, 1, 0, 0xffd0d0d0u, 1);
+            for (int p = 0; p < 2; p++) {
+                snprintf(t, sizeof t, "%d", val[k][p]);
+                hud_gl_text(1, t, cx[p], y, 100.0f, 30.0f, 2, 0, 0xffffffffu, 1);
+            }
+        }
+        snprintf(t, sizeof t, "%d:%02d", (int)r->time / 60, (int)r->time % 60);
+        hud_gl_text(1, "Time fought", x0, 312.0f, 240.0f, 30.0f, 1, 0, 0xffd0d0d0u, 1);
+        hud_gl_text(1, t, cx[1], 312.0f, 100.0f, 30.0f, 2, 0, 0xffffffffu, 1);
+        hud_gl_text(1, "Press a button", x0 - 20.0f, 350.0f, 500.0f, 30.0f, 0, 0, 0xffa0a0a0u, 1);
+        static uint32_t before;
+        if (pad.held & ~before & 0xf00fu) versus_results_done();
+        before = pad.held;
+    }
     screen2d_end();
 }
 

@@ -25,6 +25,11 @@ int versus_hero(const Obj *o);                  /* one of the two */
 /* for the screen: the words in the middle (NULL none), a player's rounds won, his health and its most */
 const char *versus_banner(void);
 int versus_wins(int player);
-int versus_health(int player, int *most);      /* player 2 without a controller: walks up to the first hero and fights */
+int versus_health(int player, int *most);
+/* the match's numbers, for its results (NULL until its last words have been up a while): the winner, and each player's rounds
+   won, damage dealt, blows landed, the hardest of them; the time fought. versus_results_done: a button was pressed on them */
+typedef struct { int winner, rounds[2], damage[2], blows[2], hardest[2]; float time; } VersusResults;
+const VersusResults *versus_results(void);
+void versus_results_done(void);      /* player 2 without a controller: walks up to the first hero and fights */
 
 #endif

@@ -75,6 +75,8 @@ static struct {
     float start[2][3], face[2];
     uint8_t flags[2];                   /* a live hero's object flags (+0x110): death takes two of them */
     float good[2][GOOD][3], good_t;     /* where each stood, half a second apart (the newest first) */
+    VersusResults res;
+    int was[2], done;                   /* each one's health a frame ago; the results were answered */
     PlayerHooks real;                   /* the first player's pad, behind ours */
 } vs;
 int versus_frozen, versus_over, versus_rounds, versus_health_each;
@@ -105,6 +107,15 @@ int versus_health(int p, int *most)
     return o ? o->health : 0;
 }
 
+const VersusResults *versus_results(void)
+{
+    if (vs.state != VS_MATCH_END || vs.t < 2.5f) return NULL;
+    vs.res.winner = vs.winner;
+    vs.res.rounds[0] = vs.wins[0]; vs.res.rounds[1] = vs.wins[1];
+    return &vs.res;
+}
+void versus_results_done(void) { if (vs.state == VS_MATCH_END && vs.t >= 3.0f) vs.done = 1; }
+
 const char *versus_banner(void)
 {
     static char text[40];
@@ -121,7 +132,7 @@ const char *versus_banner(void)
         snprintf(text, sizeof text, "PLAYER %d WINS THE ROUND", vs.winner + 1);
         return text;
     case VS_MATCH_END:
-        if (vs.t < 0.8f) return NULL;
+        if (vs.t < 0.8f || vs.t >= 2.5f) return NULL;       /* (then the results) */
         snprintf(text, sizeof text, "PLAYER %d WINS", vs.winner + 1);
         return text;
     }
@@ -160,6 +171,7 @@ static void round_begin(void)
         if (i) second_leave();
         for (int k = 0; k < GOOD; k++) memcpy(vs.good[i][k], vs.start[i], sizeof vs.start[i]);
     }
+    vs.was[0] = vs.was[1] = vs.health;
     vs.state = VS_COUNT;
     vs.t = 0.0f;
 }
@@ -217,15 +229,26 @@ void versus_frame(float dt)
         p1.was = p1.pad.held;
         memset(&p1.pad, 0, sizeof p1.pad);
         bot(&p1.b, &p1.pad, dt, a, b);
+        player_state.use_last_camera_heading = 0;       /* (its stick goes by the camera as it is now, as the second's) */
     }
     vs.t += dt;
     keep_in(dt);
     switch (vs.state) {
     case VS_COUNT:
         if (vs.t < 1.0f) { stand(0); stand(1); }
-        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; }
+        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; vs.was[0] = a->health; vs.was[1] = b->health; }
         break;
     case VS_FIGHT:
+        vs.res.time += dt;
+        for (int i = 0; i < 2; i++) {                   /* what one lost, the other dealt */
+            int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now;
+            if (lost > 0) {
+                vs.res.damage[!i] += lost;
+                vs.res.blows[!i]++;
+                if (lost > vs.res.hardest[!i]) vs.res.hardest[!i] = lost;
+            }
+            vs.was[i] = now;
+        }
         if (a->health < 1 || b->health < 1) {
             vs.winner = a->health < 1 ? (b->health < 1 ? -1 : 1) : 0;
             if (vs.winner >= 0) vs.wins[vs.winner]++;
@@ -239,7 +262,7 @@ void versus_frame(float dt)
         if (vs.t >= 4.0f) { vs.round++; round_begin(); }
         break;
     case VS_MATCH_END:
-        if (vs.t >= 6.0f) versus_over = 1 + vs.winner;
+        if (vs.done || vs.t >= 20.0f) versus_over = 1 + vs.winner;      /* (the results: until a button, or a while) */
         break;
     }
     versus_frozen = vs.state != VS_FIGHT;

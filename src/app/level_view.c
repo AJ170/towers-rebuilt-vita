@@ -1491,7 +1491,7 @@ static void hud_records(void *ctx)
         if (e == HUD_PLAYER && versus_on && second_hero) versus_sword(s, n - 3);
         hud_gl_shift_all(-10000.0f);
     }
-    if (versus_on && second_hero) hero_marks();
+    if (versus_on && second_hero && !versus_results()) hero_marks();
 }
 
 /* the pause and death menus: the game's dialog (0xC9B60), over the darkened picture (0x7C340: black, half) or over the
