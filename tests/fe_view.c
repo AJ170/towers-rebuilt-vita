@@ -42,6 +42,7 @@
 
 static int fe_who;
 static int extra = -1;
+static int say = -1;
 static const char *all;      /* --all <folder> */
 static void new_language(int i) { lang_choose(i); fe_gl_language(); }
 static int viewer_get(int who) { if (who < 0) viewer_gl_free(); return who < 0 ? 0 : viewer_gl_load(who); }
@@ -128,6 +129,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--heroes")) {      /* the fourth hero and the extra heroes on offer */
             gcfg_max_curr_game_data(); heroes_forced = 1; ls_orthanc_cheat = 1; }
         else if (!strcmp(argv[i], "--extra") && i + 1 < argc) extra = atoi(argv[++i]);   /* hero 4 as that extra hero */
+        else if (!strcmp(argv[i], "--say") && i + 1 < argc) say = atoi(argv[++i]);   /* that string and the eight after it, to the log */
         else if (!strcmp(argv[i], "--orthanc")) { ls_orthanc_cheat = 1; gcfg_set_mission_complete(0xc, 1, 1); }
         else if (!strcmp(argv[i], "--lang") && i + 1 < argc) lang = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--title")) title = 1;
@@ -188,6 +190,14 @@ int main(int argc, char **argv)
     fe_game.viewer.who = fe_who;
     if (extra >= 0) { gcfg_max_curr_game_data(); heroes_forced = 1; gcfg_set_hero(4); heroes_switch(extra); gcfg_set_hero(4); }
     fe_start(screen);
+    for (int i = 0; say >= 0 && i < 9; i++) {
+        const uint16_t *w = hud_string((uint32_t)(say + i));
+        char t[200];
+        int k = 0;
+        for (; w && w[k] && k < 199; k++) t[k] = w[k] < 127 ? (char)w[k] : '?';
+        t[k] = 0;
+        plat_log(PLAT_LOG_INFO, "string %d: %s", say + i, w ? t : "(none)");
+    }
     if (screen == FE_VIEWER) { fe_game.viewer.who = fe_who; fe_viewer_enter(&fe_game.viewer, 0); }
     if (from && screen == FE_MAIN_MENU) fe_mainmenu_enter(&fe_game.main_menu, from);
     if (place >= 0 && screen == FE_LEVEL_SELECT) fe_game.level_select.item = place;

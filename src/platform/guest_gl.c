@@ -292,6 +292,9 @@ void guest_pose(const Guest *G, const XbAnimSet *hero, const CharPose *q, const 
 /* is it one of hero 4's shop texts (a move's name or its description)? */
 static int shop_text(uint32_t id)
 {
+    /* (and the names the game shows as a move is done, hero 4's being Aragorn's: hud_ability_string's first column) */
+    static const uint16_t done[9] = { 610, 611, 616, 617, 622, 627, 612, 618, 626 };
+    for (int i = 0; i < 9; i++) if (id == done[i]) return 1;
     for (int t = 0; t < SHOP_TABS; t++)
         for (int r = 0; r < SHOP_ROWS; r++) {
             const ShopEntry *e = &shop_table[3][t][r];
