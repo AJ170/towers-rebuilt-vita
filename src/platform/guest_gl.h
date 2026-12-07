@@ -38,6 +38,14 @@ typedef struct {
 typedef struct { const XbAnim *a, *b; float ta, tb; } GuestPose;
 
 int  guest_load(Guest *G, const XbWorld *w, const XbAnimSet *hero, const uint8_t *hero_set);     /* 0 = ok (nobody chosen: -1) */
+/* the same for a guest by name (the second hero's, Versus' players) */
+int  guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet *hero, const uint8_t *hero_set);
+/* Versus and co-op: who each player is drawn as, by the cast's name (NULL: as the game has it - the hero, or the extra hero
+   being played); [0] the first hero's, [1] the second's */
+extern const char *guest_forced[2];
+int  guest_count(void);                         /* everybody who can be a guest ... */
+const char *guest_name(int i);                  /* ... by the cast's name */
+int  guest_shot(const char *name);              /* what he shoots (heroes_shot's numbers) */
 void guest_free(Guest *G);
 /* one frame on, with what the hero's figure plays (q: char_pose_now's) */
 GuestPose guest_step(Guest *G, const struct AnimFigure *f, const CharPose *q);

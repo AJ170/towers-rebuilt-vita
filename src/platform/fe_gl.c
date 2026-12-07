@@ -425,11 +425,14 @@ static void mm_languages(const FeMainMenu *m)
 static void mm_versus(const FeMainMenu *m)
 {
     static const char *const name[VS_ROWS] = { "Start Match", "Mode:", "Player 1:", "Player 2:", "Arena:", "Rounds to win:", "Player 2 is:" };
-    uint16_t t[48], first[16], who[16];
+    uint16_t t[48], first[16], who[16], p1n[32], p2n[32];
+    const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
+    const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0 - 4));
+    const uint16_t *n2 = w1 ? ascii16(p2n, 32, guest_name(w1 - 1)) : n1;
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     char n[16];
     snprintf(n, sizeof n, "First to %d", fe_versus.rounds);
-    const uint16_t *choice[VS_ROWS] = { NULL, NULL, hud_string((uint32_t)(fe_versus.hero + 0x73)), hud_string((uint32_t)(fe_versus.hero + 0x73)),
+    const uint16_t *choice[VS_ROWS] = { NULL, NULL, n1, n2,
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
                                         ascii16(who, 16, p2[fe_versus.p2 % 3]) };
     uint16_t mode[16];

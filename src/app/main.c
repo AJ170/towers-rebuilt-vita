@@ -231,6 +231,10 @@ static void fe_versus_start(void)
     gcfg_keep();
     gcfg_max_curr_game_data();
     gcfg_clear_respawn();
+    const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
+    fe_versus.hero = FE_VS_BASE(w0);
+    guest_forced[0] = w0 >= 4 ? guest_name(w0 - 4) : "";
+    guest_forced[1] = w1 && FE_VS_P2_FREE(w0) ? guest_name(w1 - 1) : w0 >= 4 ? guest_forced[0] : NULL;
     gcfg_set_hero(fe_versus.hero);
     gcfg_set_mission_file(fe_versus.arena);
     second_wanted = versus_on = 1;
@@ -239,6 +243,7 @@ static void fe_versus_start(void)
     if (!versus_match) versus_trophies_were = trophies_off;
     trophies_off = 1;
     versus_match = 1;
+    plat_log(PLAT_LOG_INFO, "VERSUS: player 1 %s, player 2 %s", guest_forced[0], guest_forced[1] ? guest_forced[1] : "the same");
     plat_log(PLAT_LOG_INFO, "VERSUS: hero %d, arena %d (%s), %d rounds to win, player 2: %s", fe_versus.hero, fe_versus.arena, fe_level_names[fe_versus.arena], fe_versus.rounds,
              fe_versus.p2 == 1 ? "the bot" : fe_versus.p2 == 2 ? "a controller" : "a controller if there is one");
 }
@@ -249,6 +254,7 @@ static void versus_leave(void)
     second_wanted = versus_on = 0;
     second_think = NULL;
     trophies_off = versus_trophies_were;
+    guest_forced[0] = guest_forced[1] = NULL;
     gcfg_put_back();
     plat_log(PLAT_LOG_INFO, "VERSUS: left, the game in progress is back");
 }
@@ -1637,6 +1643,7 @@ int main(int argc, char **argv)
     cheats_menu = 1;
     cheat_hooks.sfx = cheat_sound;
     fe_hooks.versus_start = fe_versus_start;
+    fe_versus.cast = guest_count();
     fe_hooks.viewer_count = viewer_gl_count;
     fe_hooks.viewer_load = viewer_get;
     fe_hooks.viewer_length = viewer_gl_length;

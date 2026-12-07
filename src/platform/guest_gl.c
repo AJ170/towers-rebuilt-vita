@@ -41,8 +41,18 @@ static int find(const char *name)
 }
 int guest_can(const char *name) { return find(name) >= 0; }
 
+const char *guest_forced[2];
+int guest_count(void) { return CAN; }
+const char *guest_name(int i) { return i >= 0 && i < CAN ? can[i].name : ""; }
+int guest_shot(const char *name)
+{
+    for (int k = 0; name && k < EXTRA_HEROES; k++) if (!strcmp(heroes_cast(k), name)) return heroes_shot(k);
+    return name && !strcmp(name, "Saruman") ? 1 : 2;      /* (the others throw stones, as the Uruk-hai do) */
+}
+
 const char *guest_chosen(void)
 {
+    if (guest_forced[0]) return find(guest_forced[0]) >= 0 ? guest_forced[0] : "";
     const char *e = getenv("LOTR_GUEST");           /* (tests: anybody of the list, in any hero's place) */
     if (e && find(e) >= 0) return e;
     const int k = heroes_playing();
@@ -113,8 +123,13 @@ void guest_free(Guest *G)
 
 int guest_load(Guest *G, const XbWorld *w, const XbAnimSet *hero, const uint8_t *hero_set)
 {
+    return guest_load_as(G, guest_chosen(), w, hero, hero_set);
+}
+
+int guest_load_as(Guest *G, const char *name, const XbWorld *w, const XbAnimSet *hero, const uint8_t *hero_set)
+{
     memset(G, 0, sizeof *G);
-    int k = find(guest_chosen());
+    int k = find(name);
     int gimli = hero && hero->bones == GIMLI_BONES && k >= 0 && !strcmp(can[k].name, "Frodo");
     if (k < 0 || !hero || (hero->bones != HERO_BONES && !gimli) || cast_load(&G->c, cast_find(can[k].name)) != 0) return -1;
     const XbAnimSet *S = &G->c.c.set[0];

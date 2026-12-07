@@ -1,4 +1,5 @@
 /* The extra heroes: see heroes.h. */
+#include "player/versus.h"
 #include "heroes.h"
 
 #include "gamedata.h"
@@ -41,7 +42,7 @@ const char *heroes_cast(int k) { return k >= 0 && k < EXTRA_HEROES ? who[k].cast
 /* (as the mod: Gandalf's and Sauron's shots a beam, Frodo and the Berserker throw; Lurtz has his own bow, the others the hero's) */
 int heroes_shot(int k) { return k == 1 || k == 6 ? 1 : k == 2 || k == 5 ? 2 : k == 3 ? 3 : 0; }
 int heroes_extra(void) { return owner; }
-int heroes_playing(void) { return gcfg_hero() == 4 ? owner : -1; }
+int heroes_playing(void) { return gcfg_hero() == 4 && !versus_on ? owner : -1; }     /* (Versus: who each player is is its set-up's) */
 /* (as the mod: Frodo is of Gimli's height, and plays Gimli's levels with Gimli's moves) */
 int heroes_variant(void) { return heroes_playing() == 2 && !getenv("LOTR_FRODO_TALL") ? 3 : gcfg_hero(); }
 

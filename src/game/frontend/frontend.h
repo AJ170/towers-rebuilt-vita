@@ -153,7 +153,13 @@ enum { MM_NEW_GAME = 0, MM_LOAD_GAME = 1, MM_OPTIONS = 2, MM_CREDITS = 3, MM_VER
 enum { VS_ROW_START = 0, VS_ROW_MODE = 1, VS_ROW_HERO = 2, VS_ROW_HERO2 = 3, VS_ROW_ARENA = 4, VS_ROW_ROUNDS = 5, VS_ROW_P2 = 6, VS_ROWS = 7 };
 /* the hero 1-3, the arena's mission file, rounds to win (3, 5, 7), who plays player 2 (0 a second controller when there is one,
    else the bot; 1 the bot; 2 a controller) */
-typedef struct { int hero, arena, rounds, p2; } FeVersus;
+typedef struct {
+    int hero, arena, rounds, p2;
+    int who[2];             /* player 1: 0 - 3 the four heroes, 4 + n the cast's nth; player 2: 0 as player 1, 1 + n the cast's nth */
+    int cast;               /* how many of the cast can be played (the platform's, guest_gl.h) */
+} FeVersus;
+#define FE_VS_BASE(w) ((w) < 4 ? (w) + 1 : 1)                  /* whose levels and moves player 1's choice plays with (the cast: Aragorn's) */
+#define FE_VS_P2_FREE(w) ((w) == 0 || (w) >= 3)                 /* player 2 can be somebody else: on Aragorn's and Isildur's skeleton */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
 #define FE_VS_ROW_Y(r) ((r) == VS_ROW_START ? 74 : 150 + ((r) - 1) * 30)
 extern FeVersus fe_versus;
