@@ -438,8 +438,9 @@ static void mm_versus(const FeMainMenu *m)
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     char n[16];
     snprintf(n, sizeof n, "First to %d", fe_versus.rounds);
-    const uint16_t *n3 = fe_versus.who[2] ? ascii16(p3n, 32, guest_name(fe_versus.who[2] - 1)) : n1;      /* (as player 1, as player 2) */
+    const uint16_t *n3 = FE_VS_TROLL(fe_versus.mode) ? n1 : fe_versus.who[2] ? ascii16(p3n, 32, guest_name(fe_versus.who[2] - 1)) : n1;      /* (as player 1, as player 2) */
     const uint16_t *n4 = fe_versus.who[3] ? ascii16(p4n, 32, guest_name(fe_versus.who[3] - 1)) : n2;
+    if (FE_VS_TROLL(fe_versus.mode)) n3 = n4 = n1;      /* (a Troll Battle: all of them) */
     const uint16_t *choice[VS_ROWS] = { NULL, NULL, n1, n2, n3, n4,
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
                                         ascii16(who, 16, p2[fe_versus.p2 % 3]) };

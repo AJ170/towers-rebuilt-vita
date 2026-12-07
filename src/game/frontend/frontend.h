@@ -172,7 +172,7 @@ typedef struct {
 #define FE_VS_P2_FREE(w) 1                                      /* the other players can be somebody else beside any first hero (guest_gl.c) */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
 /* a row of the set-up is there (players 3 and 4: in Team Deathmatch and the Free-for-alls), and where: the rows that are, 30 apart */
-#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? fe_versus.mode >= 2 && fe_versus.mode <= 4 : (r) == VS_ROW_HERO4 ? fe_versus.mode == 2 || fe_versus.mode == 4 : 1)
+#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? FE_VS_HEROES(fe_versus.mode) >= 3 : (r) == VS_ROW_HERO4 ? FE_VS_HEROES(fe_versus.mode) >= 4 : 1)
 #define FE_VS_ROW_Y(r) fe_vs_row_y(r)
 extern FeVersus fe_versus;
 static inline int fe_vs_row_y(int r)
@@ -180,7 +180,7 @@ static inline int fe_vs_row_y(int r)
     if (r == VS_ROW_START) return 74;
     int n = 0;
     for (int i = 1; i < r; i++) n += FE_VS_ROW_ON(i);
-    const int more = fe_versus.mode >= 2 && fe_versus.mode <= 4;
+    const int more = FE_VS_HEROES(fe_versus.mode) >= 3;
     return (more ? 140 : 150) + n * (more ? 28 : 30);
 }
 /* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */

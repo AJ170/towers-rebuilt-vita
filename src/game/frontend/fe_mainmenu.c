@@ -222,7 +222,7 @@ static void versus_input(FeMainMenu *m, const FeInput *in)
         m->vs_row = to;
         particle(0x1a, 0x140, VS_ROW_Y(to));
         move_sound();
-    } else if (lr && ((FE_VS_TROLL(v->mode) && (m->vs_row == VS_ROW_HERO || m->vs_row == VS_ROW_HERO2)) ||
+    } else if (lr && ((FE_VS_TROLL(v->mode) && m->vs_row >= VS_ROW_HERO && m->vs_row <= VS_ROW_HERO4) ||
                       ((m->vs_row == VS_ROW_HERO2 || m->vs_row == VS_ROW_HERO3 || m->vs_row == VS_ROW_HERO4) && (!FE_VS_P2_FREE(v->who[0]) || !v->cast)))) {
         sfx(0xa95, 0.0f);                 /* (a Troll Battle is the trolls') */
     } else if (lr && m->vs_row == VS_ROW_MODE) {
