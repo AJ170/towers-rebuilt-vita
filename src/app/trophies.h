@@ -100,5 +100,6 @@ extern int trophies_off;
 extern int trophies_versus_off;                 /* the same for a match's (trophies_off is set through a match: its level is no win) */
 /* a match's events (versus.h's versus_event) */
 void trophies_versus(int kind, int who, int a, int b, int c);
+const char *trophies_figure(int player);        /* who a match's player is: the cast's name, or the hero's */
 
 #endif

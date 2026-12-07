@@ -434,7 +434,7 @@ static void mm_versus(const FeMainMenu *m)
     const int w0 = fe_versus.who[0], w1 = fe_versus.who[1];
     const uint16_t *n1 = w0 < 4 ? hud_string((uint32_t)(w0 + 1 + 0x73)) : ascii16(p1n, 32, guest_name(w0));
     const uint16_t *n2 = w1 ? ascii16(p2n, 32, guest_name(w1 - 1)) : n1;
-    if (fe_versus.mode == 1) n1 = n2 = ascii16(p1n, 32, "Cave Troll");
+    if (FE_VS_TROLL(fe_versus.mode)) n1 = n2 = ascii16(p1n, 32, "Cave Troll");
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
     char n[16];
     snprintf(n, sizeof n, "First to %d", fe_versus.rounds);
@@ -444,12 +444,12 @@ static void mm_versus(const FeMainMenu *m)
                                         hud_string((uint32_t)gt_ls_strings(fe_versus.arena)[2]), ascii16(first, 16, n),
                                         ascii16(who, 16, p2[fe_versus.p2 % 3]) };
     uint16_t mode[24];
-    static const char *const modes[FE_VS_MODES] = { "Deathmatch", "Troll Battle", "Team Deathmatch", "Free-for-all", "Free-for-all" };
+    static const char *const modes[FE_VS_MODES] = { "Deathmatch", "Troll Battle", "Team Deathmatch", "Free-for-all", "Free-for-all", "Troll Battle", "Find the Shield" };
     choice[VS_ROW_MODE] = ascii16(mode, 24, modes[fe_versus.mode % FE_VS_MODES]);
-    if (fe_versus.mode >= 3) {                          /* (how many: after the word) */
+    if (fe_versus.mode != 0 && fe_versus.mode != 2 && fe_versus.mode != 6) {      /* (how many: after the word) */
         int k = 0;
         while (mode[k] && k < 19) k++;
-        mode[k++] = ' '; mode[k++] = '('; mode[k++] = (uint16_t)(fe_versus.mode == 3 ? '3' : '4'); mode[k++] = ')'; mode[k] = 0;
+        mode[k++] = ' '; mode[k++] = '('; mode[k++] = (uint16_t)('0' + FE_VS_HEROES(fe_versus.mode)); mode[k++] = ')'; mode[k] = 0;
     }
     const int big = mm[8].font, small = mm[3].font;
     const float mid = 320.0f;

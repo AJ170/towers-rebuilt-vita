@@ -9,13 +9,48 @@
 
 #include "platform.h"
 #include "player.h"
+#include "world/gamedata.h"
 #include "world/actor.h"
 #include "world/brain.h"
+#include "world/collision.h"
+#include "world/pathmap.h"
 #include "world/pickup.h"
 #include "world/sound.h"
 #include "world/service.h"
 
-int versus_on;
+int versus_on, versus_rules;
+
+/* Enemies in the arenas (TooTawersRecomp's): on Amon Hen, in Fangorn, on the Plains of Rohan, the Breached Wall and in the
+   Hornburg's courtyard a few of the level's own orcs and Uruk-hai are made - of its records of type 3 with an orc's or an Uruk's
+   name (no archers, no bombers, no named leaders) each by chance (a seed new each load), eight at most. Not in a Troll Battle.
+   LOTR_VS_NO_FOES (tests) none, LOTR_VS_FOE_PCT the chance (30), LOTR_VS_FOE_MOST how many (8). */
+#define FOES 16
+static struct { uint32_t seed; int kept, n, placed; Obj *o[FOES]; uint8_t up[FOES]; } foes;
+int versus_foes_on(void)
+{
+    const int mf = gcfg_mission_file;
+    return versus_on && versus_rules != VERSUS_TROLLS && !getenv("LOTR_VS_NO_FOES") && (mf == 4 || mf == 5 || mf == 6 || mf == 7 || mf == 10 || mf == 11);
+}
+static int foe_kept(const uint8_t *record, uint32_t size)
+{
+    char n[48];
+    uint32_t i = 0;
+    if (!versus_foes_on() || size < 16) return 0;
+    for (; i < 47 && 8 + i < size && record[8 + i]; i++) n[i] = (char)(record[8 + i] | 0x20);
+    n[i] = 0;
+    if (!strstr(n, "uruk") && !strstr(n, "orc")) return 0;
+    static const char *const no[] = { "archer", "bomber", "lurtz", "captain", "boss", "ugluk", "sharku" };
+    for (unsigned k = 0; k < sizeof no / sizeof no[0]; k++) if (strstr(n, no[k])) return 0;
+    const char *e = getenv("LOTR_VS_FOE_MOST"), *p = getenv("LOTR_VS_FOE_PCT");
+    if (foes.kept >= (e ? atoi(e) : 8)) return 0;
+    uint32_t h = foes.seed;
+    for (i = 0; n[i]; i++) h = (h ^ (uint8_t)n[i]) * 16777619u;
+    h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+    if ((int)(h % 100u) >= (p ? atoi(p) : 30)) return 0;
+    foes.kept++;
+    plat_log(PLAT_LOG_INFO, "versus: enemy %s kept (%d)", (const char *)record + 8, foes.kept);
+    return 1;
+}
 
 /* The arena: the level's other characters, its triggers, its scripts and its cut-scenes are not made (TooTawersRecomp's list:
    record types 2, 3, 5, 11, 16 and 29; here the allies of type 23 too). LOTR_VS_OUT=<bits> (tests) is another list, a bit a type. */
@@ -30,6 +65,7 @@ int versus_arena_leaves_out(const uint8_t *record, uint32_t size)
     if (size < 4) return 0;
     uint32_t type;
     memcpy(&type, record, 4);
+    if (type == OBJT_ACTOR3 && foe_kept(record, size)) return 0;
     return type < 31 && (out >> type & 1);
 }
 
@@ -37,7 +73,8 @@ int versus_arena_leaves_out(const uint8_t *record, uint32_t size)
    fast blow, now and then a fierce one) and holds its guard for a while after one of his swings begins. With arrows left it
    takes to its bow now and then (below). */
 #define BOW_FROM 10.0f                  /* the bot thinks of its bow from this far */
-typedef struct { float t, swing_in, guard, bow, back, rest, wish; } Bot;     /* (bow: into its turn with the bow; back: of that, backing away; rest: no bow for this long; wish: until it next wants the bow) */
+static int shield_goal(float *x, float *y);     /* Find the Shield: nobody has it (1), and where it lies */
+typedef struct { float t, swing_in, guard, bow, back, rest, wish, at[2], at_t, round; } Bot;     /* (bow: into its turn with the bow; back: of that, backing away; rest: no bow for this long; wish: until it next wants the bow) */
 static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
 {
     if (!me || !him || me == him) return;
@@ -48,6 +85,25 @@ static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
     if (versus_frozen || me->health <= 0 || him->health <= 0) return;
     /* the stick: the way to him, taken off the camera's heading (ClPlayer adds it back) */
     float cam = player_hooks.cam_heading ? player_hooks.cam_heading() : 0.0f;
+    {   /* Find the Shield, nobody has it: to the shield, no blows */
+        float sx, sy;
+        if (shield_goal(&sx, &sy)) {
+            const float to = (float)player_heading_x87(-(double)(sx - me->pos.x), (double)(sy - me->pos.y)) - cam;
+            /* (straight at it; where something is in the way - it has not come a unit in a second - round it for a while, one
+               side and then the other) */
+            if ((B->at_t += dt) >= 1.0f) {
+                const float mx = me->pos.x - B->at[0], my = me->pos.y - B->at[1];
+                if (mx * mx + my * my < 1.0f && B->round == 0.0f) B->round = (int)(B->t) & 1 ? 1.4f : -1.4f;
+                B->at[0] = me->pos.x; B->at[1] = me->pos.y; B->at_t = 0.0f;
+            }
+            float turn = 0.0f;
+            if (B->round > 0.0f) { turn = 1.3f; B->round = B->round > dt ? B->round - dt : 0.0f; }
+            else if (B->round < 0.0f) { turn = -1.3f; B->round = B->round < -dt ? B->round + dt : 0.0f; }
+            pad->axis[0] = -sinf(to + turn);
+            pad->axis[1] = cosf(to + turn);
+            return;
+        }
+    }
     float local = (float)player_heading_x87(-(double)dx, (double)dy) - cam;
     float push = dist > 7.0f ? 1.0f : dist > 3.5f ? 0.6f : 0.0f;
     pad->axis[0] = -sinf(local) * push;
@@ -120,6 +176,13 @@ static struct {
     int took[MOST];                     /* the damage each took this round */
     uint32_t kick_held;                 /* the others' knock-back buttons this frame (bit: the player) */
     int arrows_was[MOST];               /* each one's arrows a frame ago */
+    uint8_t foe_struck[MOST];           /* an enemy's blow landed on him since the last frame: what he lost is no hero's doing */
+    int carrier1, pts;                  /* Find the Shield: 1 + who carries it (0 nobody); what the last fall was worth */
+    int shield_out;                     /* ... it lies at shield_at */
+    float shield_at[3], shield_t;       /* ... for this long */
+    int shp[MOST];                      /* the shield orc's shield: blows it still takes (0: none, or broken) */
+    uint8_t broke[MOST];                /* ... broken this round */
+    const char *note; int note_num; float note_t;       /* a line under the banner, for this long */
     PickupObj *pk[8];                   /* the round's pickups */
     int npk;
     PlayerHooks real;                   /* the first player's pad, behind ours (the last: a level's reset leaves it) */
@@ -199,6 +262,8 @@ void versus_level_reset(void)
     memset(&vs.state, 0, sizeof vs - offsetof(__typeof__(vs), state) - sizeof vs.real);
     versus_frozen = versus_on;
     versus_over = 0;
+    memset(&foes, 0, sizeof foes);
+    foes.seed = ((uint32_t)plat_ticks_us() ^ (uint32_t)(plat_ticks_us() >> 20) * 40503u) * 2654435761u | 1u;
 }
 
 int versus_hero(const Obj *o) { return versus_on && second_count && index_of(o) >= 0; }
@@ -259,6 +324,7 @@ const char *versus_banner(int num[3], int *count)
         if (vs.t < 0.8f) return NULL;
         if (w < 0) { *count = 1; num[0] = vs.round; return "ROUND {1}: A DRAW"; }
         *count = 2; num[0] = w + 1; num[1] = vs.round;
+        if (versus_rules == VERSUS_SHIELD) { num[1] = vs.pts; return "PLAYER {1} +{2}"; }
         return teams ? "TEAM {1} WINS ROUND {2}" : "PLAYER {1} WINS ROUND {2}";
     case VS_MATCH_END:
         if (vs.t < 0.8f || vs.t >= 2.5f || w < 0) return NULL;       /* (then the results) */
@@ -387,6 +453,232 @@ static void pk_touch(void)
     }
 }
 
+/* ---- a line under the banner */
+static void say(const char *line, int num, float secs) { vs.note = line; vs.note_num = num; vs.note_t = secs; }
+
+/* ---- a place on the level's ground: a cell of the path map without walls, the ground under it by the level's collision, and a way
+   there from the first hero's start through the path rooms. 0: not this time (asked again) */
+static uint32_t rng_state;
+static uint32_t rnd(void)
+{
+    if (!rng_state) rng_state = foes.seed | 1u;
+    rng_state = rng_state * 1664525u + 1013904223u;
+    return rng_state >> 8;
+}
+static int spot(float out[3])
+{
+    if (pathmap.rooms < 1 || !coll_world) return 0;
+    const PathRoom *r = pathmap_get_room(&pathmap, (int)(rnd() % (uint32_t)pathmap.rooms));
+    if (!r || !room_good(r) || r->cols < 1 || r->rows < 1) return 0;
+    const int c = (int)(rnd() % (uint32_t)r->cols), w = (int)(rnd() % (uint32_t)r->rows);
+    const unsigned tile = (unsigned)(w * r->cols + c);
+    for (int d = 0; d < 4; d++) if (room_weight(r, tile, d, 0) != 0) return 0;
+    const float x = r->box_min[0] + ((float)c + 0.5f) * (float)r->cell_size, y = r->box_min[1] + ((float)w + 0.5f) * (float)r->cell_size;
+    CollArg a;
+    memset(&a, 0, sizeof a);
+    a.start[0] = x; a.start[1] = y; a.start[2] = r->box_max[2] + 3.0f; a.start[3] = 2.0f;
+    a.end[0] = x; a.end[1] = y; a.end[2] = r->box_min[2] - 6.0f; a.end[3] = 2.0f;
+    a.dir[2] = a.end[2] - a.start[2];
+    world_point_collision(coll_world, &a);
+    if (!(a.flags & 1) || a.normal[2] < 0.8f) return 0;        /* (level ground) */
+    const float from_at[4] = { vs.start[0][0], vs.start[0][1], vs.start[0][2], 1.0f };
+    const int from = pathmap_which_room(&pathmap, from_at);
+    if (from >= 0 && from != r->index) {
+        float d1[3], d2[3], way;
+        if (!pathmap_route(from, r->index, d1, d2, &way)) return 0;
+    }
+    out[0] = x; out[1] = y; out[2] = a.start[2] + a.t * a.dir[2];
+    return 1;
+}
+/* how far a place is from the nearest hero who stands (level) */
+static float heroes_from(const float at[3])
+{
+    float best = 1e9f;
+    for (int i = 0; i < versus_players(); i++) {
+        const Obj *o = hero(i);
+        if (!o) continue;
+        const float dx = o->pos.x - at[0], dy = o->pos.y - at[1], d = sqrtf(dx * dx + dy * dy);
+        if (d < best) best = d;
+    }
+    return best;
+}
+
+/* ---- the arena's enemies (foe_kept): once, as the match begins, spread over the map in pairs - each pair at a place 18 units at
+   least from every hero and 30 from another pair (the level has them where its story brings them). They fight whoever is near,
+   their blows a hero's own (FOE_BLOW) and nobody's score; one slain is the nearest hero's within 10 units (the trophies' count).
+   The slain stay so for the match. LOTR_VS_FOE_NEAR (tests): the first two beside the first two heroes. */
+#define FOE_BLOW 60
+static void foe_note(Obj *o, void *ctx)
+{
+    (void)ctx;
+    if (foes.n < FOES && index_of(o) < 0 && o->health >= 1) foes.o[foes.n++] = o;
+}
+static void foes_spread(void)
+{
+    float sp[8][3];
+    int ns = 0;
+    foes.placed = 1;
+    foes.n = 0;
+    if (!versus_foes_on()) return;
+    world_foreach(1u << OBJT_ACTOR3, foe_note, NULL);
+    for (int tries = 0; tries < 600 && ns < 8 && foes.n; tries++) {
+        float p[3];
+        if (!spot(p) || heroes_from(p) < 18.0f || fabsf(p[2] - vs.start[0][2]) > 25.0f) continue;
+        int ok = 1;
+        for (int k = 0; k < ns && ok; k++) { const float dx = p[0] - sp[k][0], dy = p[1] - sp[k][1]; if (dx * dx + dy * dy < 30.0f * 30.0f) ok = 0; }
+        if (ok) { memcpy(sp[ns], p, sizeof p); ns++; }
+    }
+    for (int k = 0; k < foes.n; k++) {
+        Obj *o = foes.o[k];
+        foes.up[k] = 1;
+        if (getenv("LOTR_VS_FOE_NEAR") && k < 2 && hero(k)) {
+            const float at[3] = { hero(k)->pos.x + 3.0f, hero(k)->pos.y + 2.0f * (float)k, hero(k)->pos.z + 0.5f };
+            put(o, at);
+        } else if (ns) {
+            const float *q = sp[(k / 2) % ns], ang = (float)(k & 1) * 3.14159f + (float)(k / 2);
+            const float at[3] = { q[0] + 1.8f * cosf(ang), q[1] + 1.8f * sinf(ang), q[2] + 0.5f };
+            put(o, at);
+        }
+        plat_log(PLAT_LOG_INFO, "versus: enemy %d at %.1f %.1f %.1f", k + 1, (double)o->pos.x, (double)o->pos.y, (double)o->pos.z);
+    }
+    plat_log(PLAT_LOG_INFO, "versus: %d enemies spread over %d places", foes.n, ns);
+}
+static void foes_frame(void)
+{
+    for (int k = 0; k < foes.n; k++) {
+        const Obj *o = foes.o[k];
+        if (!foes.up[k] || o->health >= 1) continue;
+        foes.up[k] = 0;
+        int who = -1;
+        float bd = 10.0f * 10.0f;
+        for (int i = 0; i < versus_players(); i++) {
+            const Obj *h = hero(i);
+            const float dx = h->pos.x - o->pos.x, dy = h->pos.y - o->pos.y, d = dx * dx + dy * dy;
+            if (d < bd) { bd = d; who = i; }
+        }
+        plat_log(PLAT_LOG_INFO, "versus: enemy %d slain%s%.0d", k + 1, who >= 0 ? " by player " : "", who + 1);
+        if (who >= 0) tell(VSE_FOE, who, 0, 0, 0);
+    }
+}
+
+/* ---- Find the Shield (TooTawersRecomp's): the shield lies somewhere on the map, 14 to 30 units from the heroes, and until
+   somebody takes it no blow counts. Its carrier deals a third more; felling the carrier is a point and the shield goes to a new
+   place, the carrier felling another is two and he keeps it. The first to the rounds asked for wins. What lies there to see is a
+   pickup of the level's (arrows, else health) with the word over it; a shield nobody reached in a while goes somewhere else. */
+#define SHIELD_REACH 1.8f
+#define SHIELD_MOVES 45.0f
+static void pk_clear(void);
+static void pk_out(float x, float y, float z, int type);
+static void shield_place(void)
+{
+    float p[3] = { 0, 0, 0 };
+    int found = 0;
+    for (int tries = 0; tries < 900 && !found; tries++) {
+        const float near = tries < 600 ? 14.0f : 8.0f, far = tries < 600 ? 30.0f : 70.0f;
+        if (!spot(p)) continue;
+        const float d = heroes_from(p);
+        found = d >= near && d <= far && fabsf(p[2] - hero(0)->pos.z) < 3.0f;
+    }
+    if (!found) {                                       /* (no path map: between the starts) */
+        p[0] = (vs.start[0][0] + vs.start[1][0]) * 0.5f; p[1] = (vs.start[0][1] + vs.start[1][1]) * 0.5f;
+        p[2] = (vs.start[0][2] + vs.start[1][2]) * 0.5f;
+    }
+    memcpy(vs.shield_at, p, sizeof p);
+    vs.shield_out = 1;
+    vs.shield_t = 0.0f;
+    pk_clear();
+    static const int kinds[3] = { 7, 6, 0 };
+    for (int k = 0; k < 3 && !vs.npk; k++) pk_out(p[0], p[1], p[2] + 0.2f, kinds[k]);
+    plat_log(PLAT_LOG_INFO, "versus: the shield lies at %.1f %.1f %.1f, %.1f from the nearest hero%s", (double)p[0], (double)p[1], (double)p[2],
+             (double)heroes_from(p), found ? "" : " (no place found: between the starts)");
+}
+static void shield_frame(float dt)
+{
+    if (vs.carrier1) return;
+    if (!vs.shield_out || (vs.shield_t += dt) > SHIELD_MOVES) shield_place();
+    for (int i = 0; i < versus_players(); i++) {
+        const Obj *o = hero(i);
+        if (!o || o->health < 1) continue;
+        const float dx = o->pos.x - vs.shield_at[0], dy = o->pos.y - vs.shield_at[1], dz = o->pos.z - vs.shield_at[2];
+        if (dx * dx + dy * dy > SHIELD_REACH * SHIELD_REACH || fabsf(dz) > 5.0f) continue;
+        vs.carrier1 = i + 1;
+        vs.shield_out = 0;
+        pk_clear();
+        say("PLAYER {1} HAS THE SHIELD!", i + 1, 2.5f);
+        vs_sfx(0x9cd, 0.0f);
+        plat_log(PLAT_LOG_INFO, "versus: player %d takes the shield", i + 1);
+        return;
+    }
+}
+static int shield_goal(float *x, float *y)
+{
+    if (versus_rules != VERSUS_SHIELD || vs.carrier1 || !vs.shield_out || vs.state != VS_FIGHT) return 0;
+    *x = vs.shield_at[0]; *y = vs.shield_at[1];
+    return 1;
+}
+int versus_shield_lies(float at[3])
+{
+    if (!versus_on || versus_rules != VERSUS_SHIELD || vs.carrier1 || !vs.shield_out) return 0;
+    memcpy(at, vs.shield_at, sizeof vs.shield_at);
+    return 1;
+}
+int versus_carrier(void) { return versus_on && versus_rules == VERSUS_SHIELD ? vs.carrier1 - 1 : -1; }
+const char *versus_note(int num[3], int *count)
+{
+    *count = 1;
+    num[0] = vs.note_num;
+    if (vs.note && vs.note_t > 0.0f) return vs.note;
+    float sx, sy;
+    const Obj *me = hero(0);
+    if (!me || !shield_goal(&sx, &sy)) return NULL;
+    /* where it is from the first player, by the camera's facing */
+    const float cam = player_hooks.cam_heading ? player_hooks.cam_heading() : 0.0f;
+    const float dx = sx - me->pos.x, dy = sy - me->pos.y;
+    const float ahead = -sinf(cam) * dx + cosf(cam) * dy, right = cosf(cam) * dx + sinf(cam) * dy;
+    num[0] = (int)(sqrtf(dx * dx + dy * dy) + 0.5f);
+    if (fabsf(ahead) >= fabsf(right)) return ahead >= 0.0f ? "FIND THE SHIELD: {1} AHEAD" : "FIND THE SHIELD: {1} BEHIND";
+    return right >= 0.0f ? "FIND THE SHIELD: {1} TO THE RIGHT" : "FIND THE SHIELD: {1} TO THE LEFT";
+}
+
+/* ---- what a blow does (actor_apply_damage asks). The shield orc's shield (TooTawersRecomp's): while it holds, each blow on him
+   does half and wears it - six blows, a heavy one (100 or more) two; then it is broken for the round and gone from his arm. */
+#define ORC_SHIELD 6
+uint32_t versus_orcs;
+int versus_shield_gone(int p) { return versus_on && p >= 0 && p < MOST && vs.broke[p]; }
+int versus_blow(Obj *o, int amount)
+{
+    const int i = index_of(o);
+    if (!versus_on || !second_count || i < 0 || amount < 1 || vs.state != VS_FIGHT) return amount;
+    const Obj *by = o->lock_target;
+    int j = index_of(by);
+    if (j < 0 && by && by->parent) j = index_of(by->parent);
+    if (versus_rules == VERSUS_SHIELD && !vs.carrier1) return 0;
+    if (j < 0 && by && by->type == OBJT_ACTOR3) {       /* one of the arena's enemies */
+        amount = FOE_BLOW;
+        vs.foe_struck[i] = 1;
+        static int said;
+        if (said++ < 6) plat_log(PLAT_LOG_INFO, "versus: an enemy's blow on player %d: %d (said six times)", i + 1, amount);
+    } else if (versus_rules == VERSUS_SHIELD && j >= 0 && vs.carrier1 == j + 1) amount = amount * 4 / 3;
+    if (vs.shp[i] > 0) {
+        const int was = vs.shp[i];
+        vs.shp[i] -= amount >= 100 ? 2 : 1;
+        amount /= 2;
+        if (amount < 1) amount = 1;
+        if (vs.shp[i] <= 0) {
+            vs.shp[i] = 0;
+            vs.broke[i] = 1;
+            say("P{1}'S SHIELD IS BROKEN!", i + 1, 2.0f);
+            vs_sfx(0xe1, 0.0f);
+            plat_log(PLAT_LOG_INFO, "versus: player %d's shield is broken%s%.0d", i + 1, j >= 0 ? " by player " : "", j + 1);
+            if (j >= 0) tell(VSE_SHIELDBREAK, j, 0, 0, 0);
+        } else {
+            vs_sfx(0xdd, 0.0f);
+            if (vs.shp[i] <= ORC_SHIELD / 2 && was > ORC_SHIELD / 2) say("P{1}'S SHIELD CRACKS!", i + 1, 1.2f);
+        }
+    }
+    return amount;
+}
+
 /* a round begins: all on their feet at their starts, with the same health */
 static void round_begin(void)
 {
@@ -399,14 +691,19 @@ static void round_begin(void)
         vs.shot_wait[i] = 0.0f;
         vs.took[i] = 0; vs.shot_t[i] = vs.kick_t[i] = 0.0f; vs.shot_by[i] = 0;
         o->targeted_by |= 1u << (o->type & 31);          /* (a hero may be another hero's target: the bow's lock, a swing's turn) */
-        if (i) second_enter_as(i);
-        put(o, vs.start[i]);
-        o->rot.z = vs.face[i];
-        if (i) second_leave();
-        for (int k = 0; k < GOOD; k++) memcpy(vs.good[i][k], vs.start[i], sizeof vs.start[i]);
+        vs.shp[i] = versus_orcs >> i & 1 ? ORC_SHIELD : 0;
+        vs.broke[i] = 0;
+        vs.foe_struck[i] = 0;
+        if (versus_rules != VERSUS_SHIELD || vs.round == 1) {       /* (Find the Shield: on from where they stand) */
+            if (i) second_enter_as(i);
+            put(o, vs.start[i]);
+            o->rot.z = vs.face[i];
+            if (i) second_leave();
+            for (int k = 0; k < GOOD; k++) memcpy(vs.good[i][k], vs.start[i], sizeof vs.start[i]);
+        }
         vs.was[i] = vs.health;
     }
-    pk_clear();
+    if (versus_rules != VERSUS_SHIELD) pk_clear();
     vs.state = VS_COUNT;
     vs.t = 0.0f;
     vs.tick = 0;
@@ -510,7 +807,9 @@ void versus_frame(float dt)
         vs.need = versus_rounds > 0 ? versus_rounds : 3;
         if (getenv("LOTR_VS_ROUNDS")) vs.need = atoi(getenv("LOTR_VS_ROUNDS"));         /* (tests: a shorter match) */
         vs.round = 1;
+        if (getenv("LOTR_VS_ORCS")) versus_orcs = (uint32_t)strtoul(getenv("LOTR_VS_ORCS"), NULL, 0);     /* (tests) */
         round_begin();
+        foes_spread();
     }
     if (!p1.on && getenv("LOTR_VS_P1BOT")) p1.on = 1;
     if (p1.on) {
@@ -521,17 +820,19 @@ void versus_frame(float dt)
         player_state.use_last_camera_heading = 0;       /* (its stick goes by the camera as it is now, as the second's) */
     }
     vs.t += dt;
+    if (vs.note_t > 0.0f) vs.note_t -= dt;
     vs_sfx_run(dt);
     keep_in(dt);
     switch (vs.state) {
     case VS_COUNT:
         if (vs.t < 1.0f) for (int i = 0; i < n; i++) stand(i);
         if (vs.t >= 1.2f && vs.t < 4.2f && vs.tick != 1 + (int)(vs.t - 1.2f)) { vs.tick = 1 + (int)(vs.t - 1.2f); vs_sfx(0xbb6, 0.0f); }     /* (3, 2, 1: the menus' tick) */
-        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; pk_round(); vs_sfx(0xd9, 0.0f); }
+        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; if (versus_rules != VERSUS_SHIELD) pk_round(); vs_sfx(0xd9, 0.0f); }
         break;
     case VS_FIGHT: {
         vs.res.time += dt;
-        pk_touch();
+        if (versus_rules == VERSUS_SHIELD) shield_frame(dt); else pk_touch();
+        foes_frame();
         for (int i = 0; i < n; i++) {                   /* an arrow less: his shot has left */
             const int c = hero(i)->arrow_count;
             if (vs.shot_wait[i] > 0.0f) vs.shot_wait[i] -= dt;
@@ -543,8 +844,10 @@ void versus_frame(float dt)
         }
         for (int i = 0; i < n; i++) {                   /* what one lost, a foe dealt (with more than one: the nearest of them) */
             int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now, by = foe_of(i);
-            const int shot = vs.shot_t[i] > 0.0f && vs.shot_by[i];
+            const int shot = vs.shot_t[i] > 0.0f && vs.shot_by[i] && !vs.foe_struck[i];
             if (shot) by = vs.shot_by[i] - 1;
+            if (vs.foe_struck[i]) by = -1;              /* (an enemy's blow: nobody's) */
+            vs.foe_struck[i] = 0;
             if (vs.shot_t[i] > 0.0f) vs.shot_t[i] -= dt;
             if (lost > 0) vs.took[i] += lost;
             if (lost > 0 && by >= 0) {
@@ -569,7 +872,12 @@ void versus_frame(float dt)
         }
         if (up <= 1) {
             vs.winner = up ? side : -1;
-            if (vs.winner >= 0) vs.wins[vs.winner]++;
+            vs.pts = 1;
+            if (versus_rules == VERSUS_SHIELD) {        /* the carrier's fall: one, and the shield lies somewhere new; his blow: two */
+                if (vs.carrier1 && vs.carrier1 == vs.winner + 1) vs.pts = 2;
+                else { vs.carrier1 = 0; vs.shield_out = 0; }
+            }
+            if (vs.winner >= 0) vs.wins[vs.winner] += vs.pts;
             vs.state = vs.winner >= 0 && vs.wins[vs.winner] >= vs.need ? VS_MATCH_END : VS_ROUND_END;
             if (vs.winner >= 0) {
                 int who = vs.winner;                    /* (a team: the one of it who stands) */

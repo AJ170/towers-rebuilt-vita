@@ -160,16 +160,19 @@ typedef struct {
                                for the others); player 2: 0 as player 1, 1 + n the cast's nth;
                                players 3 and 4 (their rows only in the modes that have them): 0 as players 1 and 2, 1 + n the cast's nth */
     int cast;               /* how many of the cast can be played (the platform's, guest_gl.h) */
-    int mode;               /* 0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen;
+    int mode;               /* (5: a Troll Battle of four, each for himself; 6: Find the Shield, two players)
+                               0 Deathmatch, 1 Troll Battle: cave troll against cave troll, in Balin's Tomb or on Amon Hen;
                                2 Team Deathmatch (players 1 and 3 against 2 and 4), 3 / 4 Free-for-all of three / of four:
                                players 3 and 4 are the bot's, drawn as players 1 and 2 */
 } FeVersus;
-#define FE_VS_MODES 5
+#define FE_VS_MODES 7
+#define FE_VS_TROLL(m) ((m) == 1 || (m) == 5)
+#define FE_VS_HEROES(m) ((m) == 2 || (m) == 4 || (m) == 5 ? 4 : (m) == 3 ? 3 : 2)        /* how many play */
 #define FE_VS_BASE(w) ((w) < 4 ? (w) + 1 : 1)                  /* whose levels and moves player 1's choice plays with (the cast: Aragorn's) */
 #define FE_VS_P2_FREE(w) 1                                      /* the other players can be somebody else beside any first hero (guest_gl.c) */
 /* where the set-up's rows are (640 x 480): Start Match under the title, the others in a list (TooTawersRecomp's screen) */
 /* a row of the set-up is there (players 3 and 4: in Team Deathmatch and the Free-for-alls), and where: the rows that are, 30 apart */
-#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? fe_versus.mode >= 2 : (r) == VS_ROW_HERO4 ? fe_versus.mode == 2 || fe_versus.mode == 4 : 1)
+#define FE_VS_ROW_ON(r) ((r) == VS_ROW_HERO3 ? fe_versus.mode >= 2 && fe_versus.mode <= 4 : (r) == VS_ROW_HERO4 ? fe_versus.mode == 2 || fe_versus.mode == 4 : 1)
 #define FE_VS_ROW_Y(r) fe_vs_row_y(r)
 extern FeVersus fe_versus;
 static inline int fe_vs_row_y(int r)
@@ -177,7 +180,8 @@ static inline int fe_vs_row_y(int r)
     if (r == VS_ROW_START) return 74;
     int n = 0;
     for (int i = 1; i < r; i++) n += FE_VS_ROW_ON(i);
-    return (fe_versus.mode >= 2 ? 140 : 150) + n * (fe_versus.mode >= 2 ? 28 : 30);
+    const int more = fe_versus.mode >= 2 && fe_versus.mode <= 4;
+    return (more ? 140 : 150) + n * (more ? 28 : 30);
 }
 /* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */
 enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_HERO2 = 4, CO_ROW_HERO3 = 5, CO_ROW_HERO4 = 6, CO_ROW_ICONS = 7, CO_ROW_ZOOM = 8, CO_ROW_P2 = 9,

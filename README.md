@@ -162,7 +162,13 @@ Everything the original game has is kept. On top of it, this port adds:
   their story, as any of the four heroes or seventeen more of the game's characters (Gandalf, Boromir,
   Saruman, Sauron, the cave troll ...). Rounds to three, five or seven wins, a countdown, the same health
   for both, a camera that keeps both in view, each player's health sword, and the match's results.
-  *Mode: Troll Battle* is cave troll against cave troll in Balin's Tomb or on Amon Hen. Player 2 is a bot
+  *Mode: Troll Battle* is cave troll against cave troll in Balin's Tomb or on Amon Hen, two of them or
+  four, each for himself. *Mode: Find the Shield*: a shield lies somewhere on the map and no blow counts
+  until somebody takes it; its carrier deals a third more, felling him is a point (the shield then lies
+  somewhere new), his felling the other is two. On Amon Hen, in Fangorn, on the Plains of Rohan, the
+  Breached Wall and in the Hornburg's courtyard a few of the level's own orcs and Uruk-hai are spread
+  over the arena and fight whoever is near (not in a Troll Battle). The shield orc's shield halves
+  every blow on him until it breaks (six blows, a heavy one counts twice). Player 2 is a bot
   on the handheld, or a second controller when one is connected (*Player 2 is: Automatic / Bot /
   Controller*; untested with a real second controller). *Mode: Team Deathmatch* (players 1 and 3 against
   2 and 4) and *Free-for-all* (three or four, each for himself): players 3 and 4 have rows of their own
@@ -205,9 +211,7 @@ Everything the original game has is kept. On top of it, this port adds:
 - **The films** and the trailer can be watched again from the extras.
 - **Trophies**: 91 Vita trophies with the NoTrpDrm plugin, TooTawersRecomp's ninety achievements and a
   platinum: the levels, heroes and hero levels (the platinum's 21), Impossible, the extra heroes,
-  co-op, Versus, Troll Battle, Free-for-all and Team Deathmatch. Five cannot be earned yet, for want
-  of what they ask: Bearer of the Shield, Shield-breaker, Four Trolls Enter, Orc-Slayer, Scourge of
-  Isengard.
+  co-op, Versus, Find the Shield, Troll Battle, Free-for-all and Team Deathmatch.
 - **A Vita bubble and LiveArea** made from your own discs.
 - **Wide-screen menus**: the map, hero choice, codes, load and save pages fill the Vita's
   screen.

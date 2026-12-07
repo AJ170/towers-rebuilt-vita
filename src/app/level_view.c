@@ -1040,6 +1040,7 @@ static void guest_left_hand(const DrawCtx *c)
         const CharSlot *C = &char_slot[i];
         const int gi = C->gi;
         if (gi < 0 || V.guest_left[gi] || V.guest_shot[gi] == 3) continue;     /* (a bow of his own: only while he shoots) */
+        if (versus_shield_gone(gi)) continue;           /* (a match's shield orc: his shield is broken) */
         Guest *G = &V.gst[gi];
         if (!C->drawn || C->o->faded > 0.9f || G->hand[1] < 0) continue;
         for (int k = 0; k < G->c.nheld; k++) if (G->c.held[k].point == 1) {
@@ -1487,6 +1488,15 @@ static void hero_gauge(const HudSprite *s, int n, int who)
 static void hero_marks(void)
 {
     const float *vp = view_job.vp;
+    float lies[3];
+    if (versus_shield_lies(lies)) {                     /* Find the Shield: the word over where it lies */
+        float c[4];
+        for (int k = 0; k < 4; k++) c[k] = vp[k] * lies[0] + vp[4 + k] * lies[1] + vp[8 + k] * (lies[2] + 3.5f) + vp[12 + k];
+        if (c[3] >= 0.5f) {
+            const float sx = (c[0] / c[3] * 0.5f + 0.5f) * screen2d_width(), sy = (0.5f - c[1] / c[3] * 0.5f) * 480.0f;
+            hud_gl_text_port(1, "SHIELD", NULL, 0, sx - 60.0f, sy - 28.0f, 120.0f, 28.0f, 0, 4, 0xffe8e8c0u, 1);
+        }
+    }
     static const char *const mark[4] = { "P1", "P2", "P3", "P4" };
     static const uint32_t colour[4] = { 0xfff0b040u, 0xff5050f0u, 0xff40d0f0u, 0xff60e060u };
     const int teams = versus_on && versus_kind == VERSUS_TEAMS;
@@ -1502,6 +1512,7 @@ static void hero_marks(void)
         if (sy < 34.0f) sy = 34.0f;
         const uint32_t col = teams ? (i & 1 ? 0xff5050f0u : 0xff40a0f0u) : colour[i];       /* (teams: orange and red) */
         hud_gl_text(1, mark[i], sx - 30.0f, sy - 32.0f, 60.0f, 32.0f, 0, 4, col, 1);
+        if (versus_carrier() == i) hud_gl_text_port(1, "SHIELD", NULL, 0, sx - 60.0f, sy - 56.0f, 120.0f, 28.0f, 0, 4, 0xffe8e8c0u, 1);
         if (second_count > 1 && versus_on) {
             int most = 1, hp = versus_health(i, &most);
             float part = most > 0 && hp > 0 ? (float)hp / (float)most : 0.0f;

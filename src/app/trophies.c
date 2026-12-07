@@ -168,6 +168,8 @@ void trophies_level_won(int mission_file, int hero, int level_before, int level_
 extern const char *guest_forced[4];     /* (guest_gl.h: who each player is drawn as) */
 
 /* who a player is: the cast's name, or the hero's */
+static const char *figure(int p);
+const char *trophies_figure(int p) { return figure(p); }
 static const char *figure(int p)
 {
     static const char *const base[4] = { "Aragorn", "Legolas", "Gimli", "Isildur" };
@@ -225,11 +227,24 @@ void trophies_versus(int kind, int who, int a, int b, int c)
     case VSE_PICKUP:
         if (count_add("pickups", 1) >= 30) earn(TROPHY_VS_PICKUPS);
         break;
+    case VSE_FOE: {
+        const long n = count_add("foes", 1);
+        if (n >= 25) earn(TROPHY_VS_FOES25);
+        if (n >= 150) earn(TROPHY_VS_FOES150);
+        break;
+    }
+    case VSE_SHIELDBREAK:
+        earn(TROPHY_VS_SHIELDBREAK);
+        break;
     case VSE_MATCH: {
         char key[12], arena[16];
         const int mf = gcfg_mission_file, goal        /* (in a match: the arena as it was set) */ = versus_rounds > 0 ? versus_rounds : 3;
         snprintf(arena, sizeof arena, "%d", mf);
-        plat_log(PLAT_LOG_INFO, "trophies: a match won by side %d (%s), arena %d, %s", who + 1, me, mf, troll ? "Troll Battle" : duel ? "Deathmatch" : versus_kind == VERSUS_TEAMS ? "teams" : "Free-for-all");
+        plat_log(PLAT_LOG_INFO, "trophies: a match won by side %d (%s), arena %d, %s", who + 1, me, mf, troll ? "Troll Battle" : versus_rules == VERSUS_SHIELD ? "Find the Shield" : duel ? "Deathmatch" : versus_kind == VERSUS_TEAMS ? "teams" : "Free-for-all");
+        if (versus_kind == VERSUS_ALL && troll) {       /* (a Troll Battle of four: its own, none of the Free-for-all's) */
+            if (versus_players() >= 4) earn(TROPHY_TROLL_FOUR);
+            break;
+        }
         if (versus_kind == VERSUS_ALL) {
             earn(TROPHY_FFA_WIN);
             if (count_add("ffawins", 1) >= 5) earn(TROPHY_FFA_WIN5);
@@ -253,7 +268,7 @@ void trophies_versus(int kind, int who, int a, int b, int c)
             if (lost == 0) earn(TROPHY_TROLL_FLAWLESS);
             break;
         }
-        earn(TROPHY_VS_MATCH);
+        earn(versus_rules == VERSUS_SHIELD ? TROPHY_VS_SHIELD : TROPHY_VS_MATCH);
         if (!strcmp(me, "Ringwraith")) earn(TROPHY_VS_NAZGUL);
         if (!strcmp(me, "Orc with shield")) earn(TROPHY_VS_ORC);
         if (!strcmp(me, "Captain of Rohan")) earn(TROPHY_VS_EOMER);

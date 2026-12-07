@@ -13,7 +13,9 @@ enum {
     VSE_ROUND,          /* a round won by side who: a his health left, b the damage he took in it, c its length (ms) */
     VSE_HIT,            /* who hurt another: a the damage, b 1 a shot, c 1 after his knock-back button */
     VSE_PICKUP,         /* who took a pickup */
-    VSE_MATCH           /* the match won by side who */
+    VSE_MATCH,          /* the match won by side who */
+    VSE_FOE,            /* who slew one of the arena's enemies */
+    VSE_SHIELDBREAK     /* who broke the shield orc's shield */
 };
 extern void (*versus_event)(int kind, int who, int a, int b, int c);
 void versus_shot_landed(const Obj *by, const Obj *on);      /* projectile.c: a hero's shot struck another */              /* after the game's targeting pass: the heroes' targets among each other */
@@ -39,6 +41,19 @@ int versus_hero(const Obj *o);                  /* one of the players */
 enum { VERSUS_DUEL, VERSUS_TEAMS, VERSUS_ALL };
 #define VERSUS_PLAYERS 4
 extern int versus_kind;
+/* the match's rules beside its kind: plain; a Troll Battle (no enemies in the arena); Find the Shield */
+enum { VERSUS_PLAIN, VERSUS_TROLLS, VERSUS_SHIELD };
+extern int versus_rules;
+int versus_foes_on(void);                       /* the arena has a few of the level's enemies in it */
+/* a blow of `amount` about to land on o (actor_apply_damage): what it does by the match's rules - an enemy's is a fixed one,
+   Find the Shield's carrier deals a third more and nothing lands while nobody carries it, the shield orc's shield halves it
+   until it breaks; 0: nothing */
+int versus_blow(Obj *o, int amount);
+extern uint32_t versus_orcs;                    /* the players who are the shield orc (a bit each; the set-up's) */
+int versus_shield_gone(int player);             /* his shield is broken: not drawn for the rest of the round */
+int versus_shield_lies(float at[3]);            /* Find the Shield: it lies there (1) */
+int versus_carrier(void);                       /* who carries it (-1 nobody, or another kind of match) */
+const char *versus_note(int num[3], int *count);        /* a second line under the banner (the shield's whereabouts ...); NULL none */
 int versus_players(void);
 int versus_team(int player);
 int versus_teams(void);

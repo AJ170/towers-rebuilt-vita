@@ -255,18 +255,20 @@ static void fe_versus_start(void)
     versus_health_each = 0;
     guest_forced[2] = fe_versus.who[2] && FE_VS_P2_FREE(w0) ? guest_name(fe_versus.who[2] - 1) : NULL;      /* (NULL: the third as the first, the fourth as the second) */
     guest_forced[3] = fe_versus.who[3] && FE_VS_P2_FREE(w0) ? guest_name(fe_versus.who[3] - 1) : NULL;
-    if (fe_versus.mode == 1) {                          /* a Troll Battle: both the cave troll, with more to take */
+    if (FE_VS_TROLL(fe_versus.mode)) {                  /* a Troll Battle: all the cave troll, with more to take */
         fe_versus.hero = 1;
-        guest_forced[0] = guest_forced[1] = "Cave troll";
-        guest_forced[2] = guest_forced[3] = NULL;
+        guest_forced[0] = guest_forced[1] = guest_forced[2] = guest_forced[3] = "Cave troll";
         versus_health_each = 4000;
     }
     gcfg_set_hero(fe_versus.hero);
     gcfg_set_mission_file(fe_versus.arena);
     coop_on = coop_game = 0;
     versus_on = 1;
-    second_wanted = fe_versus.mode == 2 || fe_versus.mode == 4 ? 3 : fe_versus.mode == 3 ? 2 : 1;
-    versus_kind = fe_versus.mode == 2 ? VERSUS_TEAMS : fe_versus.mode >= 3 ? VERSUS_ALL : VERSUS_DUEL;
+    second_wanted = FE_VS_HEROES(fe_versus.mode) - 1;
+    versus_kind = fe_versus.mode == 2 ? VERSUS_TEAMS : second_wanted > 1 ? VERSUS_ALL : VERSUS_DUEL;
+    versus_rules = FE_VS_TROLL(fe_versus.mode) ? VERSUS_TROLLS : fe_versus.mode == 6 ? VERSUS_SHIELD : VERSUS_PLAIN;
+    versus_orcs = 0;
+    for (int p = 0; p <= second_wanted; p++) if (!strcmp(trophies_figure(p), "Orc with shield")) versus_orcs |= 1u << p;
     versus_rounds = fe_versus.rounds;
     second_think = second_pad_think;
     if (!versus_match) versus_trophies_were = trophies_off;
@@ -302,6 +304,8 @@ static void versus_leave(void)
     memset(guest_forced, 0, sizeof guest_forced);
     versus_health_each = 0;
     versus_kind = VERSUS_DUEL;
+    versus_rules = VERSUS_PLAIN;
+    versus_orcs = 0;
     gcfg_put_back();
     fe_coop_set(0);
     plat_log(PLAT_LOG_INFO, "VERSUS: left, the game in progress is back");
@@ -329,6 +333,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "shop")) select_wanted = shop_wanted = 1;
         else if (!strcmp(t, "versus-teams")) { second_wanted = 3; versus_on = 1; versus_kind = VERSUS_TEAMS; second_think = versus_test_think; }   /* (tests) two against two */
         else if (!strcmp(t, "versus-all") && i + 1 < n) { second_wanted = atoi(tok[++i]) - 1; versus_on = 1; versus_kind = VERSUS_ALL; second_think = versus_test_think; }   /* (tests) 3 or 4, each for himself */
+        else if (!strcmp(t, "versus-shield")) { second_wanted = versus_on = 1; versus_rules = VERSUS_SHIELD; second_think = versus_test_think; }   /* (tests) Find the Shield */
         else if (!strcmp(t, "versus")) { second_wanted = versus_on = 1; second_think = versus_test_think; }   /* (tests) the bot against the first hero */
         else if (!strcmp(t, "coop-of") && i + 1 < n) { second_wanted = atoi(tok[++i]) - 1; coop_on = 1; second_think = versus_test_think; }   /* (tests) co-op of 3 or 4 */
         else if (!strcmp(t, "coop")) { second_wanted = coop_on = 1; second_think = versus_test_think; }   /* (tests) co-op: the second hero beside the first, the bot or a controller */
@@ -830,6 +835,8 @@ static void versus_draw(int w, int h)
     int num[3], nums = 0;
     const char *b = versus_banner(num, &nums);
     if (b) hud_gl_text_port(1, b, num, nums, 0.0f, 170.0f, sw, 60.0f, 0, 0, 0xff90e8ffu, 1);
+    b = versus_results() ? NULL : versus_note(num, &nums);     /* (the shield's whereabouts, who took it, the orc's shield) */
+    if (b) hud_gl_text_port(1, b, num, nums, 0.0f, 124.0f, sw, 30.0f, 0, 0, 0xffe0e0e0u, 1);
     const VersusResults *r = versus_results();
     if (r) {                                            /* the match's results: a row a number, a column a player */
         const float colw = np > 2 ? 70.0f : 110.0f, x0 = sw * 0.5f - 230.0f;

@@ -73,6 +73,7 @@ int actor_apply_damage(Obj *o, int amount, int kind)
 {
     if (((o->flags100 & 1) && kind != 6) || (o == world.player && actor_player_invulnerable) || versus_spared(o))
         return 1000;
+    if (versus_on && amount > 0 && (amount = versus_blow(o, amount)) < 1) return o->health;      /* (the port's Versus: its rules for a blow) */
     /* the difficulty: bad guys (type 3) take the bad-guy multiplier, everyone else the
      * good-guy one; cut toward zero, but a hit of at least 1 stays at least 1 */
     double mult = o->type == 3 ? gcfg_bad_guy_mult() : gcfg_good_guy_mult();
