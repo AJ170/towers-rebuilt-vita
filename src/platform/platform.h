@@ -85,6 +85,9 @@ void  plat_free(void *p);
 /* Tests: where the calling thread is now (a text that stays). The Vita with LOTR_WATCH=1 logs every thread's when none has moved
    for five seconds (a load that stops); elsewhere nothing. */
 void plat_crumb(const char *what);
+/* (the same tests) another thread gives its name: its place in the watch's list (-1 none), for marks of its own */
+int  plat_watch_me(const char *name);
+void plat_crumb_of(int place, const char *what);
 uint64_t plat_ticks_us(void);      /* monotonic microseconds */
 
 /* ---- sound effects -------------------------------------------------------------- */

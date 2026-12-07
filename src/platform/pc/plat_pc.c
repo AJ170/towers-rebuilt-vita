@@ -267,3 +267,5 @@ void plat_sound_echo(const PlatEcho *e) { (void)e; }
 #endif
 
 void plat_crumb(const char *what) { (void)what; }
+int  plat_watch_me(const char *name) { (void)name; return -1; }
+void plat_crumb_of(int place, const char *what) { (void)place; (void)what; }

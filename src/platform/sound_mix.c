@@ -314,6 +314,7 @@ static SceUID audio_thread = -1;
 static int audio_main(SceSize args, void *argp)
 {
     (void)args; (void)argp;
+    plat_watch_me("sound mixer");
     static int16_t buf[2][1024 * 2];
     int k = 0;
     for (;;) {
@@ -603,6 +604,7 @@ static void streams_fill(void)
 static int files_main(SceSize args, void *argp)
 {
     (void)args; (void)argp;
+    plat_watch_me("sound files");
     for (;;) {
         streams_fill();
         sceKernelDelayThread(5000);

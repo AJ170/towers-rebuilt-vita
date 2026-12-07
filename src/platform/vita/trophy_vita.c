@@ -79,6 +79,8 @@ static int started;
 static int trophy_main(SceSize args, void *argp)
 {
     (void)args; (void)argp;
+    const int me = plat_watch_me("trophies");
+    plat_crumb_of(me, "loading the trophy module");
     int r = sceSysmoduleLoadModule(SCE_SYSMODULE_NP_TROPHY);
     SceNpTrophyContext ctx = -1;
     if (r >= 0) r = sceNpTrophyInit(NULL);
@@ -88,10 +90,13 @@ static int trophy_main(SceSize args, void *argp)
         memset(&id, 0, sizeof id);
         memset(&sig, 0, sizeof sig);
         memcpy(id.data, COMM_ID, 9);
+        plat_crumb_of(me, "creating the trophy context");
         r = sceNpTrophyCreateContext(&ctx, &id, &sig, 0);
     }
     if (r >= 0) {
+        plat_crumb_of(me, "the set-up dialog");
         int d = setup_dialog(ctx);
+        plat_crumb_of(me, "the set-up dialog done");
         plat_log(PLAT_LOG_INFO, "trophies: set-up dialog 0x%08x", (unsigned)d);
     }
     if (r < 0) {
@@ -100,7 +105,9 @@ static int trophy_main(SceSize args, void *argp)
     }
     plat_log(PLAT_LOG_INFO, "trophies: ready (%s)", COMM_ID);
     for (;;) {
+        plat_crumb_of(me, "waiting for a trophy to give");
         sceKernelWaitSema(wake, 1, NULL);
+        plat_crumb_of(me, "giving a trophy");
         unsigned long long p = __atomic_exchange_n(&pending, 0ull, __ATOMIC_ACQ_REL);
         for (int i = 0; i < TROPHIES; i++) {
             if (!(p >> i & 1)) continue;

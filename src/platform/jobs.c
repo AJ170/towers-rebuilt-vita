@@ -40,6 +40,7 @@ static int helper_main(SceSize args, void *argp)
 {
     int k = *(int *)argp;
     (void)args;
+    plat_watch_me("job helper");
     for (;;) {
         sceKernelWaitSema(go[k], 1, NULL);
         uint64_t t = plat_ticks_us();

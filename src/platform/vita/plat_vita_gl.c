@@ -74,7 +74,14 @@ void plat_poll_input(PlatInput *in)
 
 void plat_video_interval(int n) { eglSwapInterval(0, n); }
 extern volatile int vita_common_dialog_on;    /* (trophy_vita.c) */
-void plat_video_present(void) { vglSwapBuffers(vita_common_dialog_on ? GL_TRUE : GL_FALSE); }   /* (GL_TRUE: the system draws its dialog) */
+void plat_video_present(void)
+{
+    extern void plat_vita_events(void);
+    plat_vita_events();
+    plat_crumb(vita_common_dialog_on ? "the swap (a system dialog up)" : "the swap");
+    vglSwapBuffers(vita_common_dialog_on ? GL_TRUE : GL_FALSE);    /* (GL_TRUE: the system draws its dialog) */
+    plat_crumb("the swap done");
+}
 
 void plat_video_memory_line(char *buf, size_t n)
 {
