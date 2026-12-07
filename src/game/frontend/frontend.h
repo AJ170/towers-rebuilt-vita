@@ -166,16 +166,18 @@ typedef struct {
 #define FE_VS_ROW_Y(r) ((r) == VS_ROW_START ? 74 : 150 + ((r) - 1) * 30)
 extern FeVersus fe_versus;
 /* the port's Co-op screen, laid out as TooTawersRecomp's: New Game and Load Game, then the rows */
-enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_ICONS = 4, CO_ROW_ZOOM = 5, CO_ROW_P2 = 6, CO_ROWS = 7 };
+enum { CO_ROW_NEW = 0, CO_ROW_LOAD = 1, CO_ROW_PLAYERS = 2, CO_ROW_DIFF = 3, CO_ROW_HERO2 = 4, CO_ROW_ICONS = 5, CO_ROW_ZOOM = 6, CO_ROW_P2 = 7, CO_ROWS = 8 };
 typedef struct {
     int players;            /* 2 (three and four: not yet) */
     int difficulty;         /* 0 easy, 1 normal, 2 hard, 3 impossible */
     int icons;              /* P1 / P2 over the heroes */
     int zoom;               /* the camera draws back as they part: 0 off, 1 normal, 2 wide */
     int p2;                 /* player 2 is: 0 automatic (a controller when there is one), 1 the bot, 2 a controller */
+    int who2;               /* player 2 looks like: 0 player 1's hero, 1 + n the cast's nth (where the hero's skeleton lets him: beside
+                               Aragorn, Isildur and the extra heroes; else as 0) */
 } FeCoop;
 extern FeCoop fe_coop;
-#define FE_CO_ROW_Y(r) ((r) < 2 ? 70 + (r) * 30 : 150 + ((r) - 2) * 28)
+#define FE_CO_ROW_Y(r) ((r) < 2 ? 66 + (r) * 28 : 136 + ((r) - 2) * 27)
 #define FE_MM_ROW 21        /* the main menu's rows this far apart (the Xbox's four: 28; the port's six) */
 extern const int fe_versus_arenas[], fe_versus_arena_count;
 typedef struct {

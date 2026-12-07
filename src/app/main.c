@@ -266,6 +266,7 @@ static void fe_coop_set(int on)
     second_think = on ? second_pad_think : NULL;
     coop_zoom = fe_coop.zoom;
     coop_icons = fe_coop.icons;
+    guest_forced[1] = on && fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : NULL;
     plat_log(PLAT_LOG_INFO, "CO-OP: %s", on ? "on" : "off");
 }
 static void versus_leave(void)
@@ -1756,7 +1757,9 @@ int main(int argc, char **argv)
     uint64_t tlast = plat_ticks_us();
     int last_screen = fe_game.screen, frame = 0, logged_first_level = 0;
     for (;; frame++) {
+        plat_crumb("the pad");
         plat_poll_pad(&pad);
+        plat_crumb("the pad read");
         if (pad.quit || game_over) break;
         {   /* (tests: LOTR_PRESS=<frame>:<pad buttons, hex>,...: held for 4 frames, counted from when the level runs) */
             static int at;
@@ -1802,9 +1805,12 @@ int main(int argc, char **argv)
         pad_keep();
         pad_prev = held;
         uint64_t tick0 = plat_ticks_us();
+        plat_crumb(scr == FE_PLAY ? "the game's step (a level)" : "the game's step (a menu)");
         scr = fe_tick(&in);
+        plat_crumb("the game's step done");
         double ms_game = (plat_ticks_us() - tick0) / 1000.0;
         fe_sound(scr, dt);
+        plat_crumb("the menus' sound done");
         static double same_for;
         same_for = scr == last_screen && scr != FE_PLAY ? same_for + real_dt : 0;
         if (auto_now() && same_for > 30.0) {
@@ -1827,7 +1833,7 @@ int main(int argc, char **argv)
         }
         if (scr == FE_PLAY && lv_state == LV_RUN && level_view_loaded()) {
             if (cine_skip) gfx_gl_begin_frame(w, h, 0, 0, 0);
-            else level_view_draw(w, h, level_play.paused ? dt : dt * level_clock_scale);
+            else { plat_crumb("drawing the level"); level_view_draw(w, h, level_play.paused ? dt : dt * level_clock_scale); plat_crumb("the level drawn"); }
             survival_draw(w, h);
             versus_draw(w, h);
             fps_counter_draw(w, h, real_dt);
@@ -1846,12 +1852,15 @@ int main(int argc, char **argv)
                 uint64_t b0 = plat_ticks_us();
                 if (b0 > 40000000u && b0 < 60000000u) while (plat_ticks_us() - b0 < (uint64_t)busy * 1000u) {}
             }
+            plat_crumb("pacing (a level)");
             if (!cine_skip) pace(pacer_frame(auto_now() ? 1 : fe_settings.frames, (uint32_t)(real_dt * 1e6)));     /* (the tests' own play: as fast as it goes) */
             drawn_level = 1;
         } else if (scr == FE_PLAY) draw_waiting(w, h);
         else if (fe_ready) {
+            plat_crumb("drawing a menu");
             gfx_gl_begin_frame(w, h, 0, 0, 0);
             fe_gl_render(w, h, dt);
+            plat_crumb("a menu drawn");
             static int menu_frames[16];
             if (scr >= 0 && scr < 16 && ++menu_frames[scr] == 100) {
                 char nm[32];
@@ -1869,7 +1878,7 @@ int main(int argc, char **argv)
             gfx_gl_begin_frame(w, h, 0, 0, 0);
             if (!fe_wait) fe_wait = 30;
         }
-        if (!drawn_level) { pace(1); plat_video_present(); }
+        if (!drawn_level) { plat_crumb("pacing (a menu)"); pace(1); plat_video_present(); }
 #if defined(_WIN32) && !defined(__vita__)
         frames_done++;
 #endif

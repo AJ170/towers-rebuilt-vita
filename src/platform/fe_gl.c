@@ -461,10 +461,11 @@ static void mm_versus(const FeMainMenu *m)
    between arrows */
 static void mm_coop(const FeMainMenu *m)
 {
-    static const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player Icons:", "Camera Zoom:", "Player 2 is:" };
+    static const char *const name[CO_ROWS] = { "New Game", "Load Game", "Players:", "Difficulty:", "Player 2:", "Player Icons:", "Camera Zoom:", "Player 2 is:" };
     static const char *const diff[4] = { "Easy", "Normal", "Hard", "Impossible" }, *const zoom[3] = { "Off", "Normal", "Wide" };
     static const char *const p2[3] = { "Automatic", "Bot", "Controller" };
-    const char *choice[CO_ROWS] = { NULL, NULL, "2", diff[fe_coop.difficulty & 3], fe_coop.icons ? "On" : "Off", zoom[fe_coop.zoom % 3], p2[fe_coop.p2 % 3] };
+    const char *choice[CO_ROWS] = { NULL, NULL, "2", diff[fe_coop.difficulty & 3], fe_coop.who2 ? guest_name(fe_coop.who2 - 1) : "As player 1", fe_coop.icons ? "On" : "Off",
+                                    zoom[fe_coop.zoom % 3], p2[fe_coop.p2 % 3] };
     uint16_t t[48];
     const int big = mm[8].font, small = mm[3].font;
     const float mid = 320.0f;

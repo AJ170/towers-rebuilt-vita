@@ -21,7 +21,7 @@
 
 int fe_title_languages, fe_title_language;
 FeVersus fe_versus = { 1, 7, 3, 0, { 0, 0 }, 0, 0 };
-FeCoop fe_coop = { 2, 1, 1, 1, 0 };
+FeCoop fe_coop = { 2, 1, 1, 1, 0, 0 };
 /* the arenas: the levels that are a place to fight in without their story (mission files) */
 const int fe_versus_arenas[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };   /* (the mission files; not 0, Isildur's) */
 const int fe_versus_arena_count = (int)(sizeof fe_versus_arenas / sizeof fe_versus_arenas[0]);
@@ -277,6 +277,7 @@ static void coop_input(FeMainMenu *m, const FeInput *in)
         sfx(0xa95, 0.0f);                 /* (two players yet) */
     } else if (lr) {
         if (m->vs_row == CO_ROW_DIFF) c->difficulty = (c->difficulty + lr + 4) % 4;
+        else if (m->vs_row == CO_ROW_HERO2) c->who2 = (c->who2 + lr + 1 + fe_versus.cast) % (1 + fe_versus.cast);
         else if (m->vs_row == CO_ROW_ICONS) c->icons = !c->icons;
         else if (m->vs_row == CO_ROW_ZOOM) c->zoom = (c->zoom + lr + 3) % 3;
         else c->p2 = (c->p2 + lr + 3) % 3;

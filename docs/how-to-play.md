@@ -112,6 +112,20 @@ Survival: in the options from the main menu or the map, "Extras", "Survival", CR
 tower of Orthanc, each bigger and tougher, every fifth with a troll; after a wave some health and arrows come back. From the map with your
 hero's own upgrades, from the main menu with all skills. The best result is kept. Experience from it is not.
 
+Versus (work in progress): on the main menu, "Versus", CROSS. Its set-up: Mode (Deathmatch, or Troll Battle: two cave trolls with more health,
+in Balin's Tomb or on Amon Hen), Player 1 and Player 2 (the four heroes and seventeen of the game's other characters; beside Legolas and Gimli
+player 2 can only be their like), Arena (twelve levels, without their story), Rounds to win (3, 5, 7) and "Player 2 is": Automatic (a second
+controller when one is connected, else the bot), Bot, Controller. LEFT and RIGHT change a row, CROSS on "Start Match" or START begins. A round
+begins with a countdown and ends when one's health is gone; "P1" and "P2" stand over the heroes, player 2's health sword is at the top right.
+After the match its results stay until a button is pressed; then the main menu and the game in progress are back as they were. Nothing of a
+match is saved and it gives no trophies. `p2pad=N` in game.txt takes controller port N for player 2.
+
+Co-op (work in progress): on the main menu, "Co-op", CROSS; then "New Game" or "Load Game" with CROSS. A second hero plays the levels beside
+the first: a bot that keeps by player 1 and fights the enemies near, or a second controller ("Player 2 is"). "Player 2" makes him somebody else
+of the cast where the hero in play allows it (Aragorn, Isildur, the extra heroes); "Player Icons" puts P1 / P2 over the heroes; "Camera Zoom"
+lets the camera draw back as the two part. When he falls he stands again beside player 1 after eight seconds with half his health; left far
+behind, he is put beside player 1. The level is lost when player 1 falls, as alone. A game begun or loaded from the main menu's own rows is for one.
+
 Cheats: in the options, "Extras", "Cheats", CROSS. The first five are switches and stay on until they are switched
 off or the game is closed; the others (health, arrows, experience, skills) need a level: pause it, Options, Extras. What they give is
 saved with the game. The sixth, "Replay finished levels", is no cheat but the map's and is remembered: on the Xbox a level that is done can be chosen

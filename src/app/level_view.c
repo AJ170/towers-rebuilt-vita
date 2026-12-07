@@ -307,12 +307,12 @@ int level_view_load(const uint8_t *bundle, size_t size, const char *file)
     float grown = 1.0f;
     for (int gi = 0; gi < 2; gi++) {
         Obj *h = gi ? second_hero : world.player;
-        const char *name = gi ? (guest_forced[1] ? guest_forced[1] : getenv("LOTR_GUEST2") ? getenv("LOTR_GUEST2") : "") : guest_chosen();   /* (LOTR_GUEST2: tests) */
+        const char *name = gi ? (guest_forced[1] ? guest_forced[1] : getenv("LOTR_GUEST2") ? getenv("LOTR_GUEST2") : guest_chosen()) : guest_chosen();   /* (the second: his own, or as the first; LOTR_GUEST2: tests) */
         if (!h || !h->anim_ctl || !h->anim_ctl->fig) continue;
         Look *L = look_for(h);
         Guest *G = &V.gst[gi];
         if (L && guest_load_as(G, name, &V.world, L->cg.set, h->anim_ctl->fig->set) == 0) {
-            V.guest_shot[gi] = gi || guest_forced[0] ? guest_shot(name) : heroes_shot(heroes_playing());
+            V.guest_shot[gi] = guest_forced[gi] || (gi && getenv("LOTR_GUEST2")) || guest_forced[0] ? guest_shot(name) : heroes_shot(heroes_playing());
             if (gi) plat_log(PLAT_LOG_INFO, "level view: the second hero is drawn as %s", name);
             V.hero_look = L;
             weapon_trail_drawn = guest_held;
