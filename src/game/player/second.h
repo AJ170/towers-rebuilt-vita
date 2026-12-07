@@ -29,6 +29,7 @@ void second_update_player(float dt);                        /* after ClPlayer::u
 void second_enter(void);                                    /* the player's statics become the second hero's ... */
 void second_leave(void);                                    /* ... and the first's again (they nest) */
 int second_inside(void);                                    /* between the two */
+Obj *second_first(void);                                    /* the first hero, inside or not */
 /* a script asked for an object by name and got o: what it gets instead (the twin for the first hero while his set-up is
    repeated; the twin's copy of a weapon in a command on the twin) */
 Obj *second_lookup(Obj *o);

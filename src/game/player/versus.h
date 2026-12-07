@@ -6,6 +6,22 @@
 #include "second.h"
 
 extern int versus_on;                           /* a Versus match: the heroes' blows land on each other */
-void versus_bot(SecondPad *pad, float dt);      /* player 2 without a controller: walks up to the first hero and fights */
+/* the arena is the level without its story: 1 = this level record (an object's) is not made */
+int versus_arena_leaves_out(const uint8_t *record, uint32_t size);
+void versus_bot(SecondPad *pad, float dt);
+
+/* The match: rounds to a number of wins (three). A round begins with a countdown, nobody moving, and ends when a hero's health
+   is gone; he stays down until the next one, where both stand at their starts again with the same health. */
+#define VERSUS_HEALTH 1500                      /* each hero's health in a round */
+extern int versus_frozen;                       /* nobody moves, nobody is hurt (the countdown, a round's end) */
+extern int versus_over;                         /* the match is over and its last words were shown: 1 + the winner */
+void versus_level_reset(void);                  /* a level's load begins */
+void versus_frame(float dt);                    /* each frame of play, before the heroes' updates */
+int versus_spared(const Obj *o);                /* a hero while nobody is hurt */
+int versus_hero(const Obj *o);                  /* one of the two */
+/* for the screen: the words in the middle (NULL none), a player's rounds won, his health and its most */
+const char *versus_banner(void);
+int versus_wins(int player);
+int versus_health(int player, int *most);      /* player 2 without a controller: walks up to the first hero and fights */
 
 #endif

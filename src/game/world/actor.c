@@ -1,5 +1,6 @@
 /* CActor (see actor.h). Written from the PS2 functions and checked against the Xbox. */
 #include "actor.h"
+#include "player/versus.h"
 #include "brain.h"
 #include "gamedata.h"
 #include "heroes.h"
@@ -70,7 +71,7 @@ void actor_burst_into_flames(Obj *o, float seconds, int particle)
 
 int actor_apply_damage(Obj *o, int amount, int kind)
 {
-    if (((o->flags100 & 1) && kind != 6) || (o == world.player && actor_player_invulnerable))
+    if (((o->flags100 & 1) && kind != 6) || (o == world.player && actor_player_invulnerable) || versus_spared(o))
         return 1000;
     /* the difficulty: bad guys (type 3) take the bad-guy multiplier, everyone else the
      * good-guy one; cut toward zero, but a hit of at least 1 stays at least 1 */
@@ -208,7 +209,7 @@ void actor_die(Obj *o)
     gameobj_die(o);
     if (o->type == 3) {
         gameobj_drop_pickup(o);
-    } else if (o == world.player) {
+    } else if (o == world.player && !versus_on) {   /* (Versus: a round's end, not the mission's) */
         if (actor_hooks.player_death) actor_hooks.player_death(o);
     }
     actor_end_flames(o);

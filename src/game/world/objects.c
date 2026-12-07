@@ -1,5 +1,6 @@
 /* Object registry and level object loading - see object.h. */
 #include "player/second.h"
+#include "player/versus.h"
 #include "world/level_heap.h"
 #include "../camera/camera.h"
 #include "object.h"
@@ -435,6 +436,7 @@ int world_load_level(const Bundle *b)
         uint32_t tag = bundle_tag(b, i);
         if (tag == 700) pfx_level_asset(bundle_data(b, i), bundle_asset_size(b, i));
         else if (tag == 500) {
+            if (versus_on && versus_arena_leaves_out(bundle_data(b, i), bundle_asset_size(b, i))) continue;
             Obj *made = world_load_object(bundle_data(b, i), bundle_name(b, i));
             if (made && made->type == OBJT_ACTOR1) second_build(bundle_data(b, i), bundle_asset_size(b, i), made);
         }
@@ -505,6 +507,7 @@ int world_update(float delta_ms)
     /* step 3 */
     if (!world_bard_mode) {
         if (world.player) {                /* (a level always has its hero; tests may not) */
+            versus_frame(dt);
             player_update(dt);             /* ClPlayer::update (it updates the camera) */
             world_player_position[0] = world.player->pos.x;
             world_player_position[1] = world.player->pos.y;

@@ -7,6 +7,7 @@
 
 #include "platform.h"
 #include "player.h"
+#include "versus.h"
 #include "script/lua.h"
 #include "anim/animstate.h"
 #include "world/brain.h"
@@ -96,6 +97,7 @@ void second_leave(void)
 }
 
 int second_inside(void) { return depth > 0; }
+Obj *second_first(void) { return depth ? first : world.player; }
 
 void second_level_reset(void)
 {
@@ -107,6 +109,7 @@ void second_level_reset(void)
     cam_mode = 1;
     memset(&pad, 0, sizeof pad);
     was = 0;
+    versus_level_reset();
 }
 
 Obj *second_build(const uint8_t *record, uint32_t size, Obj *hero)
@@ -150,6 +153,7 @@ void second_update_player(float dt)
     was = pad.held;
     memset(&pad, 0, sizeof pad);
     if (second_think) second_think(&pad, dt);
+    if (versus_on && versus_frozen) memset(&pad, 0, sizeof pad);
     second_enter();
     player_state.use_last_camera_heading = 0;   /* (the camera's cuts are the first hero's: his stick always by the camera now) */
     player_state.camera_heading = other.st.camera_heading;      /* (the one camera's, kept in the first hero's statics) */

@@ -43,6 +43,7 @@
  * actor_bindings_bosses.c (the boss fights, broken pieces). The "batch" comments below are the
  * order the commands were ported in; each command's own address stays with it. */
 #include "object.h"
+#include "player/versus.h"
 #include "brain.h"
 #include "triggers.h"
 #include "target.h"
@@ -264,7 +265,7 @@ int max_health_of(const Obj *o)
     return level * 200 + o->max_health;
 }
 
-int actor_get_max_health(const Obj *o) { return max_health_of(o); }
+int actor_get_max_health(const Obj *o) { return versus_hero(o) ? VERSUS_HEALTH : max_health_of(o); }   /* (Versus: the same for both) */
 
 static int b_get_water_height(vaddr L, int idx)                              /* 0xaff10 */
 {
