@@ -12,6 +12,7 @@
 #include "world/actor.h"
 #include "world/brain.h"
 #include "world/pickup.h"
+#include "world/sound.h"
 #include "world/service.h"
 
 int versus_on;
@@ -67,6 +68,7 @@ enum { VS_IDLE, VS_COUNT, VS_FIGHT, VS_ROUND_END, VS_MATCH_END };
 #define MOST VERSUS_PLAYERS
 static struct {
     int state, round, wins[MOST], need, winner, health;     /* (wins, winner: a team's) */
+    int tick;                           /* the countdown's number last sounded */
     float t;
     float start[MOST][3], face[MOST];
     uint8_t flags[MOST];                /* a live hero's object flags (+0x110): death takes two of them */
@@ -212,6 +214,31 @@ static void stand(int i)
     if (i) second_leave();
 }
 
+/* ---- the match's sounds: the game's own (the menus' and the level-up's), no files of ours. The countdown's ticks, the
+   round's start (the cheats' chime), a round won, the match won. Only what a level's banks hold: the menus' own sounds are
+   not loaded in play */
+#define VS_ARROWS 10                    /* each one's arrows a round, and the most a pickup fills him to */
+int sound_bank_find(int id);         /* world/sound.c: the wave of a sound in the banks loaded, < 0 none */
+static struct { int id; float pan, t; } snd[4];
+static void vs_sfx(int id, float pan)
+{
+    if (sound_bank_find(id) < 0) return;
+    for (int k = 0; k < 4; k++) if (!snd[k].id) { snd[k].id = id; snd[k].pan = pan; snd[k].t = 0.0f; return; }
+}
+/* each frame: a 2D sound gets a voice or nothing, and at a killing blow every voice is busy - asked again for a second */
+static void vs_sfx_run(float dt)
+{
+    for (int k = 0; k < 4; k++) {
+        if (!snd[k].id) continue;
+        if (sound_play_2d(snd[k].id, 1.0f, 0.0f, snd[k].pan, 0.0f, 0) || (snd[k].t += dt) > 1.0f) snd[k].id = 0;
+    }
+    if (getenv("LOTR_VS_SFX_LIST")) {
+        static int once;
+        static const int ids[] = { 0xbb6, 0xab8, 0xab9, 0xab4, 0xab5, 0xaaf, 0xa8d, 0xa91, 0xa94, 0xa95, 0xa9f, 0xd9, 0x9c5, 0x9c6, 0x9cd, 0x9d1, 0xbae, 0xbaf };
+        if (!once++) for (unsigned k = 0; k < sizeof ids / sizeof ids[0]; k++) plat_log(PLAT_LOG_INFO, "versus: sound 0x%x: %s", ids[k], sound_bank_find(ids[k]) >= 0 ? "loaded" : "not loaded");
+    }
+}
+
 /* ---- the round's pickups: health in the middle between the first two starts and, where the heroes carry arrows, arrows to
    either side of it. They lie there for the round (no timing out) and anybody takes them: a hero within reach who is short
    of what one gives. Enemies' drops in an arena are taken the same way. (The modes' rules follow TooTawersRecomp's.) */
@@ -294,6 +321,7 @@ static void round_begin(void)
         Obj *o = hero(i);
         stand(i);
         o->health = vs.health;
+        if (o->max_arrows > 0) { o->max_arrows = VS_ARROWS; o->arrow_count = VS_ARROWS; }     /* (a level without the bow: none) */
         if (i) second_enter_as(i);
         put(o, vs.start[i]);
         o->rot.z = vs.face[i];
@@ -304,6 +332,7 @@ static void round_begin(void)
     pk_clear();
     vs.state = VS_COUNT;
     vs.t = 0.0f;
+    vs.tick = 0;
 }
 
 /* a hero who left the level's ground (its edges are open where the story never comes) is put back where he stood a while ago */
@@ -375,11 +404,13 @@ void versus_frame(float dt)
         player_state.use_last_camera_heading = 0;       /* (its stick goes by the camera as it is now, as the second's) */
     }
     vs.t += dt;
+    vs_sfx_run(dt);
     keep_in(dt);
     switch (vs.state) {
     case VS_COUNT:
         if (vs.t < 1.0f) for (int i = 0; i < n; i++) stand(i);
-        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; pk_round(); }
+        if (vs.t >= 1.2f && vs.t < 4.2f && vs.tick != 1 + (int)(vs.t - 1.2f)) { vs.tick = 1 + (int)(vs.t - 1.2f); vs_sfx(0xbb6, 0.0f); }     /* (3, 2, 1: the menus' tick) */
+        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; pk_round(); vs_sfx(0xd9, 0.0f); }
         break;
     case VS_FIGHT: {
         vs.res.time += dt;
@@ -404,6 +435,8 @@ void versus_frame(float dt)
             vs.winner = up ? side : -1;
             if (vs.winner >= 0) vs.wins[vs.winner]++;
             vs.state = vs.winner >= 0 && vs.wins[vs.winner] >= vs.need ? VS_MATCH_END : VS_ROUND_END;
+            if (vs.winner >= 0) vs_sfx(0xaaf, 0.0f);         /* (the level-up's; the match: the elf stone's with it) */
+            if (vs.state == VS_MATCH_END) vs_sfx(0x9cd, 0.0f);
             plat_log(PLAT_LOG_INFO, "versus: round %d to %s after %.1f s (%d : %d : %d : %d)%s", vs.round, vs.winner < 0 ? "nobody" : versus_side_name(vs.winner),
                      (double)vs.t, vs.wins[0], vs.wins[1], vs.wins[2], vs.wins[3], vs.state == VS_MATCH_END ? ", the match is won" : "");
             vs.t = 0.0f;
