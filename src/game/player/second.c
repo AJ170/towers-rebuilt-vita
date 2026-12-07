@@ -8,6 +8,8 @@
 #include "platform.h"
 #include "player.h"
 #include "script/lua.h"
+#include "anim/animstate.h"
+#include "world/brain.h"
 #include "world/level_heap.h"
 #include "world/service.h"
 
@@ -149,6 +151,9 @@ void second_update_player(float dt)
     memset(&pad, 0, sizeof pad);
     if (second_think) second_think(&pad, dt);
     second_enter();
+    player_state.use_last_camera_heading = 0;   /* (the camera's cuts are the first hero's: his stick always by the camera now) */
+    player_state.camera_heading = other.st.camera_heading;      /* (the one camera's, kept in the first hero's statics) */
+    player_state.last_camera_heading = other.st.last_camera_heading;
     player_update(dt);
     second_leave();
     frames++;
@@ -211,7 +216,9 @@ void second_script_end(int token)
 
 void second_debug(char *out, int size)       /* (tests) his side of the player's statics */
 {
-    snprintf(out, (size_t)size, "state %d link %d paused %d/%d freeze %.2f handled %d stick %.2f held %x", (int)other.pl.state, (int)other.pl.link_state,
-             (int)other.pl.paused, (int)other.st.paused, (double)other.pl.freeze_time, (int)other.pl.handled, (double)other.st.stick_magnitude,
-             (unsigned)pad.held);
+    snprintf(out, (size_t)size, "state %d paused %d/%d handled %d stick %.2f %.2f angle %.2f mag %.2f held %x cam mode %d run %.2f facing %.2f goto %.1f %.1f lock %d bard %d",
+             (int)other.pl.state, (int)other.pl.paused, (int)other.st.paused, (int)other.pl.handled, (double)other.pl.stick[0], (double)other.pl.stick[1],
+             (double)other.st.stick_angle, (double)other.st.stick_magnitude, (unsigned)pad.held, cam_mode, (double)other.pl.run_time,
+             second_hero ? (double)second_hero->rot.z : 0.0, second_hero && second_hero->brain ? (double)second_hero->brain->goto_pos[0] : 0.0,
+             second_hero && second_hero->brain ? (double)second_hero->brain->goto_pos[1] : 0.0, (int)other.st.ranged_lock, (int)other.st.bard_blocks);
 }

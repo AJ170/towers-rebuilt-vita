@@ -13,6 +13,7 @@
  * picture), things put in an actor's hands, weapon trails, fire / electricity / shimmer on
  * actors, the lights, the rumble, the clock's slow motion and the motion blur.
  */
+#include "player/second.h"
 #include "../fx/trails.h"
 #include "../world/actor.h"
 #include "bard/bard.h"
@@ -112,12 +113,12 @@ void bard_actor_release(Obj *o)                                               /*
 static void pause_one(Obj *o, void *ctx)
 {
     (void)ctx;
-    if (o != world.player && !is_warg(o) && o->brain) brain_pause(o->brain);
+    if (o != world.player && o != second_hero && !is_warg(o) && o->brain) brain_pause(o->brain);   /* (the second hero: as the player) */
 }
 static void unpause_one(Obj *o, void *ctx)
 {
     (void)ctx;
-    if (o != world.player && !is_warg(o) && o->brain) brain_unpause(o->brain);
+    if (o != world.player && o != second_hero && !is_warg(o) && o->brain) brain_unpause(o->brain);
 }
 void bard_pause_everyone(void) { world_foreach(CHARACTERS, pause_one, NULL); }      /* 0xc6b90 */
 void bard_unpause_everyone(void) { world_foreach(CHARACTERS, unpause_one, NULL); }  /* 0xc6c50 */

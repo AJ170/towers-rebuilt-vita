@@ -52,6 +52,7 @@
  * SSE lane order, the x87 sums kept unrounded where the Xbox keeps them, D3DXVec3Normalize
  * (coll_normalize_xbox), the inverse's pivot as an unrounded reciprocal.
  */
+#include "player/versus.h"
 #include "service.h"
 #include "brain.h"
 #include "collision.h"
@@ -203,6 +204,7 @@ Request *weapon2world_create(Obj *attacker, Obj *weapon, int32_t damage, int32_t
     if ((t == 1 || t == 2 || t == 0x17) && !allies) r->u.weapon2world.type_mask = 0x1000088u;
     else if (t == 3 && !allies) r->u.weapon2world.type_mask = 0x800086u;
     else r->u.weapon2world.type_mask = 0x80008eu;
+    if (versus_on && t == 1) r->u.weapon2world.type_mask |= 2u;    /* (the port's Versus: a hero's swing lands on the other hero) */
     return r;
 }
 

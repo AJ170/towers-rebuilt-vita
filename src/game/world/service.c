@@ -6,6 +6,7 @@
  * EVERY period when it is 0 and only the first time when it is set (then reloads silently);
  * new countdowns start paused.
  */
+#include "player/second.h"
 #include "service.h"
 
 #include <math.h>
@@ -79,6 +80,15 @@ int request_is_dead(Request *r, float dt)
     return 1;
 }
 
+/* (the port's second hero, player/second.h: his requests - his swings, his moves - with the player's statics his own) */
+static void handle_one(Service *s, Request *r)
+{
+    int his = second_hero && r->master == second_hero;
+    if (his) second_enter();
+    s->handle(s, r);
+    if (his) second_leave();
+}
+
 static void handle_requests(Service *s)
 {
     /* dead requests at the head */
@@ -92,7 +102,7 @@ static void handle_requests(Service *s)
     }
     Request *prev = s->head;
     s->cursor = prev;
-    if (master_active(prev->master)) s->handle(s, prev);
+    if (master_active(prev->master)) handle_one(s, prev);
     for (s->cursor = prev->next; s->cursor;) {
         Request *r = s->cursor;
         if (REQ_DEAD(r)) {
@@ -101,7 +111,7 @@ static void handle_requests(Service *s)
             s->cursor = prev->next;
             s->count--;
         } else {
-            if (master_active(r->master)) s->handle(s, r);
+            if (master_active(r->master)) handle_one(s, r);
             prev = s->cursor;
             s->cursor = prev->next;
         }
