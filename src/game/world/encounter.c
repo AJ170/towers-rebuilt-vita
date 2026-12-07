@@ -12,6 +12,7 @@
  */
 #include "prop.h"
 #include "encounter.h"
+#include "../player/versus.h"
 #include "actor.h"
 #include "brain.h"
 #include "controller.h"
@@ -149,6 +150,7 @@ void encounter_pick_targets(void)                                           /* 0
     for (int i = 0; i < d->nattackers; i++) td_create_target_list(d, i);
     td_pick_targets(d, 1);
     enc.monster_frame = !enc.monster_frame;
+    versus_targets();                   /* (port: a Versus match's heroes target each other) */
 }
 
 /* ---- PlayerEngage (0x59140) ------------------------------------------------------------- */

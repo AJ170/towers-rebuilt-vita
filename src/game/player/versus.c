@@ -49,6 +49,16 @@ static void bot(Bot *B, SecondPad *pad, float dt, Obj *me, Obj *him)
     float push = dist > 7.0f ? 1.0f : dist > 3.5f ? 0.6f : 0.0f;
     pad->axis[0] = -sinf(local) * push;
     pad->axis[1] = cosf(local) * push;
+    static int shoots = -1;                             /* LOTR_VS_BOT_SHOOT=1 (tests): it stands and shoots, a shot each 1.5 s */
+    if (shoots < 0) shoots = getenv("LOTR_VS_BOT_SHOOT") != NULL;
+    if (shoots && me->arrow_count > 0) {
+        { const float go = dist > 12.0f ? 1.0f : 0.3f; pad->axis[0] = -sinf(local) * go; pad->axis[1] = cosf(local) * go; }
+        pad->held |= 1u << PBTN_SHOOT;
+        if (fmodf(B->t, 1.5f) > 1.0f && fmodf(B->t, 1.5f) < 1.1f) pad->held |= 1u << PBTN_SPEED;
+        static int n;
+        if (++n % 120 == 0) plat_log(PLAT_LOG_INFO, "versus: shooter has %d arrows, the other %d health, %.1f apart", (int)me->arrow_count, (int)him->health, (double)dist);
+        return;
+    }
     if (dist > 5.0f) { B->swing_in = 0.2f; return; }
     if (B->guard > 0.0f) { B->guard -= dt; pad->held |= 1u << PBTN_BLOCK; return; }
     B->swing_in -= dt;
@@ -322,6 +332,7 @@ static void round_begin(void)
         stand(i);
         o->health = vs.health;
         if (o->max_arrows > 0) { o->max_arrows = VS_ARROWS; o->arrow_count = VS_ARROWS; }     /* (a level without the bow: none) */
+        o->targeted_by |= 1u << (o->type & 31);          /* (a hero may be another hero's target: the bow's lock, a swing's turn) */
         if (i) second_enter_as(i);
         put(o, vs.start[i]);
         o->rot.z = vs.face[i];
@@ -333,6 +344,34 @@ static void round_begin(void)
     vs.state = VS_COUNT;
     vs.t = 0.0f;
     vs.tick = 0;
+}
+
+/* After the game's targeting pass (encounter.c), which gives the first hero a target among the enemies and the props and no
+   hero another hero: in a round each hero without one gets the nearest standing opponent within the bow's reach and a sixth of
+   a turn of his heading - what his shot is aimed at when it leaves (it flies straight: a step aside dodges it) and what his
+   swings turn to. (TooTawersRecomp's rule.) */
+void versus_targets(void)
+{
+    if (!versus_on || vs.state != VS_FIGHT) return;
+    const int n = versus_players();
+    for (int i = 0; i < n; i++) {
+        Obj *o = hero(i);
+        if (!o || !o->brain || o->health < 1) continue;
+        Obj *now = o->brain->target;
+        if (now && index_of(now) < 0) continue;         /* (an enemy or a prop of the arena: the game's pick stays) */
+        Obj *best = NULL;
+        float best_d = o->brain->body && o->brain->body->player_bow_range > 0.0f ? o->brain->body->player_bow_range : 60.0f;
+        for (int j = 0; j < n; j++) {
+            Obj *t = hero(j);
+            if (j == i || !t || t->health < 1 || versus_team(j) == versus_team(i)) continue;
+            const float dx = t->pos.x - o->pos.x, dy = t->pos.y - o->pos.y, d = sqrtf(dx * dx + dy * dy);
+            if (d >= best_d || d < 0.01f) continue;
+            if ((-sinf(o->rot.z) * dx + cosf(o->rot.z) * dy) / d < 0.5f) continue;
+            best = t;
+            best_d = d;
+        }
+        if (best != now) player_brain_target_both(o->brain, best);
+    }
 }
 
 /* a hero who left the level's ground (its edges are open where the story never comes) is put back where he stood a while ago */

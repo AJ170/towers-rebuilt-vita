@@ -5,6 +5,7 @@
 
 #include "second.h"
 
+void versus_targets(void);              /* after the game's targeting pass: the heroes' targets among each other */
 extern int versus_on;                           /* a Versus match: the heroes' blows land on each other */
 /* the arena is the level without its story: 1 = this level record (an object's) is not made */
 int versus_arena_leaves_out(const uint8_t *record, uint32_t size);
