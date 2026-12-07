@@ -538,7 +538,9 @@ static void versus_camera(float dt)
     float mid[3] = { (p->pos.x + q->pos.x) * 0.5f, (p->pos.y + q->pos.y) * 0.5f, (p->pos.z + q->pos.z) * 0.5f + 4.0f };
     float lx = q->pos.x - p->pos.x, ly = q->pos.y - p->pos.y, sep = sqrtf(lx * lx + ly * ly);
     if (!vcam.on) vcam.a = atan2f(level_camera.pos[1] - level_camera.target[1], level_camera.pos[0] - level_camera.target[0]);
-    if (sep > 3.0f) {
+    const int many = second_count > 1;      /* three or four: they stand all round, and the wall test does not know every wall (Balin's Tomb's east one):
+                                               the side the game's camera began on is kept; not as far off; drawn in nearer at a wall */
+    if (sep > 3.0f && !many) {
         float want = atan2f(lx, -ly), d = want - vcam.a;        /* (square to the line between them) */
         while (d > 3.14159265f) d -= 6.2831853f;
         while (d < -3.14159265f) d += 6.2831853f;
@@ -549,16 +551,22 @@ static void versus_camera(float dt)
     }
     const int big = versus_health_each > 0;                     /* (a Troll Battle: farther off, and not drawn in as near) */
     float dist = (big ? 19.0f : 12.0f) + sep * 0.8f;
-    if (dist > 48.0f) dist = 48.0f;
+    if (dist > (many ? 30.0f : 48.0f)) dist = many ? 30.0f : 48.0f;
     float eye[3] = { mid[0] + cosf(vcam.a) * dist, mid[1] + sinf(vcam.a) * dist, mid[2] + 2.0f + dist * 0.25f };
     float t = level_look_reach ? level_look_reach(mid, eye) : 1.0f;
+    if (t < 0.15f && level_look_reach) {                        /* the middle itself is in something (Balin's tomb between them): from a hero's head */
+        const float head[3] = { p->pos.x, p->pos.y, p->pos.z + 5.0f };
+        t = level_look_reach(head, eye);
+        if (t < 0.15f) t = 1.0f;
+    }
     if (t < 1.0f) {                                             /* a wall between: first from higher up, then nearer */
         float high[3] = { mid[0] + cosf(vcam.a) * dist * 0.7f, mid[1] + sinf(vcam.a) * dist * 0.7f, mid[2] + dist * 0.75f };
         float th = level_look_reach(mid, high);
         if (th > t + 0.1f) { memcpy(eye, high, sizeof eye); t = th; }
-        if (t < 0.45f) t = 0.45f;
+        if (t < (many ? 0.25f : 0.45f)) t = many ? 0.25f : 0.45f;
         if (t < 1.0f) for (int i = 0; i < 3; i++) eye[i] = mid[i] + (eye[i] - mid[i]) * t;
     }
+    { static int n; if (getenv("LOTR_VCAM_LOG") && ++n % 150 == 0) plat_log(PLAT_LOG_INFO, "VCAM sep %.1f dist %.1f reach %.2f a %.2f mid %.1f %.1f %.1f eye %.1f %.1f %.1f p %.1f %.1f %.1f q %.1f %.1f %.1f", (double)sep, (double)dist, (double)t, (double)vcam.a, (double)mid[0], (double)mid[1], (double)mid[2], (double)eye[0], (double)eye[1], (double)eye[2], (double)p->pos.x, (double)p->pos.y, (double)p->pos.z, (double)q->pos.x, (double)q->pos.y, (double)q->pos.z); }
     float k = vcam.on ? 1.0f - expf(-5.0f * dt) : 1.0f;
     for (int i = 0; i < 3; i++) {
         vcam.eye[i] += (eye[i] - vcam.eye[i]) * k;
