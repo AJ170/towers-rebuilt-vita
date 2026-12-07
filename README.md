@@ -158,6 +158,19 @@ Everything the original game has is kept. On top of it, this port adds:
   character select, after Isildur, once he is unlocked. Each is a hero of his own: he starts at
   level 1 and keeps his own experience, upgrades and finished levels. After the Extra Heroes
   mod as it is in TooTawersRecomp (see Credits).
+- **Versus** (main menu; work in progress): player 1 against player 2 on any of twelve levels without
+  their story, as any of the four heroes or seventeen more of the game's characters (Gandalf, Boromir,
+  Saruman, Sauron, the cave troll ...). Rounds to three, five or seven wins, a countdown, the same health
+  for both, a camera that keeps both in view, each player's health sword, and the match's results.
+  *Mode: Troll Battle* is cave troll against cave troll in Balin's Tomb or on Amon Hen. Player 2 is a bot
+  on the handheld, or a second controller when one is connected (*Player 2 is: Automatic / Bot /
+  Controller*; untested with a real second controller). Not there yet: three and four players (Team
+  Deathmatch, Free-for-all), pickups, sounds of its own. The modes and their rules follow TooTawersRecomp's.
+- **Co-op** (main menu; work in progress): the story's levels with a second hero beside the first: New
+  Game or Load Game from the Co-op screen, with Difficulty, Player Icons (P1 / P2 over the heroes),
+  Camera Zoom (the camera draws back as the two part) and who plays player 2 (a bot that keeps by player 1
+  and fights, or a second controller). A fallen second hero stands again after a few seconds. Two
+  players yet; both play the same hero.
 - **Survival** (Options → Extras → Survival): endless waves of enemies on the ground floor
   of Orthanc, each wave bigger and tougher; the best result is kept.
 - **A voices volume slider** in the options, next to music and effects. (The original's
