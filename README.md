@@ -167,8 +167,8 @@ Everything the original game has is kept. On top of it, this port adds:
   Controller*; untested with a real second controller). *Mode: Team Deathmatch* (players 1 and 3 against
   2 and 4) and *Free-for-all* (three or four, each for himself): players 3 and 4 have rows of their own
   for their figure and take the third and fourth controller when connected (untested with real ones),
-  else the bot; a team-mate's blow does not land. Not there yet:
-  pickups, sounds of its own. The modes and their rules follow TooTawersRecomp's.
+  else the bot; a team-mate's blow does not land. Each round a health pickup lies in the middle and
+  arrows to either side, for whoever reaches them first. Not there yet: sounds of its own. The modes and their rules follow TooTawersRecomp's.
 - **Co-op** (main menu; work in progress): the story's levels with a second hero beside the first: New
   Game or Load Game from the Co-op screen, with Difficulty, Player Icons (P1 / P2 over the heroes),
   Camera Zoom (the camera draws back as the two part) and who plays player 2 (a bot that keeps by player 1

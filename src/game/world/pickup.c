@@ -15,6 +15,7 @@
  * loader's unported records of that type are placeholders).
  */
 #include "pickup.h"
+#include "../player/versus.h"
 #include "gamedata.h"
 #include "gamedb.h"
 #include "gameobj.h"
@@ -276,6 +277,7 @@ int pickup_check(PickupObj *p, Obj *actor, const float pos[4])              /* 0
     if (!(p->flags & 2) || (p->flags & 1)) return 0;
     if (!pickup_is_useful(p)) return 0;
     if (world.player != actor) return 0;
+    if (versus_on) return 0;                       /* (port: a match gives them out itself, to every player alike - versus.c) */
     /* (0x7f9e0) the pickup minus the point, the lanes rounded; SSE x*x + y*y */
     volatile float dx = (float)((D)p->obj.pos.x - pos[0]), dy = (float)((D)p->obj.pos.y - pos[1]);
     volatile float xx = dx * dx, yy = dy * dy;

@@ -11,6 +11,7 @@
 #include "player.h"
 #include "world/actor.h"
 #include "world/brain.h"
+#include "world/pickup.h"
 #include "world/service.h"
 
 int versus_on;
@@ -72,7 +73,9 @@ static struct {
     float good[MOST][GOOD][3], good_t;  /* where each stood, half a second apart (the newest first) */
     VersusResults res;
     int was[MOST], done;                /* each one's health a frame ago; the results were answered */
-    PlayerHooks real;                   /* the first player's pad, behind ours */
+    PickupObj *pk[8];                   /* the round's pickups */
+    int npk;
+    PlayerHooks real;                   /* the first player's pad, behind ours (the last: a level's reset leaves it) */
 } vs;
 int versus_frozen, versus_over, versus_rounds, versus_health_each, versus_kind;
 int versus_health_most(void) { return versus_health_each > 0 ? versus_health_each : VERSUS_HEALTH; }
@@ -209,6 +212,81 @@ static void stand(int i)
     if (i) second_leave();
 }
 
+/* ---- the round's pickups: health in the middle between the first two starts and, where the heroes carry arrows, arrows to
+   either side of it. They lie there for the round (no timing out) and anybody takes them: a hero within reach who is short
+   of what one gives. Enemies' drops in an arena are taken the same way. (The modes' rules follow TooTawersRecomp's.) */
+#define PK_REACH 1.7f
+static void pk_clear(void)
+{
+    for (int k = 0; k < vs.npk; k++) {
+        PickupObj *p = vs.pk[k];
+        for (int a = 0; a < pickup_manager.nactive; a++)        /* (still the manager's: not handed to something else since) */
+            if (pickup_manager.elem[pickup_manager.active[a]].obj == p && (p->flags & 2)) pickup_despawn(p);
+    }
+    vs.npk = 0;
+}
+static void pk_out(float x, float y, float z, int type)
+{
+    if (vs.npk >= (int)(sizeof vs.pk / sizeof vs.pk[0])) return;
+    const float at[4] = { x, y, z, 1.0f };
+    const int before = pickup_manager.nactive;
+    pickup_generate(at, at, type);
+    if (pickup_manager.nactive < 1 || pickup_manager.nactive < before) return;
+    PickupObj *p = pickup_manager.elem[pickup_manager.active[pickup_manager.nactive - 1]].obj;
+    if (!p || !(p->flags & 2) || p->type != type || p->obj.pos.x != x || p->obj.pos.y != y) return;      /* (the level has no pool: none) */
+    p->flags |= 8;
+    p->duration = 0.0f;
+    vs.pk[vs.npk++] = p;
+}
+static void pk_round(void)
+{
+    pk_clear();
+    if (getenv("LOTR_VS_NO_PICKUPS") || versus_players() < 2) return;
+    const float mx = (vs.start[0][0] + vs.start[1][0]) * 0.5f, my = (vs.start[0][1] + vs.start[1][1]) * 0.5f;
+    const float mz = (vs.start[0][2] + vs.start[1][2]) * 0.5f;
+    float dx = vs.start[1][0] - vs.start[0][0], dy = vs.start[1][1] - vs.start[0][1], d = sqrtf(dx * dx + dy * dy);
+    if (d < 0.1f) { dx = 1.0f; dy = 0.0f; d = 1.0f; }
+    dx /= d; dy /= d;
+    pk_out(mx, my, mz, 0);
+    Obj *a = hero(0);
+    if (a && a->max_arrows > 0) {
+        pk_out(mx - dy * 6.0f - dx * 2.0f, my + dx * 6.0f - dy * 2.0f, mz, 6);
+        pk_out(mx + dy * 6.0f + dx * 2.0f, my - dx * 6.0f + dy * 2.0f, mz, 6);
+    }
+    plat_log(PLAT_LOG_INFO, "versus: round %d: %d pickups out about %.1f %.1f %.1f", vs.round, vs.npk, (double)mx, (double)my, (double)mz);
+}
+static void pk_touch(void)
+{
+    const int n = versus_players();
+    for (int k = 0; k < pickup_manager.nactive; k++) {
+        PickupObj *p = pickup_manager.elem[pickup_manager.active[k]].obj;
+        if (!p || !(p->flags & 2) || (p->flags & 5)) continue;
+        const int heals = p->type == 0 || p->type == 1 || p->type == 4 || p->type == 5, arrows = p->type == 6 || p->type == 7;
+        if (!heals && !arrows) continue;
+        for (int i = 0; i < n; i++) {
+            Obj *o = hero(i);
+            if (!o || o->health < 1) continue;
+            const float ex = o->pos.x - p->obj.pos.x, ey = o->pos.y - p->obj.pos.y, ez = o->pos.z - p->obj.pos.z;
+            if (ex * ex + ey * ey > PK_REACH * PK_REACH || ez > 4.0f || ez < -5.0f) continue;
+            if (heals) {
+                if (o->health >= vs.health) continue;
+                const int h = o->health + (p->type == 0 || p->type == 4 ? vs.health / 3 : vs.health);
+                o->health = h > vs.health ? vs.health : h;
+                vs.was[i] = o->health;
+            } else {
+                if (o->arrow_count >= o->max_arrows) continue;
+                const int c = o->arrow_count + (p->type == 6 ? 5 : 10);
+                o->arrow_count = (int16_t)(c > o->max_arrows ? o->max_arrows : c);
+            }
+            p->flags |= 1;
+            if (pickup_hooks.play_sfx) pickup_hooks.play_sfx(heals ? 0x9c5 : 0x9d1);
+            pickup_despawn(p);
+            plat_log(PLAT_LOG_INFO, "versus: player %d takes %s: health %d, arrows %d", i + 1, heals ? "health" : "arrows", (int)o->health, (int)o->arrow_count);
+            break;
+        }
+    }
+}
+
 /* a round begins: all on their feet at their starts, with the same health */
 static void round_begin(void)
 {
@@ -223,6 +301,7 @@ static void round_begin(void)
         for (int k = 0; k < GOOD; k++) memcpy(vs.good[i][k], vs.start[i], sizeof vs.start[i]);
         vs.was[i] = vs.health;
     }
+    pk_clear();
     vs.state = VS_COUNT;
     vs.t = 0.0f;
 }
@@ -300,10 +379,11 @@ void versus_frame(float dt)
     switch (vs.state) {
     case VS_COUNT:
         if (vs.t < 1.0f) for (int i = 0; i < n; i++) stand(i);
-        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; }
+        if (vs.t >= 4.2f) { vs.state = VS_FIGHT; vs.t = 0.0f; for (int i = 0; i < n; i++) vs.was[i] = hero(i)->health; pk_round(); }
         break;
     case VS_FIGHT: {
         vs.res.time += dt;
+        pk_touch();
         for (int i = 0; i < n; i++) {                   /* what one lost, a foe dealt (with more than one: the nearest of them) */
             int now = hero(i)->health < 0 ? 0 : hero(i)->health, lost = vs.was[i] - now, by = foe_of(i);
             if (lost > 0 && by >= 0) {
