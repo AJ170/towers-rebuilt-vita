@@ -200,7 +200,24 @@ static void twin_log(void)
                                    world.player->flags100, world.player->flags101, (unsigned)world.player->flags49c);
     }
 }
-static void versus_test_think(SecondPad *pad, float dt) { versus_bot(pad, dt); twin_log(); }
+static int pad_map[32];
+/* player 2's pad for a frame: a second controller when there is one (its buttons through the configuration, as the first
+   player's), else the bot. LOTR_P2_HOLD=<hex> (tests): a controller with these pad buttons held */
+static void second_pad_think(SecondPad *out, float dt)
+{
+    PlatPad p2;
+    int have = plat_poll_pad2(&p2);
+    const char *e = getenv("LOTR_P2_HOLD");
+    if (e) { memset(&p2, 0, sizeof p2); p2.held = (uint32_t)strtoul(e, NULL, 16); have = 1; }
+    static int had = -1;
+    if (have != had) plat_log(PLAT_LOG_INFO, "player 2: %s", have ? "a second controller" : "the bot");
+    had = have;
+    if (!have) { if (versus_on) versus_bot(out, dt); return; }
+    uint32_t game = p2.held & (1u << PAD_DOWN) ? p2.held | 1u << PAD_BLACK : p2.held;
+    for (int g = 0; g < 32; g++) if (pad_map[g] >= 0 && pad_map[g] < 32 && (game >> pad_map[g] & 1)) out->held |= 1u << g;
+    memcpy(out->axis, p2.axis, sizeof out->axis);
+}
+static void versus_test_think(SecondPad *pad, float dt) { second_pad_think(pad, dt); twin_log(); }
 static int shop_wanted;                /* game.txt "shop" (with "extra N"): straight to the shop between levels (tests, as "select") */
 static int extra_wanted = -1;          /* game.txt "extra N" with "level": straight into it as that extra hero (0 - 6; tests) */
 static int stick_forced;              /* game.txt "stick-attack" */
@@ -232,6 +249,7 @@ static void option(char **tok, int n)
         else if (!strcmp(t, "no-blur")) blur_gl_off = 1;
         else if (!strcmp(t, "no-hd")) hd_textures_off = 1;
         else if (!strcmp(t, "back-touch")) plat_back_touch = 1;
+        else if (!strncmp(t, "p2pad=", 6)) plat_pad2_port = atoi(t + 6);   /* the second player's controller port (Vita: 1-4) */
 #ifdef __vita__
         else if (!strcmp(t, "wander")) jobs_wander = 1;       /* (tests: jobs.h) */
         else if (!strcmp(t, "full-precision")) { extern int plat_full_precision; plat_full_precision = 1; }       /* (tests) */

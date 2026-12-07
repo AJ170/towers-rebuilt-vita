@@ -205,3 +205,40 @@ void plat_poll_pad(PlatPad *p)
     memcpy(p->axis, ax, sizeof ax);
     p->connected = 1;
 }
+
+int plat_pad2_port;
+
+int plat_poll_pad2(PlatPad *p)
+{
+    memset(p, 0, sizeof *p);
+    int seen = 0;
+    for (int i = 0; i < SDL_NumJoysticks(); i++) {
+        if (!SDL_IsGameController(i) || ++seen < 2) continue;
+        SDL_GameController *gc = SDL_GameControllerFromInstanceID(SDL_JoystickGetDeviceInstanceID(i));
+        if (!gc) gc = SDL_GameControllerOpen(i);
+        if (!gc) return 0;
+        static const struct { int sdl, pad; } B[] = {
+            { SDL_CONTROLLER_BUTTON_A, PAD_A }, { SDL_CONTROLLER_BUTTON_B, PAD_B },
+            { SDL_CONTROLLER_BUTTON_X, PAD_X }, { SDL_CONTROLLER_BUTTON_Y, PAD_Y },
+            { SDL_CONTROLLER_BUTTON_BACK, PAD_BACK }, { SDL_CONTROLLER_BUTTON_START, PAD_START },
+            { SDL_CONTROLLER_BUTTON_LEFTSTICK, PAD_LTHUMB }, { SDL_CONTROLLER_BUTTON_RIGHTSTICK, PAD_RTHUMB },
+            { SDL_CONTROLLER_BUTTON_LEFTSHOULDER, PAD_WHITE }, { SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, PAD_BLACK },
+            { SDL_CONTROLLER_BUTTON_DPAD_UP, PAD_UP }, { SDL_CONTROLLER_BUTTON_DPAD_DOWN, PAD_DOWN },
+            { SDL_CONTROLLER_BUTTON_DPAD_LEFT, PAD_LEFT }, { SDL_CONTROLLER_BUTTON_DPAD_RIGHT, PAD_RIGHT } };
+        uint32_t h = 0;
+        for (size_t b = 0; b < sizeof B / sizeof B[0]; b++)
+            if (SDL_GameControllerGetButton(gc, (SDL_GameControllerButton)B[b].sdl)) h |= 1u << B[b].pad;
+        if (SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 8000) h |= 1u << PAD_LTRIG;
+        if (SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 8000) h |= 1u << PAD_RTRIG;
+        p->axis[0] = pad_axis(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX), 0);
+        p->axis[1] = pad_axis(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY), 1);
+        p->axis[2] = pad_axis(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_RIGHTX), 0);
+        p->axis[3] = pad_axis(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_RIGHTY), 1);
+        dead_zone(&p->axis[0], &p->axis[1]);
+        dead_zone(&p->axis[2], &p->axis[3]);
+        p->held = h;
+        p->connected = 1;
+        return 1;
+    }
+    return 0;
+}

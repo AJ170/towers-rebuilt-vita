@@ -139,3 +139,41 @@ void plat_poll_pad(PlatPad *p)
     p->axis[0] = lx; p->axis[1] = ly; p->axis[2] = rx; p->axis[3] = ry;
     p->connected = 1;
 }
+
+int plat_pad2_port;
+
+int plat_poll_pad2(PlatPad *p)
+{
+    memset(p, 0, sizeof *p);
+    int port = plat_pad2_port;
+    if (port < 1 || port > 4) {
+        SceCtrlPortInfo info;
+        memset(&info, 0, sizeof info);
+        if (sceCtrlGetControllerPortInfo(&info) < 0) return 0;
+        int seen = 0;
+        port = 0;
+        for (int i = 1; i <= 4 && !port; i++)
+            if (info.port[i] != SCE_CTRL_TYPE_UNPAIRED && ++seen == 2) port = i;
+        if (!port) return 0;
+    }
+    SceCtrlData pad;
+    memset(&pad, 0, sizeof pad);
+    if (sceCtrlPeekBufferPositiveExt2(port, &pad, 1) < 0) return 0;
+    static const struct { uint32_t sce; int bit; } B[] = {
+        { SCE_CTRL_CROSS, PAD_A }, { SCE_CTRL_CIRCLE, PAD_B }, { SCE_CTRL_SQUARE, PAD_X },
+        { SCE_CTRL_TRIANGLE, PAD_Y }, { SCE_CTRL_START, PAD_START }, { SCE_CTRL_SELECT, PAD_BACK },
+        { SCE_CTRL_UP, PAD_UP }, { SCE_CTRL_DOWN, PAD_DOWN }, { SCE_CTRL_LEFT, PAD_LEFT },
+        { SCE_CTRL_RIGHT, PAD_RIGHT },
+        { SCE_CTRL_LTRIGGER, PAD_LTRIG }, { SCE_CTRL_RTRIGGER, PAD_RTRIG },   /* (a controller's L2 / R2) */
+        { SCE_CTRL_L1, PAD_WHITE }, { SCE_CTRL_R1, PAD_BLACK },
+        { SCE_CTRL_L3, PAD_LTHUMB }, { SCE_CTRL_R3, PAD_RTHUMB } };
+    uint32_t h = 0;
+    for (size_t b = 0; b < sizeof B / sizeof B[0]; b++) if (pad.buttons & B[b].sce) h |= 1u << B[b].bit;
+    float lx = stick(pad.lx), ly = -stick(pad.ly), rx = stick(pad.rx), ry = -stick(pad.ry);
+    dead_zone(&lx, &ly);
+    dead_zone(&rx, &ry);
+    p->held = h;
+    p->axis[0] = lx; p->axis[1] = ly; p->axis[2] = rx; p->axis[3] = ry;
+    p->connected = 1;
+    return 1;
+}

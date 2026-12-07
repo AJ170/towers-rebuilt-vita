@@ -178,6 +178,11 @@ typedef struct {
     int quit;        /* the window was closed (PC) */
 } PlatPad;
 void plat_poll_pad(PlatPad *p);
+/* A second controller, for the second player: 1 and *p filled when there is one, else 0. PC: the second SDL game controller.
+   Vita: a controller on the ports a PS TV (or a handheld with a controller plugin that works as one) gives them, 1 to 4: the
+   second one connected, as the first is also what port 0 reads; plat_pad2_port (game.txt "p2pad=N") names the port instead. */
+int plat_poll_pad2(PlatPad *p);
+extern int plat_pad2_port;                              /* Vita: 0 = chosen as above (default), 1-4 = this port */
 extern int plat_back_touch;                             /* Vita: 1 = the rear touch pad is White / Black (default 0) */
 
 int  plat_video_init(const char *title, int w, int h);  /* 0 = ok; Vita ignores w, h */
