@@ -16,10 +16,11 @@ comparison tests). It is not a release target.
 
 ## Download
 
-A ready-made `LOTR.vpk` is on the [Releases page](https://github.com/maxxieheart/towers-rebuilt-vita/releases).
-It holds only the port's own program, its own bubble and LiveArea pictures, and a trophy pack
-with its own icons: still no game data. You still need your own discs and the steps below,
-except building:
+A ready-made `LOTR.vpk` of this fork is on its [Releases page](https://github.com/AJ170/towers-rebuilt-vita/releases)
+(the original port's is on [its own](https://github.com/maxxieheart/towers-rebuilt-vita/releases)).
+It holds the port's own program, its own bubble and LiveArea pictures, a trophy pack with its own
+icons, and the manual behind the LiveArea's Manual button, whose pages show pictures of the game.
+None of the game's data is in it: you still need your own discs and the steps below, except building:
 
 1. Read *What you need*: your discs, Python 3 and FFmpeg on the PC, and the Vita set-up.
 2. Extract your discs and convert the videos (step 1 below).
