@@ -49,6 +49,10 @@ int plat_vita_log_open_as(const char *name)
     char path[PLAT_PATH_MAX], old[PLAT_PATH_MAX];
     g_start_us = plat_ticks_us();
     sceIoMkdir(g_data_root, 0777);   /* fails harmlessly if it exists */
+#ifdef LOTR_RELEASE
+    (void)path; (void)old; (void)name;   /* the release build (CMake LOTR_RELEASE) writes no log: no file, no console lines */
+    return 0;
+#endif
     snprintf(path, sizeof path, "%s/%s.txt", g_data_root, name);
     snprintf(old, sizeof old, "%s/%s-previous.txt", g_data_root, name);
     sceIoRemove(old);
@@ -107,6 +111,9 @@ void plat_vita_write_line(const char *text)
 
 void plat_log(PlatLogLevel level, const char *fmt, ...)
 {
+#ifdef LOTR_RELEASE
+    if (!g_log_hook) return;
+#endif
     static const char *names[] = { "debug", "info", "warn", "error" };
     char fixed[512], msg[1024], line[1100];
     va_list ap;
@@ -114,7 +121,9 @@ void plat_log(PlatLogLevel level, const char *fmt, ...)
     vsnprintf(msg, sizeof msg, fix_format(fmt, fixed, sizeof fixed), ap);
     va_end(ap);
     snprintf(line, sizeof line, "[%s] %s", names[level], msg);
+#ifndef LOTR_RELEASE
     plat_vita_write_line(line);
+#endif
     if (g_log_hook) g_log_hook(line);
 }
 

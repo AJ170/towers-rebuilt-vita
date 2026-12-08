@@ -317,10 +317,23 @@ static int extra_wanted = -1;          /* game.txt "extra N" with "level": strai
 static int stick_forced;              /* game.txt "stick-attack" */
 static int loading_screen_wanted;     /* game.txt "loading-screen": the loading picture and the 1 s wait (Vita3K) */
 
+#ifdef LOTR_RELEASE
+/* the release build (CMake LOTR_RELEASE) takes the players' words only: the tests' words and switches are left out */
+static int release_word(const char *t)
+{
+    static const char *const ok[] = { "novideo", "mute", "heroes", "subtitles", "back-touch", "stick-attack", "no-hd" };
+    for (unsigned k = 0; k < sizeof ok / sizeof ok[0]; k++) if (!strcmp(t, ok[k])) return 1;
+    return !strncmp(t, "p2pad=", 6) || !strncmp(t, "LOTR_MSAA=", 10);
+}
+#endif
+
 static void option(char **tok, int n)
 {
     for (int i = 0; i < n; i++) {
         const char *t = tok[i];
+#ifdef LOTR_RELEASE
+        if (!release_word(t)) continue;
+#endif
         if (!strcmp(t, "auto")) opt.autoplay = 1;
         else if (!strcmp(t, "auto-start")) { opt.autoplay = 1; opt.until = 1; }
         else if (!strcmp(t, "auto-until") && i + 1 < n) { opt.autoplay = 1; opt.until = atoi(tok[++i]); }

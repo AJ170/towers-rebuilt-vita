@@ -147,6 +147,7 @@ them). With it on, at once.
 
 ## When something goes wrong
 
+(The public download is built with `LOTR_RELEASE`: it writes no log and takes none of the tests' words in game.txt; build it yourself without that for a log.)
 The program writes `ux0:data/lotr/game-log.txt` (the one before is kept as
 `game-log-previous.txt`). Copy it to the PC (`from-vita\<date>\`) with photos of what looked wrong.
 The log's last lines say how fast each level ran ("FPS ..."), and in automatic runs (`auto`) every 10 s in a level a

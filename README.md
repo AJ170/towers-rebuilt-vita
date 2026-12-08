@@ -131,6 +131,10 @@ run `cmake --build build/vita` again:
   14 levels (vitaGL ee07531): the same frame rates and picture, 10 to 14 MB more graphics memory
   free in a level. The depth and stencil then have no memory of their own, which vitaGL warns can
   crash in some circumstances; none was met.
+- **The build for a public download**: `-DLOTR_RELEASE=ON` at the configure step. It writes no log
+  file and no console lines, and `game.txt` takes the players' words only (`novideo`, `mute`,
+  `heroes`, `subtitles`, `back-touch`, `stick-attack`, `no-hd`, `p2pad=N`, `LOTR_MSAA=N`); the tests'
+  words and switches are left out.
 - **The port's own pictures instead** (as in the download, nothing from the game):
   `python tools/release_art.py build/release_art`, copy `build/release_art/sce_sys` into
   `build/vita/`, then `python tools/vita_trophies.py build/vita/sce_sys --plain build/release_art/trophy`.
