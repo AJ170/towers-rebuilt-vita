@@ -125,6 +125,12 @@ run `cmake --build build/vita` again:
   `python tools/vita_manual.py build/vita/sce_sys`. The control pages draw a plain Vita; with a
   picture of your own at `build/vita/manual_shots/vita.png` they show that instead
   (`python tools/vita_manual_device.py GUIDE.png` cuts one from a labelled controller guide picture).
+- **A vitaGL of your own** (optional; the SDK's works): `bash tools/vita/build_vitagl.sh <vitaGL checkout> build/vitagl`
+  builds one with `HAVE_ACCURATE_MSAA=1 DEPTH_STENCIL_HACK=1` beside the SDK's, and
+  `cmake build/vita -DLOTR_VITAGL=<full path>/build/vitagl` links it. Measured on a Vita over all
+  14 levels (vitaGL ee07531): the same frame rates and picture, 10 to 14 MB more graphics memory
+  free in a level. The depth and stencil then have no memory of their own, which vitaGL warns can
+  crash in some circumstances; none was met.
 - **The port's own pictures instead** (as in the download, nothing from the game):
   `python tools/release_art.py build/release_art`, copy `build/release_art/sce_sys` into
   `build/vita/`, then `python tools/vita_trophies.py build/vita/sce_sys --plain build/release_art/trophy`.

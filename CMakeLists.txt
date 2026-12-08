@@ -196,6 +196,14 @@ if(LOTR_PLATFORM STREQUAL "pc")
 elseif(LOTR_PLATFORM STREQUAL "vita")
   include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
   add_compile_options(-mcpu=cortex-a9 -mfpu=neon)
+  # a vitaGL of your own in place of the SDK's (tools/vita/build_vitagl.sh makes one: lib/libvitaGL.a + include/vitaGL.h)
+  set(LOTR_VITAGL_LIB vitaGL)
+  set(LOTR_VITAGL "" CACHE PATH "folder of a vitaGL library to use in place of the SDK's")
+  if(LOTR_VITAGL)
+    include_directories(BEFORE ${LOTR_VITAGL}/include)
+    set(LOTR_VITAGL_LIB ${LOTR_VITAGL}/lib/libvitaGL.a)   # (the file itself: a -L of the linker flags cannot come before it)
+    message(STATUS "vitaGL from ${LOTR_VITAGL}")
+  endif()
   set_source_files_properties(src/game/fx/pfx_draw.c src/game/fx/pfx_funcs.c src/game/fx/pfx_machine.c PROPERTIES COMPILE_OPTIONS -fsingle-precision-constant)   # (see x87 in it)
   add_library(lotr_platform STATIC src/platform/vita/plat_vita.c src/platform/vita/trophy_vita.c src/platform/sound_mix.c)
   target_link_libraries(lotr_platform PUBLIC SceAudio_stub SceNpTrophy_stub_weak SceSysmodule_stub)   # (+ the trophies: weak, the module is loaded when asked)   # the sound output (sound_mix.c)
@@ -212,7 +220,7 @@ elseif(LOTR_PLATFORM STREQUAL "vita")
   target_link_libraries(lotr_platform_gl PUBLIC lotr_core)
   target_link_options(lotr_platform_gl PUBLIC "-Wl,--wrap=shark_compile_shader_extended")   # (plat_vita_gl.c)
   target_link_libraries(lotr_platform_gl PUBLIC lotr_platform
-    vitaGL vitashark SceShaccCgExt mathneon taihen_stub SceShaccCg_stub SceKernelDmacMgr_stub
+    ${LOTR_VITAGL_LIB} vitashark SceShaccCgExt mathneon taihen_stub SceShaccCg_stub SceKernelDmacMgr_stub
     SceGxm_stub SceDisplay_stub SceCtrl_stub ScePower_stub SceSysmem_stub SceIofilemgr_stub
     SceProcessmgr_stub SceLibKernel_stub SceAppMgr_stub SceAppUtil_stub SceCommonDialog_stub
     SceAvPlayer_stub SceSysmodule_stub SceTouch_stub SceHid_stub SceMotion_stub stdc++ pthread m)
